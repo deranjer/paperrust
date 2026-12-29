@@ -3,7 +3,7 @@ import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
 import { clampNavWidth, isRail, readGroupOpen, readNavCollapsed, readNavWidth, writeGroupOpen, writeNavCollapsed, writeNavWidth } from '../lib/navrail'
 import { NAV_GROUPS } from '../lib/nav-sections'
 import { t } from '../../lib/i18n'
-import { applyDensity, applyTheme, densityOf, DENSITY_KEY, nextTheme, themeMode, type Density, type ThemeMode } from '../lib/theme'
+import { applyColors, applyDensity, applyTheme, COLOR_SETS, COLORS_KEY, colorsOf, densityOf, DENSITY_KEY, nextTheme, rememberLook, themeMode, type ColorSet, type Density, type ThemeMode } from '../lib/theme'
 
 class UiState {
   paletteOpen = $state(false)
@@ -28,6 +28,7 @@ class UiState {
   openGroups = $state<Record<string, boolean>>(Object.fromEntries(NAV_GROUPS.map((g) => [g.id, readGroupOpen(g.id)])))
   theme = $state<ThemeMode>('auto')
   density = $state<Density>('normal')
+  colors = $state<ColorSet>(COLOR_SETS[0])
 
   constructor() {
     if (typeof matchMedia === 'undefined') return
@@ -41,6 +42,9 @@ class UiState {
     this.theme = themeMode(session.get(SETTINGS_KEYS.DARK_MODE_USE_SYSTEM), session.get(SETTINGS_KEYS.DARK_MODE_ENABLED))
     this.density = densityOf(session.settings)
     applyDensity(this.density)
+    this.colors = colorsOf(session.settings)
+    applyColors(this.colors)
+    rememberLook(this.theme, this.colors)
   }
 
   /** Set density (compact/normal) and store in ui_settings */
@@ -52,10 +56,34 @@ class UiState {
     return storeSettings()
   }
 
+  /** Set the colors of sidebar, top bar and pages and store in ui_settings; the previous ones return if that fails */
+  async setColors(c: ColorSet) {
+    const before = this.colors
+    const show = (x: ColorSet) => {
+      this.colors = x
+      applyColors(x)
+      rememberLook(this.theme, x)
+    }
+    show(c)
+    const { setSetting, storeSettings } = await import('../../stores/settingsSave.svelte')
+    setSetting(COLORS_KEY, c)
+    try {
+      await storeSettings()
+    } catch (e) {
+      // a newer choice stays
+      if (this.colors === c) {
+        setSetting(COLORS_KEY, before)
+        show(before)
+      }
+      throw e
+    }
+  }
+
   /** Set theme and store in ui_settings (like the classic UI) */
   async setTheme(mode: ThemeMode) {
     this.theme = mode
     applyTheme(mode)
+    rememberLook(mode, this.colors)
     const { setSetting, storeSettings } = await import('../../stores/settingsSave.svelte')
     setSetting(SETTINGS_KEYS.DARK_MODE_USE_SYSTEM, mode === 'auto')
     setSetting(SETTINGS_KEYS.DARK_MODE_ENABLED, mode === 'dark')

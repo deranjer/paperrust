@@ -72,6 +72,15 @@ account:** after your next login, and on other devices, the classic interface op
 back. (Only if you are not allowed to save your settings does the switch last just for the moment.)
 Both interfaces work on the same data. Where handling differs, this page names both ways.
 
+<a id="farben"></a><a id="colors"></a>
+
+### Colors
+
+Under *User Settings → Display → Colors* you choose the colors of the sidebar, the top bar and the pages: **Dark ink**
+(default), **Warm paper**, **Espresso** or **Cool slate**. Each has a light and a dark version; the button in the top bar
+switches between light, dark and your system's setting. The choice applies to your account, on other devices too. The classic interface
+keeps its own colors.
+
 <a id="sprache"></a><a id="language"></a>
 
 ### Interface language

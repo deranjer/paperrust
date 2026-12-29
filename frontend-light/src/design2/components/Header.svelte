@@ -57,7 +57,7 @@
   const docsLabel = `${t('common.documentation')} (${t('m.ui.new_tab')})`
 </script>
 
-<header class="hdr">
+<header class="hdr d2-frame">
   {#if ui.mobile}
     <button class="d2-btn ghost icon" aria-label={t('m.ui.open_navigation')} title={t('m.ui.open_navigation')} aria-expanded={ui.navOpen} onclick={() => (ui.navOpen = !ui.navOpen)}><Icon name="list" size="1.25rem" /></button>
   {/if}
@@ -155,7 +155,7 @@
     width: 22px;
     height: 26px;
     flex: none;
-    color: var(--d2-accent);
+    color: var(--d2-frame-brand);
   }
   .search {
     display: flex;

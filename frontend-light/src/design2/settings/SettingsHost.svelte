@@ -1,5 +1,5 @@
 <!-- User settings in the PaperRust design (docs/DESIGN2-ENTWIRREN.md §6), only what applies to the signed-in user:
-     Appearance (own: design, light/dark, density, language, customize home page) · Documents (classic
+     Appearance (own: design, light/dark, colors, density, language, customize home page) · Documents (classic
      settings component: display/editing, default permissions, general) · Notifications (classic) ·
      Account (profile dialog: password, two-factor, token, email). About. What applies to the whole server is under
      System: AI (settings/ai redirects there) and Configuration (route settings/system is displayed there). -->
@@ -19,7 +19,7 @@
   import PageBar from '../components/PageBar.svelte'
   import { ui } from '../stores/ui.svelte'
   import { SYMBOL } from '../lib/icons'
-  import { TOUR_BUTTON_KEY, tourButtonOf, type Density, type ThemeMode } from '../lib/theme'
+  import { COLOR_SETS, TOUR_BUTTON_KEY, tourButtonOf, type ColorSet, type Density, type ThemeMode } from '../lib/theme'
   import { DESIGN_KEY, designOf } from '../../lib/design-switch'
   import { settingsTab, DOC_SUBTABS, type SettingsTab } from './tabs'
   import { foldersEnabled } from '../api/folders'
@@ -83,6 +83,14 @@
     }
   }
 
+  async function setColors(c: ColorSet) {
+    try {
+      await ui.setColors(c)
+    } catch {
+      toastService.showError(t('m.settings.could_not_save'))
+    }
+  }
+
   // Language: same list as the classic "General" tab; takes effect after reload (as there)
   let languages = $state<{ code: string; name: string }[]>([])
   $effect(() => {
@@ -112,6 +120,7 @@
     { k: 'dark', label: msg('common.dark'), icon: 'moon' },
     { k: 'auto', label: msg('common.system'), icon: 'circle-half' },
   ]
+  const COLOR_NAMES: Record<ColorSet, string> = { ink: msg('m.colors.ink'), sand: msg('m.colors.sand'), espresso: msg('m.colors.espresso'), slate: msg('m.colors.slate') }
   const DENSITIES: { k: Density; label: string }[] = [
     { k: 'normal', label: msg('m.settings.density_normal') },
     { k: 'compact', label: msg('m.settings.density_compact') },
@@ -162,6 +171,24 @@
           <div class="seg" role="radiogroup" aria-labelledby="d2-set-theme">
             {#each THEMES as th (th.k)}
               <button role="radio" aria-checked={ui.theme === th.k} class:on={ui.theme === th.k} onclick={() => ui.setTheme(th.k)} id="d2-theme-{th.k}"><Icon name={th.icon} />{t(th.label)}</button>
+            {/each}
+          </div>
+        </section>
+        <section class="box" aria-labelledby="d2-set-colors">
+          <h2 id="d2-set-colors">{t('m.colors.title')}</h2>
+          <p class="d2-muted">{t('m.colors.hint')}</p>
+          <div class="colors" role="radiogroup" aria-labelledby="d2-set-colors">
+            {#each COLOR_SETS as c (c)}
+              <label class="choice color" class:on={ui.colors === c}>
+                <!-- small picture of the app: data-colors gives it the colors of its set, light or dark like the page -->
+                <span class="mini" data-colors={c} aria-hidden="true">
+                  <span class="mini-top"><i class="mini-logo"></i><i class="mini-search"></i><i class="mini-up"></i></span>
+                  <span class="mini-nav"><i class="mini-on"></i><i></i><i></i></span>
+                  <span class="mini-page"><i></i><i></i></span>
+                </span>
+                <span class="ttl"><input type="radio" name="d2-colors" value={c} checked={ui.colors === c} disabled={!canSave} onchange={() => setColors(c)} id="d2-colors-{c}" />{t(COLOR_NAMES[c])}</span>
+                {#if c === COLOR_SETS[0]}<span class="d2-muted small">{t('common.default')}</span>{/if}
+              </label>
             {/each}
           </div>
         </section>
@@ -302,6 +329,10 @@
   .pane :global(pngx-settings > form > .nav-tabs) {
     display: none;
   }
+  /* Bootstrap would make it rust */
+  .own p a {
+    color: var(--d2-link);
+  }
   .own {
     display: flex;
     flex-direction: column;
@@ -341,6 +372,82 @@
   .choice.on {
     border-color: var(--d2-accent);
     background: var(--d2-accent-soft);
+  }
+  .colors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--d2-s3);
+  }
+  .color {
+    gap: var(--d2-s2);
+    padding: var(--d2-s2);
+  }
+  .mini {
+    display: grid;
+    grid-template: 16px 1fr / 34% 1fr;
+    height: 84px;
+    overflow: hidden;
+    border: 1px solid var(--d2-border-strong);
+    border-radius: var(--d2-r1);
+    background: var(--d2-frame);
+  }
+  .mini i {
+    display: block;
+    border-radius: 2px;
+  }
+  .mini-top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 5px;
+  }
+  .mini-logo {
+    width: 7px;
+    height: 8px;
+    background: var(--d2-frame-brand);
+  }
+  .mini-search {
+    flex: 1;
+    height: 8px;
+    margin-left: 14%;
+    border: 1px solid var(--d2-frame-border);
+    background: var(--d2-frame-field);
+  }
+  .mini-up {
+    width: 16px;
+    height: 8px;
+    background: var(--d2-frame-accent);
+  }
+  .mini-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 5px;
+  }
+  .mini-nav i {
+    height: 4px;
+    margin: 0 20% 0 4px;
+    background: var(--d2-frame-text-3);
+  }
+  .mini-nav .mini-on {
+    height: 11px;
+    margin: 0;
+    border: 3.5px solid var(--d2-frame-on);
+    background: var(--d2-frame-on-text);
+  }
+  .mini-page {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px;
+    border-top-left-radius: 5px;
+    background: var(--d2-bg);
+  }
+  .mini-page i {
+    flex: 1;
+    border: 1px solid var(--d2-border);
+    background: var(--d2-surface);
   }
   .choice input {
     accent-color: var(--d2-accent);

@@ -1,22 +1,9 @@
-/* PaperRust design – design tokens (docs/DESIGN2.md §2). Single source for colors, typography, spacing.
-   Contrasts (≥ 4.5:1 for text) are checked by tools/contrast-design2.test.mjs against exactly this file.
+/* PaperRust design – design tokens (docs/DESIGN2.md §2). Source for typography, spacing and the colors that are always the
+   same; page, sidebar and top bar have the colors of the chosen set (colors.css).
+   Contrasts (≥ 4.5:1 for text) are checked by tools/contrast-design2.test.mjs against exactly these two files.
    Light = :root, dark = [data-theme="dark"] or system with [data-theme="auto"]. */
 :root {
   /* Colors – light */
-  --d2-bg: #f6f5f3;
-  /* Sidebar and top bar (one surface), its hover and its lines */
-  --d2-frame: #e9e4dd;
-  --d2-frame-hover: #ddd6cc;
-  --d2-frame-border: #d3cbc0;
-  --d2-frame-text-3: #625c55;
-  --d2-surface: #ffffff;
-  --d2-surface-2: #f1efec;
-  --d2-surface-3: #e8e5e1;
-  --d2-border: #dedad5;
-  --d2-border-strong: #b9b3ab;
-  --d2-text: #1e1c1a;
-  --d2-text-2: #57524c;
-  --d2-text-3: #6b655e;
   --d2-accent: #b7410e;
   --d2-accent-hover: #9c370b;
   --d2-accent-text: #a63b0d;
@@ -93,19 +80,6 @@
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] {
-    --d2-bg: #141311;
-    --d2-frame: #0a0908;
-    --d2-frame-hover: #22201d;
-    --d2-frame-border: #2b2825;
-    --d2-frame-text-3: #a39c93;
-    --d2-surface: #1c1b19;
-    --d2-surface-2: #252320;
-    --d2-surface-3: #302d29;
-    --d2-border: #36332e;
-    --d2-border-strong: #5a554e;
-    --d2-text: #f2efeb;
-    --d2-text-2: #c9c3bb;
-    --d2-text-3: #a39c93;
     --d2-accent: #b7410e;
     --d2-accent-hover: #cc4c15;
     --d2-accent-text: #f08a5d;
@@ -132,19 +106,6 @@
 }
 
 :root[data-theme='dark'] {
-  --d2-bg: #141311;
-  --d2-frame: #0a0908;
-  --d2-frame-hover: #22201d;
-  --d2-frame-border: #2b2825;
-  --d2-frame-text-3: #a39c93;
-  --d2-surface: #1c1b19;
-  --d2-surface-2: #252320;
-  --d2-surface-3: #302d29;
-  --d2-border: #36332e;
-  --d2-border-strong: #5a554e;
-  --d2-text: #f2efeb;
-  --d2-text-2: #c9c3bb;
-  --d2-text-3: #a39c93;
   --d2-accent: #b7410e;
   --d2-accent-hover: #cc4c15;
   --d2-accent-text: #f08a5d;

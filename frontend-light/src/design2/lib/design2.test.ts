@@ -5,7 +5,7 @@ import { KeyInterpreter, isTypingTarget } from './keys'
 import { fuzzyScore, rank } from './palette'
 import { getObjects, getText, otherRules, queryFromState, sameRules, setDate, setText, stateFromQuery, toggleObject, QUICK_FILTERS, INBOX_RULES } from './filters'
 import { months, place, position, upcomingFrom, urgency, yearRange, daysBetween, addDays } from './timeline'
-import { nextTheme, themeMode } from './theme'
+import { applyRememberedLook, colorsOf, nextTheme, rememberLook, themeMode } from './theme'
 import { autoRedirect, designOf, switchTarget, takeDesignParam } from '../../lib/design-switch'
 import { parseRoute, ctxPath } from '../stores/workspace.svelte'
 import { toV2Patch, type IdMaps } from '../api/v2docs'
@@ -282,6 +282,22 @@ describe('Umschalter und Thema', () => {
     expect(nextTheme('light')).toBe('dark')
     expect(nextTheme('dark')).toBe('auto')
     expect(nextTheme('auto')).toBe('light')
+  })
+  it('colors: Dark ink unless a known set was chosen', () => {
+    for (const s of [null, {}, { paperrust: {} }, { paperrust: { colors: 'pink' } }]) expect(colorsOf(s)).toBe('ink')
+    expect(colorsOf({ paperrust: { colors: 'slate' } })).toBe('slate')
+  })
+  it('the last look of this browser applies before the settings arrive', () => {
+    const attrs: Record<string, string> = {}
+    const doc = { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } } as unknown as Document
+    const kept: Record<string, string> = {}
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => (kept[k] = v) })
+    applyRememberedLook(doc)
+    expect(attrs).toEqual({ 'data-colors': 'ink' })
+    rememberLook('dark', 'sand')
+    applyRememberedLook(doc)
+    expect(attrs).toEqual({ 'data-colors': 'sand', 'data-theme': 'dark', 'data-bs-theme': 'dark' })
+    vi.unstubAllGlobals()
   })
 })
 

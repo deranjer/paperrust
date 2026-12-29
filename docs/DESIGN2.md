@@ -42,16 +42,19 @@ PaperRust-Design; die klassische Oberfläche bleibt in Benutzereinstellungen →
 
 ## 2. Design-System
 
-Einzige Quelle: `src/design2/styles/tokens.css` (Hell auf `:root`, Dunkel per `[data-theme=dark]` bzw.
-System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast-design2.test.mjs` gegen diese Datei.
+Quellen: `src/design2/styles/tokens.css` (Schrift, Abstände und die Farben, die immer gleich sind) und
+`src/design2/styles/colors.css` (Farben von Seite, Navigation und Kopfleiste je Farbwelt, siehe unten). Hell auf `:root`,
+Dunkel per `[data-theme=dark]` bzw. System bei `[data-theme=auto]`. Kontraste prüft
+`frontend-light/tools/contrast-design2.test.mjs` gegen beide Dateien, für jede Farbwelt. Die Tabelle zeigt die
+Standardfarben („Dunkle Tinte“).
 
 | Token | Hell | Dunkel | Einsatz |
 |---|---|---|---|
-| `--d2-bg` | `#F6F5F3` | `#141311` | Fläche hinter Panes |
-| `--d2-frame` (+`-hover`, `-border`, `-text-3`) | `#E9E4DD` | `#0A0908` | Navigation und Kopfleiste, eine gemeinsame Fläche, dunkler als die Seite |
-| `--d2-surface` / `-2` / `-3` | `#FFF` / `#F1EFEC` / `#E8E5E1` | `#1C1B19` / `#252320` / `#302D29` | Panes, Hover, Auswahl/Chips |
-| `--d2-border` / `-strong` | `#DEDAD5` / `#B9B3AB` | `#36332E` / `#5A554E` | Trennlinien / Eingabefelder |
-| `--d2-text` / `-2` / `-3` | `#1E1C1A` / `#57524C` / `#6B655E` | `#F2EFEB` / `#C9C3BB` / `#A39C93` | Text, sekundär, gedämpft (alle ≥ 4,5:1) |
+| `--d2-bg` | `#F5F7F9` | `#12161C` | Fläche hinter Panes |
+| `--d2-frame` (+`-hover`, `-border`, `-edge`, `-field`, `-text…`, `-on`, `-accent`, `-brand`, `-info/ok/danger`) | `#1C2634` | `#0A0F17` | Navigation und Kopfleiste, eine gemeinsame Fläche, mit eigenen Farben für Text, Suchfeld, gewählten Eintrag und Statuspunkte |
+| `--d2-surface` / `-2` / `-3` | `#FFF` / `#EFF2F5` / `#E2E7EC` | `#191E25` / `#232932` / `#2E3641` | Panes, Hover, Auswahl/Chips |
+| `--d2-border` / `-strong` | `#D9DFE5` / `#ABB4BE` | `#333B46` / `#556070` | Trennlinien / Eingabefelder |
+| `--d2-text` / `-2` / `-3` | `#1A1E23` / `#4C545D` / `#5F6872` | `#EDF0F3` / `#BFC6CE` / `#97A1AB` | Text, sekundär, gedämpft (alle ≥ 4,5:1) |
 | `--d2-accent` | `#B7410E` | `#B7410E` | Rost: Primärknopf, Fokus, Marken, aktive Linie |
 | `--d2-accent-text` | `#A63B0D` | `#F08A5D` | Akzent als Text (Links, aktive Navigation) |
 | `--d2-accent-soft` | `#FBEDE6` | `#3A2117` | aktive Zeile/Navigation |
@@ -78,6 +81,22 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 - **Barrierefreiheit:** echte Knöpfe/Links/Labels, sichtbarer Fokus (2 px Rost), `role`/`aria-*` für Listbox,
   Reiter, Dialoge, Live-Regionen (Speicherstatus, Meldungen), „Zum Inhalt springen“, `prefers-reduced-motion`.
   Kontrast ≥ 4,5:1 für allen Text (Tokens per Vitest, gerenderte Shell-Texte hell+dunkel per Playwright).
+
+### Farbwelten
+
+Jeder wählt unter *Benutzereinstellungen → Darstellung → Farben* eine von vier: **Dunkle Tinte** (`ink`, Standard, gilt auch
+für alle, die nie gewählt haben), **Warmes Papier** (`sand`), **Espresso** (`espresso`) und **Kühler Schiefer** (`slate`).
+Die Wahl ist unabhängig von Hell/Dunkel/System; der Rostton ist überall der gleiche. Nur dieses Design, die klassische
+Oberfläche behält ihre Farben.
+
+- Gespeichert je Benutzer in `ui_settings` unter `paperrust.colors`, angewendet als `data-colors` auf `<html>`
+  (`lib/theme.ts`). Der Browser merkt sich das letzte Aussehen (`localStorage`, `paperrust:look`), damit die leere Seite
+  beim Laden schon die richtige Farbe hat; maßgeblich bleiben die gespeicherten Einstellungen.
+- `.d2-frame` (Navigation und Kopfleiste) setzt `--d2-text`, `--d2-surface`, `--d2-accent` … auf die `--d2-frame-…`-Farben.
+  Bausteine darin nehmen also einfach die üblichen Tokens. Menüs (`.d2-menu`), die von dort aufgehen, liegen auf der Seite
+  und bekommen deren Farben zurück.
+- Neue Farbwelt: Block in `colors.css` mit genau denselben Tokens wie die anderen (hell, dunkel, System), Eintrag in
+  `COLOR_SETS`, Name in `i18n` (`m.colors.…`). Der Test prüft Vollständigkeit und Kontraste.
 
 ### Knöpfe
 

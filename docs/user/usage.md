@@ -79,6 +79,15 @@ auf anderen Geräten öffnet sich dann die klassische Oberfläche, bis Sie wiede
 wer seine Einstellungen nicht speichern darf, wechselt damit bloß für den Moment.) Beide Oberflächen
 arbeiten mit denselben Daten. Wo sich die Bedienung unterscheidet, nennt diese Seite beide Wege.
 
+<a id="farben"></a><a id="colors"></a>
+
+### Farben
+
+Unter *Benutzereinstellungen → Darstellung → Farben* wählen Sie die Farben von Seitenleiste, Kopfleiste und Seiten:
+**Dunkle Tinte** (Standard), **Warmes Papier**, **Espresso** oder **Kühler Schiefer**. Jede Auswahl gibt es hell und dunkel;
+zwischen hell, dunkel und Systemeinstellung wechseln Sie mit dem Knopf in der Kopfleiste. Die Wahl gilt für Ihr Konto, auch auf
+anderen Geräten. Die klassische Oberfläche behält ihre eigenen Farben.
+
 <a id="sprache"></a><a id="language"></a>
 
 ### Sprache der Oberfläche

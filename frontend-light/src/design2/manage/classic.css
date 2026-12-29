@@ -1,7 +1,9 @@
 /* Classic components (administration/settings) in the PaperRust design (docs/DESIGN2.md §4.6).
    Loaded lazily only with the Bootstrap style of the classic UI. Bootstrap variables → design tokens,
    dialogs as side sheets, protect the shell's own base rules against Bootstrap reboot. */
-html.d2 {
+/* body too: with "like the system" the classic theme sets its dark values there */
+html.d2,
+html.d2 body {
   --bs-body-font-family: var(--d2-font);
   --bs-body-bg: var(--d2-surface);
   --bs-body-color: var(--d2-text);
@@ -11,6 +13,7 @@ html.d2 {
   --bs-emphasis-color: var(--d2-text);
   --bs-border-radius: var(--d2-r1);
   --pr-bg-alt: var(--d2-surface-2);
+  --pr-bg-darker: var(--d2-bg);
 }
 html.d2 body {
   height: 100%;
@@ -249,6 +252,11 @@ html.d2 .d2-classic .list-group-item {
 /* Rust sparingly: links of the classic components without rust (rust only for primary button, selection, focus) */
 html.d2 .d2-classic a:not(.btn, [role='tab']):not(.nav-link):not(.dropdown-item):not(.list-group-item) {
   color: var(--d2-link);
+}
+/* Names in lists that open the entry and the chosen area: accent as text, readable in dark mode as well */
+html.d2 .d2-classic .btn-link:not(.pr-action, .text-danger),
+html.d2 .d2-classic .nav-underline .nav-link.active {
+  color: var(--d2-accent-text);
 }
 /* Tabs look the same everywhere: neutral, the chosen one in the text color */
 html.d2 .d2-classic .nav-tabs .nav-link { color: var(--d2-text-2); }

@@ -24,6 +24,7 @@ type Raw = { k: string; route: string; where: string; kw?: string }
 const DISPLAY: Raw[] = [
   { k: 'm.settings.interface_design', route: 'settings', where: 'display', kw: 'design klassisch modern oberfläche interface' },
   { k: 'm.settings.color_scheme', route: 'settings', where: 'display', kw: 'dunkel hell theme dark light farbe' },
+  { k: 'm.colors.title', route: 'settings', where: 'display', kw: 'farben farbe seitenleiste dark ink warm paper espresso cool slate palette colors colours theme' },
   { k: 'm.settings.density', route: 'settings', where: 'display', kw: 'kompakt abstand dichte compact' },
   { k: 'm.folders.setting_title', route: 'settings', where: 'display', kw: 'ordner ordneransicht folder folders unsortiert papermerge' },
   { k: 'm.settings.tour_button_title', route: 'settings', where: 'display', kw: 'rundgang tour' },
