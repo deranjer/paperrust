@@ -1,6 +1,7 @@
 <!-- Right pane (concept A): preview + metadata with tabs Details/Notes/History/Content.
      Wide: preview and metadata side by side; narrow: preview as its own tab. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { t } from '../../lib/i18n'
   import { api } from '../../api/client'
   import type { Document } from '../../api/v1'
@@ -8,6 +9,7 @@
   import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import { ws } from '../stores/workspace.svelte'
+  import { docTabs } from '../stores/doctabs.svelte'
   import { ui } from '../stores/ui.svelte'
   import { onCommand } from '../lib/bus'
   import Icon from '../components/Icon.svelte'
@@ -37,7 +39,7 @@
       const d = doc
       await api.request('PATCH', `/api/documents/${d.id}/`, { tags })
       doc = { ...d, tags }
-      if (ws.ctx.kind === 'inbox') { ws.removeLocal([d.id]); ws.open(null) } else ws.patchLocal({ id: d.id, tags })
+      if (ws.ctx.kind === 'inbox') { ws.removeLocal([d.id]); ws.close(d.id) } else ws.patchLocal({ id: d.id, tags })
       counts.refresh()
       toastService.showSuccess(t('m.workspace.removed_from_inbox'))
     } catch (e) {
@@ -46,7 +48,13 @@
   }
   let error = $state('')
   let width = $state(1000)
-  let tab = $state<'preview' | 'details' | 'notes' | 'history' | 'content'>('details')
+  // the component exists once per shown document: its tab gets back what was open in it
+  const view = untrack(() => docTabs.view(id))
+  const remembered = view.tab as typeof tab | undefined
+  let tab = $state<'preview' | 'details' | 'notes' | 'history' | 'content'>(remembered ?? 'details')
+  $effect(() => {
+    view.tab = tab
+  })
   let confirmDelete = $state(false)
   const wide = $derived(width >= 760 && !ui.mobile)
   const notesOn = $derived(session.get(SETTINGS_KEYS.NOTES_ENABLED) && session.can('view', 'note'))
@@ -82,7 +90,7 @@
   function afterPdfEdit(deletedOriginal: boolean) {
     if (deletedOriginal) {
       ws.removeLocal([id])
-      ws.open(null, true)
+      ws.close(id)
     } else reloadKey++
   }
 
@@ -98,16 +106,21 @@
     void reloadKey
     doc = null
     error = ''
-    api
-      .getDocument(my)
+    // changes made here just before switching tabs may still be on their way
+    docTabs
+      .saved(my)
+      .then(() => api.getDocument(my))
       .then((d) => my === id && (doc = d))
       .catch((e) => my === id && (error = e?.status === 404 ? t('m.workspace.document_not_found_no') : String(e?.message ?? e)))
+  })
+  $effect(() => {
+    if (doc) docTabs.setTitle(doc.id, doc.title)
   })
   $effect(() => {
     if (wide && tab === 'preview') tab = 'details'
   })
   $effect(() => {
-    if (ui.mobile && tab === 'details' && !doc) tab = 'preview'
+    if (ui.mobile && tab === 'details' && !doc && !remembered) tab = 'preview'
   })
 
   const tabs = $derived(
@@ -128,7 +141,8 @@
       const idx = ws.docs.findIndex((d) => d.id === id)
       ws.removeLocal([id])
       const next = ws.docs[Math.min(idx, ws.docs.length - 1)]
-      ws.open(next?.id ?? null, true)
+      ws.close(id)
+      if (next) ws.browse(next.id)
     } catch (e) {
       toastService.showError(t('common.error_deleting_document'), e)
     }
@@ -195,7 +209,6 @@
       {#if session.can('delete', 'document') && doc.user_can_change !== false}
         <button class="d2-btn ghost sm icon danger" aria-label={t('common.delete')} title={t('common.delete')} onclick={() => (confirmDelete = true)} id="d2-doc-delete"><Icon name="trash" /></button>
       {/if}
-      {#if !ui.mobile}<button class="d2-btn ghost sm icon" aria-label={t('common.close')} title={t('common.close')} onclick={() => ws.open(null)}><Icon name="x-lg" /></button>{/if}
     {/if}
   </header>
   {#if error}

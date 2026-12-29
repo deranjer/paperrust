@@ -5,6 +5,7 @@
   import { api } from '../../api/client'
   import type { Document } from '../../api/v1'
   import { renderType } from '../api/docs'
+  import { docTabs } from '../stores/doctabs.svelte'
   import Icon from '../components/Icon.svelte'
   import { classifyPdfError } from '../lib/pdf-password'
 
@@ -16,7 +17,8 @@
   let zoom = $state<string>('page-width')
   let level = $state<string>('1')
   let pages = $state(0)
-  let page = $state(1)
+  const view = untrack(() => docTabs.view(doc.id))
+  let page = $state(view.page ?? 1)
   let text = $state<string | null>(null)
   let failed = $state(false)
   // protected PDF: ask for the password instead of falling back to the thumbnail (like the classic document view)
@@ -54,8 +56,7 @@
       })
   })
   $effect(() => {
-    void doc.id
-    page = 1
+    page = docTabs.view(doc.id).page ?? 1
     pages = 0
     failed = false
     needsPassword = false
@@ -77,7 +78,7 @@
   {#if kind === 'pdf'}
     {#if Pdf && mod && !failed}
       <pngx-pdf-viewer sh-pdf-viewer="">
-        <Pdf src={api.previewUrl(doc.id)} renderMode={mod.PdfRenderMode.All} zoomScale={zoom} zoom={level} {page} onpagechange={(p: number) => (page = p)} password={tried} onafterloadcomplete={onPdfLoaded} onloaderror={onPdfError} />
+        <Pdf src={api.previewUrl(doc.id)} renderMode={mod.PdfRenderMode.All} zoomScale={zoom} zoom={level} {page} onpagechange={(p: number) => (view.page = page = p)} password={tried} onafterloadcomplete={onPdfLoaded} onloaderror={onPdfError} />
       </pngx-pdf-viewer>
       {#if needsPassword}
         <form class="pw" onsubmit={submitPassword}>

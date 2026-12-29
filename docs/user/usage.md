@@ -41,9 +41,9 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
 - **Links die Navigation:** **Startseite**, **Posteingang** (neue, noch nicht bearbeitete Dokumente),
   **Alle Dokumente**, **Ordner** (nur bei eingeschalteter [Ordneransicht](folders.md)), Ihre gespeicherten Ansichten, **Automatik** (Workflows, E-Mail-Abruf,
   KI-Vorschläge – siehe [Automatik](automatik.md)), **Attribute** (klappt auf: Tags,
-  Korrespondenten, Dokumenttypen, Speicherpfade, benutzerdefinierte Felder) und **Verwalten**
+  Korrespondenten, Dokumenttypen, Speicherpfade, benutzerdefinierte Felder). Ganz unten stehen **Verwalten**
   (gespeicherte Ansichten, Benutzer und Gruppen, Konfiguration, Aufgaben, Protokolle, Papierkorb,
-  Scannen, Schutz, Freigabelinks usw.). Ganz unten stehen das Benutzermenü (Mein Profil, Hell/Dunkel,
+  Scannen, Schutz, Freigabelinks usw.), darunter das Benutzermenü (Mein Profil, Hell/Dunkel,
   Tastenkürzel, Zur klassischen Oberfläche wechseln, Über PaperRust, Abmelden) und daneben die
   **Einstellungen** (Zahnrad). Am rechten Rand ziehen Sie die Leiste breiter oder schmaler, ein
   Doppelklick dort stellt die Standardbreite wieder her.
@@ -53,6 +53,11 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
   Benachrichtigungen. Auf dem Handy stehen Rundgang und Dokumentation im Benutzermenü.
 - **Arbeitsplatz:** Liste, Vorschau und Angaben stehen nebeneinander. Nur die einzelnen Bereiche
   rollen, Kopfleiste und Navigation bleiben stehen. Auf dem Handy wird daraus eine Leiste unten.
+- **Tabs:** Jedes geöffnete Dokument bekommt einen eigenen Tab über der Vorschau. So bleiben mehrere offen, und
+  Sie wechseln zwischen ihnen. Einen Tab schließen Sie mit dem ×, der mittleren Maustaste oder **w**; **h** und
+  **l** gehen zum vorherigen und nächsten Tab. Wer mit **j** und **k** durch die Liste geht, benutzt dafür einen
+  einzigen Tab (Titel kursiv); ein Doppelklick darauf behält ihn. Tabs überstehen das Neuladen der Seite und
+  enden mit dem Schließen des Browser-Tabs oder dem Abmelden.
 
 Neu bei PaperRust? Der **Rundgang** zeigt in dreizehn Schritten die wichtigsten Stellen. Sie
 starten ihn mit dem Wegweiser oben. Unter *Einstellungen → Darstellung → Rundgang* blenden Sie den Knopf aus;

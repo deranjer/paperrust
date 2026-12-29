@@ -1,6 +1,6 @@
 <!-- Sidebar, one surface with the top bar (docs/DESIGN2.md §3–4): home, inbox, all documents, AI assistant (only
      with AI on), automation, saved views ("in sidebar"), attributes (group that opens: tags, correspondents …),
-     administration; at the bottom user menu and settings. No quick filters.
+     at the bottom administration, user menu and settings. No quick filters.
      ≥ 1100 px with labels (collapse button in the top bar; width adjustable at the edge, both stored per browser),
      768–1099 px as icon bar, < 768 px as drawer. -->
 <script lang="ts">
@@ -110,12 +110,12 @@
       </ul>
     {/if}
 
-    {#if attributes.length || canManage}
+    {#if attributes.length}
       <hr />
       <ul>
-        {#if attributes.length && rail}
+        {#if rail}
           <li>{@render item(router.href(attributes[0].path), 'layers', t('common.attributes'), attributesActive, null, 'd2-nav-attributes')}</li>
-        {:else if attributes.length}
+        {:else}
           <li>
             <button class="it toggle" class:active={attributesActive && !ui.attributesOpen} type="button" id="d2-nav-attributes" aria-expanded={ui.attributesOpen} aria-controls="d2-nav-attributes-list" onclick={() => ui.toggleAttributes()}>
               <Icon name="layers" size="1rem" />
@@ -131,13 +131,11 @@
             {/if}
           </li>
         {/if}
-        {#if canManage}
-          <li>{@render item(router.href('savedviews'), SYMBOL.management, t('common.management'), manageActive, null, 'd2-nav-manage')}</li>
-        {/if}
       </ul>
     {/if}
   </div>
   <div class="bottom">
+    {#if canManage}<div class="manage">{@render item(router.href('savedviews'), SYMBOL.management, t('common.management'), manageActive, null, 'd2-nav-manage')}</div>{/if}
     <UserMenu />
     <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('common.settings')} title={t('common.settings')} id="d2-nav-settings"><Icon name="gear" size="1.125rem" /></a>
   </div>
@@ -170,13 +168,22 @@
   }
   .bottom {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--d2-s1);
     padding: var(--d2-s2);
     border-top: 1px solid var(--d2-border);
   }
   .rail .bottom {
-    flex-direction: column;
+    flex-flow: column;
+  }
+  .manage {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .rail .manage {
+    flex: none;
+    width: 100%;
   }
   .bottom .active {
     background: var(--d2-accent-soft);

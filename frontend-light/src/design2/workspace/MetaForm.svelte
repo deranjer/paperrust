@@ -10,6 +10,7 @@
   import { session } from '../../stores/settings.svelte'
   import { Autosaver, type SaveState } from '../lib/autosave'
   import { ws } from '../stores/workspace.svelte'
+  import { docTabs } from '../stores/doctabs.svelte'
   import { Conflict, idMaps, patchV2, resolveDoc, toV2Patch, v2WriteUnsupported, type IdMaps, type V2Ref } from '../api/v2docs'
   import ObjectPicker from '../components/ObjectPicker.svelte'
   import { openCreateObject } from './pdf-actions'
@@ -104,6 +105,7 @@
     onSaved: (d) => {
       if (d?.id === docId) onsaved(d)
       ws.patchLocal(d)
+      if (d?.id) docTabs.setTitle(d.id, d.title)
     },
   })
   function describe(e: any): string {
@@ -119,7 +121,15 @@
     prevId = id
   })
   onDestroy(() => {
-    saver.flush()
+    // nobody sees the state of this form any more: try once more after an error, then say so
+    const name = title
+    const last = saver.state === 'error' ? saver.retry() : saver.flush()
+    docTabs.trackSave(
+      docId,
+      last.then(() => {
+        if (saver.state === 'error') toastService.showError(`${t('m.workspace.not_saved')}: ${name}`, saver.lastError)
+      }),
+    )
   })
   export const flush = () => saver.flush()
 

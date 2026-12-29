@@ -1,5 +1,6 @@
 <!-- Notes of a document (v1 /api/documents/{id}/notes/); plain or Markdown (upstream 3.5.1, PR #14626). -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { t } from '../../lib/i18n'
   import { api } from '../../api/client'
   import type { Document, DocumentNote, NoteFormat } from '../../api/v1'
@@ -8,11 +9,18 @@
   import { session } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import Icon from '../components/Icon.svelte'
+  import { docTabs } from '../stores/doctabs.svelte'
 
   let { doc, onchange }: { doc: Document; onchange: (notes: DocumentNote[]) => void } = $props()
-  let text = $state('')
+  // a draft survives switching to another document and back
+  const view = untrack(() => docTabs.view(doc.id))
+  let text = $state(view.note ?? '')
   let busy = $state(false)
-  let format = $state<NoteFormat>('plain')
+  let format = $state<NoteFormat>((view.noteFormat as NoteFormat) ?? 'plain')
+  $effect(() => {
+    view.note = text
+    view.noteFormat = format
+  })
   let preview = $state(false)
   const notes = $derived((doc.notes ?? []) as DocumentNote[])
   const canAdd = $derived(session.can('add', 'note'))

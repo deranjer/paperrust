@@ -7,6 +7,7 @@
   import { router } from '../../router.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import { ws } from '../stores/workspace.svelte'
+  import { docTabs } from '../stores/doctabs.svelte'
   import { bulkDownload, bulkEdit, type BulkMethod } from '../api/docs'
   import ObjectPicker from '../components/ObjectPicker.svelte'
   import Icon from '../components/Icon.svelte'
@@ -101,6 +102,7 @@
     try {
       await bulkEdit(ids, method, parameters)
       toastService.showSuccess(done)
+      if (method === 'delete') docTabs.remove(ids)
       if (method === 'delete' && list === ws.contextKey) {
         ws.removeLocal(ids)
         if (ws.ctx.activeId && !ws.docs.some((d) => d.id === ws.ctx.activeId)) ws.open(null, true)

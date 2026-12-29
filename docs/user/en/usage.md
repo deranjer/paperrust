@@ -40,8 +40,8 @@ Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/a
 - **Navigation on the left:** **Dashboard**, **Inbox** (new documents nobody has worked on yet),
   **All documents**, **Folders** (only with the [folder view](folders.md) switched on), your saved views, **Automation** (workflows, mail fetching, AI suggestions –
   see [Automation](automatik.md)), **Attributes** (opens to show tags, correspondents, document types,
-  storage paths and custom fields) and **Manage** (saved views, users and groups, configuration, tasks,
-  logs, trash, scan, protection, share links and so on). At the bottom are the user menu (My profile,
+  storage paths and custom fields). At the bottom are **Manage** (saved views, users and groups, configuration, tasks,
+  logs, trash, scan, protection, share links and so on), below it the user menu (My profile,
   Light/dark, Keyboard shortcuts, Switch to classic interface, About PaperRust, Sign out) and, next to it,
   the **Settings** (gear). Drag the right edge to change the width; double-click it for the default
   width. Things you are not allowed to use are not shown.
@@ -50,6 +50,10 @@ Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/a
   On a phone, tour and documentation are in the user menu.
 - **Workspace:** list, preview and details sit side by side. Only the single areas scroll; the header
   bar and the navigation stay in place. On a phone this becomes a bar at the bottom.
+- **Tabs:** every document you open gets its own tab above the preview, so you can keep several open and
+  switch between them. Close a tab with the ×, a middle click or **w**; **h** and **l** go to the
+  previous and next tab. Moving through the list with **j** and **k** reuses one tab (title in italics);
+  double-click it to keep it. Tabs survive reloading the page and end when you close the browser tab or sign out.
 
 New to PaperRust? The **tour** shows you the most important places in thirteen steps. Start it with
 the signpost at the top. You can hide that button under *Settings → Display → Tour*; **Start tour** is then
