@@ -1,6 +1,6 @@
 <!-- Sidebar, one surface with the top bar (docs/DESIGN2.md §3–4): home, inbox, all documents, AI assistant (only
-     with AI on), automation, saved views ("in sidebar"), groups that open (lib/nav-sections.ts):
-     attributes, organize, system; at the bottom user menu and settings. No quick filters.
+     with AI on), saved views ("in sidebar"), groups that open (lib/nav-sections.ts):
+     automation, attributes, organize, system; at the bottom user menu and settings. No quick filters.
      ≥ 1100 px with labels (collapse button in the top bar; width adjustable at the edge, both stored per browser),
      768–1099 px as icon bar, < 768 px as drawer. -->
 <script lang="ts">
@@ -28,15 +28,16 @@
   const isActive = (p: string) => router.path === p || router.path.startsWith(p + '/')
   const inList = $derived(router.path === 'documents' || /^documents\/\d+/.test(router.path))
   const listRules = $derived(inList ? stateFromQuery(router.query).rules : null)
-  const canAutomation = $derived(session.can('view', 'workflow') || (aiStatus.enabled && session.can('view', 'document')))
   const aiOn = $derived(aiStatus.enabled || !!session.get(SETTINGS_KEYS.AI_ENABLED))
   // folder view (optional, Settings → Appearance): own nav item only when switched on
   const foldersOn = $derived(foldersEnabled(session.settings) && session.can('view', 'document'))
-  // Groups: attributes, organize, system – only entries this user may open, no empty group
+  // Groups: automation, attributes, organize, system – only entries this user may open, no empty group
   const current = $derived(sectionFor(allowedSections(SECTION_DEFS, sections.viewer), router.path))
   const shown = $derived(visibleSections(SECTION_DEFS, sections.viewer))
   const groups = $derived(NAV_GROUPS.map((g) => ({ ...g, items: shown.filter((s) => s.area === g.area) })).filter((g) => g.items.length))
   const idOf = (s: SectionDef) => 'd2-nav-' + s.path.replace(/\//g, '-')
+  /** open AI suggestions */
+  const countOf = (s: SectionDef) => (s.aiOnly ? aiStatus.pending : null)
   /** icon bar: group whose entries are shown as a menu */
   let railGroup = $state<string | null>(null)
   async function toggle(id: string) {
@@ -107,8 +108,6 @@
       <li>{@render item(router.href('documents'), 'files', t('common.all_documents'), inList && (!listRules || listRules.length === 0), counts.all, 'd2-nav-documents')}</li>
       {#if foldersOn}<li>{@render item(router.href('folders/unsorted'), 'folder2', t('m.folders.title'), isActive('folders'), null, 'd2-nav-folders')}</li>{/if}
       {#if aiOn}<li>{@render item(router.href('assistant'), 'stars', t('m.ui.ai_assistant'), router.path === 'assistant', null, 'd2-nav-assistant')}</li>{/if}
-      <!-- "Automation" area (workflows, email fetching, AI review list – docs/WORKFLOWS-NEU.md topic 10 B); counter = open AI suggestions -->
-      {#if canAutomation}<li>{@render item(router.href('automation/workflows'), SYMBOL.workflow, t('m.auto.title'), isActive('automation'), aiStatus.enabled ? aiStatus.pending : null, 'd2-nav-automation')}</li>{/if}
     </ul>
 
     {#if data.sidebarViews.length}
@@ -125,6 +124,7 @@
       <ul>
         {#each groups as g (g.id)}
           {@const on = current?.area === g.area}
+          {@const count = g.items.map(countOf).find((n) => n !== null)}
           <li>
             {#if rail}
               <button class="it toggle" class:active={on} type="button" id="d2-nav-{g.id}" title={t(g.label)} aria-label={t(g.label)} aria-haspopup="menu" aria-expanded={railGroup === g.id} onclick={() => (railGroup = railGroup === g.id ? null : g.id)}>
@@ -134,7 +134,7 @@
                 <Menu label={t(g.label)} align="left" onclose={() => (railGroup = null)}>
                   <div class="d2-menu-label">{t(g.label)}</div>
                   {#each g.items as s (s.path)}
-                    <a class="d2-menu-item" class:active={current?.path === s.path} role="menuitem" href={router.href(s.path)} aria-current={current?.path === s.path ? 'page' : undefined} id={idOf(s)} onclick={() => (railGroup = null)}><Icon name={s.icon} />{t(s.label)}</a>
+                    <a class="d2-menu-item" class:active={current?.path === s.path} role="menuitem" href={router.href(s.path)} aria-current={current?.path === s.path ? 'page' : undefined} id={idOf(s)} onclick={() => (railGroup = null)}><Icon name={s.icon} />{t(s.label)}{#if countOf(s) !== null}<span class="cnt">{countOf(s)}</span>{/if}</a>
                   {/each}
                 </Menu>
               {/if}
@@ -142,12 +142,13 @@
               <button class="it toggle" class:active={on && !ui.openGroups[g.id]} type="button" id="d2-nav-{g.id}" aria-expanded={!!ui.openGroups[g.id]} aria-controls="d2-nav-{g.id}-list" onclick={() => toggle(g.id)}>
                 <Icon name={g.icon} size="1rem" />
                 <span class="lbl">{t(g.label)}</span>
+                {#if count && !ui.openGroups[g.id]}<span class="cnt">{count}</span>{/if}
                 <Icon name={ui.openGroups[g.id] ? 'chevron-down' : 'chevron-right'} size="0.75rem" />
               </button>
               {#if ui.openGroups[g.id]}
                 <ul class="children" id="d2-nav-{g.id}-list" aria-labelledby="d2-nav-{g.id}">
                   {#each g.items as s (s.path)}
-                    <li>{@render item(router.href(s.path), s.icon, t(s.label), current?.path === s.path, null, idOf(s))}</li>
+                    <li>{@render item(router.href(s.path), s.icon, t(s.label), current?.path === s.path, countOf(s), idOf(s))}</li>
                   {/each}
                 </ul>
               {/if}

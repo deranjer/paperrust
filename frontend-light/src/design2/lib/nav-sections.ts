@@ -1,10 +1,14 @@
-// Attributes, organization and system pages as groups of the sidebar. The pages themselves (components, loaded on
-// demand) are in manage/ManageHost.svelte; who sees what: manage/sections.ts.
+// Automation, attributes, organization and system pages as groups of the sidebar. The pages themselves (components,
+// loaded on demand) are in automation/AutomationHost.svelte and manage/ManageHost.svelte; who sees what: manage/sections.ts.
 import { msg } from '../../lib/i18n'
 import { SECTION_ICON as I, type Area, type SectionDef } from '../manage/sections'
 import { SYMBOL } from './icons'
 
 export const SECTION_DEFS: SectionDef[] = [
+  { path: 'automation/workflows', also: ['automation'], label: msg('common.workflows'), icon: I.workflows, area: 'automation', perm: 'workflow' },
+  { path: 'automation/mail', label: msg('m.auto.mail_title'), icon: I.mail, area: 'automation', perm: 'mailrule', alsoPerm: 'workflow' },
+  { path: 'automation/review', label: msg('m.ai.review_title'), icon: SYMBOL.ai, area: 'automation', perm: 'document', aiOnly: true },
+
   { path: 'attributes/tags', also: ['attributes'], label: msg('common.tags'), icon: I.tags, area: 'attributes', perm: 'tag' },
   { path: 'attributes/correspondents', label: msg('common.correspondents'), icon: I.correspondents, area: 'attributes', perm: 'correspondent' },
   { path: 'attributes/documenttypes', label: msg('common.document_types'), icon: I.documentTypes, area: 'attributes', perm: 'documenttype' },
@@ -32,6 +36,7 @@ export const SECTION_DEFS: SectionDef[] = [
 
 /** `id` is part of the element ids (tour) and of the storage key */
 export const NAV_GROUPS: { area: Area; id: string; label: string; icon: string }[] = [
+  { area: 'automation', id: 'automation', label: msg('m.auto.title'), icon: SYMBOL.workflow },
   { area: 'attributes', id: 'attributes', label: msg('common.attributes'), icon: 'layers' },
   { area: 'order', id: 'organize', label: msg('m.manage.organize'), icon: SYMBOL.management },
   { area: 'system', id: 'system', label: msg('common.system'), icon: SYMBOL.configuration },

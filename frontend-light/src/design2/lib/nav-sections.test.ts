@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { visibleSections, type Viewer } from '../manage/sections'
+import { sectionFor, visibleSections, type Viewer } from '../manage/sections'
+import automation from '../automation/AutomationHost.svelte?raw'
 import host from '../manage/ManageHost.svelte?raw'
 import { NAV_GROUPS, SECTION_DEFS } from './nav-sections'
 
@@ -11,7 +12,8 @@ it('every page has one entry, a group in the sidebar and a component', () => {
   expect(new Set(paths).size).toBe(paths.length)
   for (const s of SECTION_DEFS) {
     expect(NAV_GROUPS.some((g) => g.area === s.area), s.path).toBe(true)
-    expect(host, s.path).toMatch(new RegExp(`^    '?${s.path}'?: `, 'm'))
+    if (s.area === 'automation') expect(automation).toContain(`'${s.path.split('/')[1]}'`)
+    else expect(host, s.path).toMatch(new RegExp(`^    '?${s.path}'?: `, 'm'))
   }
 })
 it('groups appear by permission only', () => {
@@ -21,4 +23,15 @@ it('groups appear by permission only', () => {
   // users and configuration stay reserved for administrators
   expect(groups(v(['view:user', 'view:applicationconfiguration']))).toEqual([])
   expect(groups(v([], true))).toEqual(['system'])
+})
+it('automation: email fetching needs both permissions, the review list AI', () => {
+  const paths = (x: Viewer) => visibleSections(SECTION_DEFS, x).filter((s) => s.area === 'automation').map((s) => s.path)
+  expect(paths(v(['view:mailrule']))).toEqual([])
+  expect(paths(v(['view:workflow', 'view:mailrule', 'view:document']))).toEqual(['automation/workflows', 'automation/mail'])
+  expect(paths({ ...v(['view:document']), ai: true })).toEqual(['automation/review'])
+})
+it('sub-pages belong to their own entry', () => {
+  expect(sectionFor(SECTION_DEFS, 'automation')?.path).toBe('automation/workflows')
+  expect(sectionFor(SECTION_DEFS, 'automation/workflows/new')?.path).toBe('automation/workflows')
+  expect(sectionFor(SECTION_DEFS, 'automation/mail/3')?.path).toBe('automation/mail')
 })
