@@ -1,7 +1,7 @@
 <!-- Top bar, one surface with the sidebar: logo above the sidebar, collapse button where both meet,
      search/command palette (Ctrl+K; with AI on also "Ask question"), upload (with AI text recognition on: switch
-     for the next uploads, field ai_ocr), background jobs, light/dark/system, tour (can be hidden in the settings), documentation,
-     notifications.
+     for the next uploads, field ai_ocr), light/dark/system, tour (can be hidden in the settings), documentation,
+     bell (background jobs and messages).
      The user menu is at the bottom of the sidebar (UserMenu.svelte). -->
 <script lang="ts">
   import type { Component } from 'svelte'
@@ -13,10 +13,8 @@
   import { router } from '../../router.svelte'
   import { ui } from '../stores/ui.svelte'
   import { tourButtonOf } from '../lib/theme'
-  import { SYMBOL } from '../lib/icons'
   import { jobs } from '../stores/jobs.svelte'
   import Icon from './Icon.svelte'
-  import Menu from './Menu.svelte'
   import Pip from './Pip.svelte'
   import { aiStatus } from '../ai/status.svelte'
 
@@ -29,14 +27,14 @@
   const tourButton = $derived(tourButtonOf(session.settings))
   const navLabel = $derived(ui.rail ? t('m.ui.expand_sidebar') : t('m.ui.collapse_sidebar'))
 
-  // Background jobs: status pips on the button, list loaded on first use
+  // One bell for background jobs (status pips) and messages (number); the panel is loaded on first use
   const canJobs = $derived(session.can('view', 'paperlesstask'))
-  let jobsOpen = $state(false)
-  let JobsMenu = $state<Component<{ onclose: () => void }> | null>(null)
-  const jobsLabel = $derived.by(() => {
-    if (jobs.failed) return `${t('m.jobs.title')}: ${t('m.jobs.load_failed')}`
-    const parts = [jobs.active.length ? `${t('admin.tasks.in_progress')}: ${jobs.active.length}` : '', jobs.failureCount ? `${t('dialog.share_bundle.status_failed')}: ${jobs.failureCount}` : ''].filter(Boolean)
-    return `${t('m.jobs.title')} – ${parts.join(', ') || t('m.jobs.none')}`
+  const pips = $derived(canJobs ? jobs.pips : [])
+  let BellMenu = $state<Component<{ onclose: () => void; showJobs: boolean }> | null>(null)
+  const bellLabel = $derived.by(() => {
+    const parts = !canJobs ? [] : jobs.failed ? [t('m.jobs.load_failed')] : [jobs.active.length ? `${t('admin.tasks.in_progress')}: ${jobs.active.length}` : '', jobs.failureCount ? `${t('dialog.share_bundle.status_failed')}: ${jobs.failureCount}` : '']
+    const all = [...parts, unread ? `${t('m.bell.messages')}: ${unread}` : ''].filter(Boolean)
+    return [canJobs ? t('m.bell.title') : t('m.bell.messages'), all.join(', ')].filter(Boolean).join(' – ')
   })
   $effect(() => {
     if (canJobs) return jobs.start()
@@ -45,9 +43,9 @@
     void busy // an upload was handed over or finished
     jobs.poke()
   })
-  async function toggleJobs() {
-    jobsOpen = !jobsOpen
-    if (jobsOpen && !JobsMenu) JobsMenu = (await Promise.all([import('./JobsMenu.svelte'), fullLocale()]))[0].default
+  async function toggleBell() {
+    bellOpen = !bellOpen
+    if (bellOpen && !BellMenu) BellMenu = (await Promise.all([import('./BellMenu.svelte'), fullLocale()]))[0].default
   }
 
   function onFiles(e: Event) {
@@ -93,16 +91,6 @@
       <button class="d2-btn ghost icon {consumerStatus.aiOcr ? 'on' : ''}" id="d2-upload-ai-ocr" aria-pressed={consumerStatus.aiOcr} aria-label={t('ui.use_ai_ocr')} title="{t('ui.use_ai_ocr')}: {t('ui.ai_ocr_upload_hint')} {t('ui.ai_ocr_hint')}" onclick={() => (consumerStatus.aiOcr = !consumerStatus.aiOcr)}><Icon name="stars" /></button>
     {/if}
 
-    {#if canJobs}
-      <div class="pop">
-        <button class="d2-btn ghost icon" type="button" id="d2-jobs" aria-haspopup="menu" aria-expanded={jobsOpen} aria-label={jobsLabel} title={jobsLabel} onclick={toggleJobs}>
-          <Icon name={SYMBOL.tasks} size="1.125rem" />
-          {#if jobs.pips.length}<span class="pips">{#each jobs.pips as s (s)}<span class="pip"><Pip state={s} /></span>{/each}</span>{/if}
-        </button>
-        {#if jobsOpen && JobsMenu}<JobsMenu onclose={() => (jobsOpen = false)} />{/if}
-      </div>
-    {/if}
-
     {#if !ui.mobile}
       <button class="d2-btn ghost icon" type="button" id="d2-theme" aria-label={ui.themeLabel} title={ui.themeLabel} onclick={() => ui.cycleTheme()}><Icon name={ui.themeIcon} size="1.125rem" /></button>
       {#if tourButton}
@@ -112,29 +100,12 @@
     {/if}
 
     <div class="pop">
-      <button class="d2-btn ghost icon" id="d2-bell" aria-label={t('common.notifications')} title={t('common.notifications')} aria-expanded={bellOpen} onclick={() => { bellOpen = !bellOpen; if (bellOpen) toastService.markAllRead() }}>
+      <button class="d2-btn ghost icon" type="button" id="d2-bell" aria-haspopup="menu" aria-expanded={bellOpen} aria-label={bellLabel} title={bellLabel} onclick={toggleBell}>
         <Icon name="bell" size="1.125rem" />
-        {#if unread}<span class="dot" aria-hidden="true">{unread}</span>{/if}
+        {#if pips.length}<span class="pips">{#each pips as s (s)}<span class="pip"><Pip state={s} /></span>{/each}</span>{/if}
+        {#if unread}<span class="dot" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>{/if}
       </button>
-      {#if bellOpen}
-        <Menu onclose={() => (bellOpen = false)} label={t('common.notifications')} width="340px">
-          <div class="d2-menu-label">{t('common.notifications')}</div>
-          {#each toastService.toasts.slice(0, 8) as n (n.id)}
-            <div class="note" class:err={n.level === 'error'}>
-              <p>{n.content}</p>
-              {#if n.action && n.actionName}
-                <button class="d2-btn sm" onclick={() => { n.action?.(); bellOpen = false }}>{n.actionName}</button>
-              {/if}
-            </div>
-          {:else}
-            <p class="d2-muted none">{t('common.no_notifications')}</p>
-          {/each}
-          {#if toastService.toasts.length}
-            <div class="d2-menu-sep"></div>
-            <button class="d2-menu-item" onclick={() => toastService.clearToasts()}><Icon name="x-circle" />{t('common.dismiss_all')}</button>
-          {/if}
-        </Menu>
-      {/if}
+      {#if bellOpen && BellMenu}<BellMenu showJobs={canJobs} onclose={() => (bellOpen = false)} />{/if}
     </div>
   </div>
 </header>
@@ -221,49 +192,34 @@
   .pop {
     position: relative;
   }
+  /* number of unread messages at the top, the pips of the jobs below the bell: neither hides the icon or the other */
   .dot {
     position: absolute;
-    top: 2px;
-    right: 0;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 8px;
+    top: -3px;
+    right: -4px;
+    box-sizing: content-box;
+    border: 2px solid var(--d2-frame);
+    min-width: 8px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 9px;
     background: var(--d2-text-2);
     color: var(--d2-surface);
     font-size: 10px;
     font-weight: 700;
-    line-height: 16px;
+    line-height: 14px;
   }
   .pips {
     position: absolute;
-    top: -1px;
-    right: 1px;
+    bottom: -5px;
+    left: 50%;
     display: flex;
+    transform: translateX(-50%);
   }
   /* ring in the color of the bar sets the pip off from the icon and from the other pip */
   .pip {
     border: 2px solid var(--d2-frame);
     border-radius: 50%;
     background: var(--d2-frame);
-  }
-  .note {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: var(--d2-s2);
-    border-radius: var(--d2-r1);
-    font-size: var(--d2-fs-sm);
-  }
-  .note + .note {
-    border-top: 1px solid var(--d2-border);
-  }
-  .note.err p {
-    color: var(--d2-danger);
-  }
-  .none {
-    padding: var(--d2-s2);
-    font-size: var(--d2-fs-sm);
   }
 </style>

@@ -81,7 +81,7 @@
   const undo = () => act(() => undoReview(review.id), t('m.ai.undone'))
 </script>
 
-<article class="card" aria-labelledby="d2-air-{review.id}">
+<article class="box" aria-labelledby="d2-air-{review.id}">
   <a class="thumb" href={router.href('documents/' + review.document)} tabindex="-1" aria-hidden="true">
     <img src={api.thumbUrl(review.document)} alt="" loading="lazy" />
   </a>
@@ -158,7 +158,7 @@
 </article>
 
 <style>
-  .card {
+  .box {
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr);
     gap: var(--d2-s3);
@@ -286,7 +286,7 @@
     gap: var(--d2-s2);
   }
   @media (max-width: 640px) {
-    .card {
+    .box {
       grid-template-columns: minmax(0, 1fr);
     }
     .thumb {

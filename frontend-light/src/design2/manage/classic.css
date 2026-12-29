@@ -17,6 +17,7 @@ html.d2 body {
   background: var(--d2-bg);
   font-family: var(--d2-font);
   font-size: var(--d2-fs-md);
+  line-height: var(--d2-lh);
   letter-spacing: 0;
 }
 /* Shell elements keep their look (reboot sets spacing on headings/paragraphs/lists) */
@@ -26,6 +27,7 @@ html.d2 body {
 .d2-classic {
   padding: var(--d2-s4) var(--d2-s5) var(--d2-s6);
   background: var(--d2-surface);
+  line-height: 1.5;
 }
 .d2-classic :is(h1, h2, h3, h4, h5, h6) {
   margin-bottom: 0.5rem;
@@ -248,9 +250,25 @@ html.d2 .d2-classic .list-group-item {
   padding-bottom: calc(var(--d2-cell-py) + 0.125rem);
 }
 /* Rust sparingly: links of the classic components without rust (rust only for primary button, selection, focus) */
-html.d2 .d2-classic a:not(.btn):not(.nav-link):not(.dropdown-item):not(.list-group-item) {
+html.d2 .d2-classic a:not(.btn, [role='tab']):not(.nav-link):not(.dropdown-item):not(.list-group-item) {
   color: var(--d2-link);
 }
+/* Tabs look the same everywhere: neutral, the chosen one in the text color */
+html.d2 .d2-classic .nav-tabs .nav-link { color: var(--d2-text-2); }
+html.d2 .d2-classic .nav-tabs .nav-link:hover,
+html.d2 .d2-classic .nav-tabs .nav-link.active { color: var(--d2-text); }
+/* Settings pages whose own tab row is hidden (our tab bars replace it): their box hung below that row without a top
+   edge. Here it is a complete card like the other settings. */
+html.d2 .d2-classic :is(pngx-settings > form, pngx-settings-system) > .nav-tabs + div {
+  border: 1px solid var(--d2-border) !important;
+  border-radius: var(--d2-r2);
+  background: var(--d2-surface);
+  box-shadow: none !important;
+}
+.d2-classic:has(> :is(pngx-settings, pngx-settings-system)) { background: var(--d2-bg); }
+html.d2 .d2-classic .card.bg-light { background: var(--d2-surface-2) !important; }
+/* both columns of the settings start at the same height */
+html.d2 .d2-classic pngx-settings .row > [class*='col-xl'] > h5:first-child { margin-top: 0 !important; }
 /* Row actions of the attribute lists always in one row (correspondents has one column more than
    document types and wrapped otherwise; feedback 2026-11-17). */
 html.d2 .d2-classic td:last-child .btn-toolbar { flex-wrap: nowrap; }

@@ -52,6 +52,16 @@ class JobsState {
     else void this.refresh()
   }
 
+  /** Is this job in the user's list? A document of somebody else can be visible without its job being so */
+  async lists(taskId: string | null): Promise<boolean> {
+    if (!this.started || !taskId) return false
+    try {
+      return (await api.get<Paged<Job>>(`/api/tasks/?task_id=${encodeURIComponent(taskId)}&page=1&page_size=1`)).count > 0
+    } catch {
+      return false
+    }
+  }
+
   /** Mark failed jobs as dismissed (they stay in the database); without ids: all of them */
   async dismiss(ids?: number[]) {
     if (!ids) {

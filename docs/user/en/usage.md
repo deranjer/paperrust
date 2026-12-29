@@ -47,9 +47,13 @@ Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/a
   the **User Settings** (gear). Drag the right edge to change the width; double-click it for the default
   width. Things you are not allowed to use are not shown.
 - **At the top:** the button that collapses the navigation to icons, the search field (also with **Ctrl + K**, see [Global search](#global-search)), the
-  **Upload** button, the **background jobs** (a dot blinks blue while jobs are running or waiting, a red one stays until you dismiss the failed jobs, no dot means all is well; click to see what is running, what
-  waits and what finished last, all of them under *System → File Tasks*), the **tour** (signpost), the documentation (question mark) and the notifications.
-  On a phone, tour and documentation are in the user menu.
+  **Upload** button, the switch for **light, dark or like the system**, the **tour** (signpost), the documentation
+  (question mark, opens in a new tab) and the **bell**. On a phone, light/dark, tour and documentation are in the user menu.
+- **The bell** shows background jobs and, below them, messages. A dot blinks blue while jobs are running or waiting, a
+  red one stays until you dismiss the failed jobs, no dot means all is well; the number counts unread messages. The jobs
+  part lists what is running, what waits, what failed and what finished last (all of them under *System → File Tasks*).
+  Messages are answers to your own clicks, such as something that could not be saved. They stay in this browser tab until
+  you clear them or reload the page. Clearing them does not dismiss failed jobs.
 - **Workspace:** list, preview and details sit side by side. Only the single areas scroll; the header
   bar and the navigation stay in place. On a phone this becomes a bar at the bottom.
 - **Tabs:** every document you open gets its own tab above the preview, so you can keep several open and

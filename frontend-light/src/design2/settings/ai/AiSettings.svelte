@@ -139,14 +139,14 @@
 <div class="scroll d2-scroll">
 <div class="ai-set" id="d2-ai-settings">
   {#if loadError}
-    <section class="card">
+    <section class="box">
       <p>{t('m.ai_settings.load_failed')}</p>
       <button class="d2-btn" onclick={load}>{t('m.ai.reload')}</button>
     </section>
   {:else if !form || !opts}
     <p class="d2-muted" aria-busy="true">{t('common.loading')}</p>
   {:else}
-    <section class="card main-switch" aria-labelledby="d2-ai-h-main">
+    <section class="box main-switch" aria-labelledby="d2-ai-h-main">
       <h2 id="d2-ai-h-main"><Icon name="stars" />{t('m.ai_settings.title')}</h2>
       <label class="switch">
         <input type="checkbox" bind:checked={form.enabled} disabled={!!lock('enabled')} id="d2-ai-enabled" />
@@ -157,7 +157,7 @@
     </section>
 
     {#if form.enabled}
-      <section class="card" aria-labelledby="d2-ai-h-provider">
+      <section class="box" aria-labelledby="d2-ai-h-provider">
         <h2 id="d2-ai-h-provider">{t('m.ai_settings.provider')}</h2>
         <div class="choices" role="radiogroup" aria-labelledby="d2-ai-h-provider">
           <label class="choice" class:on={form.backend === 'ollama'}>
@@ -179,7 +179,7 @@
             <input class="d2-input" id="d2-ai-key" type="password" autocomplete="off" bind:value={form.apiKey} placeholder={secretStored(items, 'apiKey') ? t('m.ai_settings.key_stored') : ''} disabled={!!lock('apiKey')} />
           {/if}
           <label class="d2-label" for="d2-ai-model">{t('m.ai_settings.model')}</label>
-          <div class="row">
+          <div class="line">
             <input class="d2-input" id="d2-ai-model" list="d2-ai-models" bind:value={form.model} placeholder={form.backend === 'ollama' ? 'llama3.1' : 'gpt-4o-mini'} disabled={!!lock('model')} />
             <datalist id="d2-ai-models">{#each check?.models ?? [] as m (m)}<option value={m}></option>{/each}</datalist>
             <button class="d2-btn" onclick={testConnection} disabled={checking} id="d2-ai-test"><Icon name="play" />{t('m.ai_settings.test')}</button>
@@ -197,7 +197,7 @@
         {/if}
       </section>
 
-      <section class="card" aria-labelledby="d2-ai-h-emb" id="d2-ai-embeddings">
+      <section class="box" aria-labelledby="d2-ai-h-emb" id="d2-ai-embeddings">
         <h2 id="d2-ai-h-emb">{t('m.ai_settings.embeddings')}</h2>
         <p class="d2-muted">{t('m.ai_settings.embeddings_hint')}</p>
         <div class="grid2">
@@ -225,7 +225,7 @@
               {t(INDEX_LABEL[index.state])}{#if index.lastRun && index.state !== 'disabled'} · {t('m.ai_settings.index_last_run', { PH: new Date(index.lastRun).toLocaleString() })}{/if}
             </span>
             {#if index.state === 'error' && index.error}<span class="d2-muted small">{index.error}</span>{/if}
-            <div class="row">
+            <div class="line">
               <button class="d2-btn" onclick={updateIndex} disabled={indexing || index.state === 'disabled'} id="d2-ai-index-run"><Icon name="play" />{t('m.ai_settings.index_update')}</button>
               <span class="d2-muted small">{t('m.ai_settings.index_update_hint')}</span>
             </div>
@@ -233,7 +233,7 @@
         {/if}
       </section>
 
-      <section class="card" aria-labelledby="d2-ai-h-auto">
+      <section class="box" aria-labelledby="d2-ai-h-auto">
         <h2 id="d2-ai-h-auto">{t('m.ai_settings.automatic')}</h2>
         <p class="d2-muted">{t('m.ai_settings.automatic_hint')}</p>
         <div class="choices three" role="radiogroup" aria-labelledby="d2-ai-h-auto">
@@ -270,7 +270,7 @@
           </div>
           {#if form.triggerTag.trim()}
             <label class="d2-label" for="d2-ai-tagafter">{t('m.ai_settings.after_processing')}</label>
-            <div class="row">
+            <div class="line">
               <select class="d2-select" id="d2-ai-tagafter" value={opts.tag_after.action} onchange={(e) => (opts!.tag_after = { action: (e.currentTarget as HTMLSelectElement).value as any, tag: replaceTag } as any)}>
                 <option value="remove">{t('m.ai_settings.tag_remove')}</option>
                 <option value="replace">{t('m.ai_settings.tag_replace')}</option>
@@ -285,7 +285,7 @@
         <p class="d2-muted small">{t('m.ai_settings.workflow_hint')} <a href={router.href('automation/workflows')}>{t('m.ai_settings.open_workflows')}</a> · <a href={router.href('automation/review')}>{t('m.ai.review_title')}</a></p>
       </section>
 
-      <section class="card" aria-labelledby="d2-ai-h-cf">
+      <section class="box" aria-labelledby="d2-ai-h-cf">
         <h2 id="d2-ai-h-cf">{t('m.ai_settings.custom_fields')}</h2>
         <label class="switch">
           <input type="checkbox" bind:checked={opts.custom_fields_enabled} id="d2-ai-cf" />
@@ -310,7 +310,7 @@
         {/if}
       </section>
 
-      <section class="card" aria-labelledby="d2-ai-h-vision">
+      <section class="box" aria-labelledby="d2-ai-h-vision">
         <h2 id="d2-ai-h-vision">{t('m.ai_settings.vision')}</h2>
         <label class="switch">
           <input type="checkbox" bind:checked={opts.vision_enabled} id="d2-ai-vision" />
@@ -353,7 +353,7 @@
         {/if}
       </section>
 
-      <details class="card adv">
+      <details class="box adv">
         <summary>{t('m.ai_settings.advanced')}</summary>
         <div class="grid2">
           <label class="d2-label" for="d2-ai-lang">{t('m.ai_settings.output_language')}</label>
@@ -380,13 +380,13 @@
         {#if dirty}<span class="d2-muted small">{t('m.ai_settings.unsaved')}</span>{/if}
       </div>
 
-      <details class="card" bind:open={showPrompts}>
+      <details class="box" bind:open={showPrompts}>
         <summary>{t('m.ai_settings.prompts')}</summary>
         <p class="d2-muted">{t('m.ai_settings.prompts_hint')}</p>
         {#if Prompts}{@const P = Prompts}<P />{/if}
       </details>
 
-      <details class="card" bind:open={showBackfill}>
+      <details class="box" bind:open={showBackfill}>
         <summary>{t('m.ai_settings.backfill')}</summary>
         <p class="d2-muted">{t('m.ai_settings.backfill_hint')}</p>
         {#if Backfill}{@const B = Backfill}<B autoMode={saved?.autoMode ?? 'off'} />{/if}
@@ -419,7 +419,7 @@
     gap: var(--d2-s4);
     max-width: 860px;
   }
-  .card {
+  .box {
     display: flex;
     flex-direction: column;
     gap: var(--d2-s3);
@@ -492,12 +492,12 @@
     gap: var(--d2-s2) var(--d2-s3);
     align-items: center;
   }
-  .row {
+  .line {
     display: flex;
     gap: var(--d2-s2);
     align-items: center;
   }
-  .row .d2-input {
+  .line .d2-input {
     flex: 1;
   }
   .num {

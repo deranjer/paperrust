@@ -4,7 +4,7 @@
   import { onMount, type Component } from 'svelte'
   import { t, fullLocale } from '../lib/i18n'
   import { router, APP_BASE } from '../router.svelte'
-  import { toastService } from '../stores/toasts.svelte'
+  import { toastService, type Toast } from '../stores/toasts.svelte'
   import { consumerStatus } from '../stores/uploads.svelte'
   import Header from './components/Header.svelte'
   import Nav from './components/Nav.svelte'
@@ -14,6 +14,7 @@
   import Workspace from './workspace/Workspace.svelte'
   import Icon from './components/Icon.svelte'
   import { ui } from './stores/ui.svelte'
+  import { jobs } from './stores/jobs.svelte'
   import { KeyInterpreter, isTypingTarget, type Command } from './lib/keys'
   import { dispatch } from './lib/bus'
   import { findDocumentIdsByAsn, asnTarget } from '../components/document-asn/document-asn'
@@ -169,21 +170,24 @@
     run(cmd)
   }
 
+  /** Always pops up; kept among the messages of the bell only when the jobs above them do not show it already */
+  const report = async (taskId: string | null, toast: Toast) => toastService.show({ ...toast, persistent: !(await jobs.lists(taskId)) })
+
   // Notifications about the processing status (like the classic UI)
   onMount(() => {
     ui.syncTheme()
     consumerStatus.connect()
     const offs = [
-      consumerStatus.onDocumentConsumptionFinished((s) => {
-        toastService.show({
+      consumerStatus.onDocumentConsumptionFinished((s) =>
+        report(s.taskId, {
           content: t('common.document_added_paperrust', { PH: s.filename }),
           delay: 10000,
           level: 'success',
           actionName: s.documentId ? t('common.open_document') : undefined,
           action: s.documentId ? () => router.navigate('documents/' + s.documentId) : undefined,
-        })
-      }),
-      consumerStatus.onDocumentConsumptionFailed((s) => toastService.showError(t('common.could_not_add', { PH: s.filename, PH_1: s.message }))),
+        }),
+      ),
+      consumerStatus.onDocumentConsumptionFailed((s) => report(s.taskId, { content: t('common.could_not_add', { PH: s.filename, PH_1: s.message }), delay: 10000, level: 'error' })),
     ]
     return () => {
       offs.forEach((o) => o())
@@ -257,6 +261,8 @@
     display: grid;
     grid-template-columns: var(--d2-nav-w) minmax(0, 1fr);
     min-height: 0;
+    /* shows in the rounded corner of the content */
+    background: var(--d2-frame);
   }
   .compact .d2-body {
     grid-template-columns: var(--d2-rail-w) minmax(0, 1fr);
@@ -275,6 +281,7 @@
     border-top: 1px solid var(--d2-frame-border);
     border-left: 1px solid var(--d2-frame-border);
     border-top-left-radius: var(--d2-r2);
+    background: var(--d2-bg);
   }
   .mobile .d2-main {
     border-left: 0;

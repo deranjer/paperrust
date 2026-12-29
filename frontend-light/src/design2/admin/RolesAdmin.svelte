@@ -96,7 +96,7 @@
           <h2 id="ad-mode-h">{t('m.admin.role_mode')}</h2>
           <div class="cards" role="radiogroup" aria-labelledby="ad-mode-h">
             {#each [['classic', 'm.admin.mode_classic', 'm.admin.mode_classic_hint'], ['custom', 'm.admin.mode_custom', 'm.admin.mode_custom_hint']] as [m, l, h] (m)}
-              <label class="card" class:on={info.mode === m}>
+              <label class="box" class:on={info.mode === m}>
                 <input type="radio" name="ad-mode" value={m} checked={info.mode === m} disabled={modeBusy || info.fallback} onchange={() => changeMode(m as RoleMode)} />
                 <span><span class="n">{t(l)}</span><span class="d">{t(h)}</span></span>
               </label>
@@ -176,7 +176,7 @@
     gap: var(--d2-s2);
     max-width: 760px;
   }
-  .card {
+  .box {
     display: flex;
     align-items: flex-start;
     gap: var(--d2-s2);
@@ -186,22 +186,22 @@
     border-radius: var(--d2-r1);
     cursor: pointer;
   }
-  .card.on {
+  .box.on {
     border-color: var(--d2-accent);
     background: var(--d2-accent-soft);
   }
-  .card input {
+  .box input {
     margin: 3px 0 0;
     width: 16px;
     height: 16px;
     flex: none;
     accent-color: var(--d2-accent);
   }
-  .card .n {
+  .box .n {
     display: block;
     font-weight: 600;
   }
-  .card .d {
+  .box .d {
     display: block;
     color: var(--d2-text-2);
     font-size: var(--d2-fs-sm);

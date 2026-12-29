@@ -74,7 +74,7 @@
       {:else}
         {#each soon as i (i.id)}
           {@const d = daysLeft(i)}
-          <li class="card {urgency(d)}" class:over={d < 0}>
+          <li class="box {urgency(d)}" class:over={d < 0}>
             <div class="when"><span class="left">{left(i)}</span><span class="d2-muted">{fmt(i.date)}</span></div>
             <button class="ttl" onclick={() => open(i)} title={i.title}>{i.title}</button>
             <div class="meta"><span>{kindLabel(i.kind)}</span>{#if i.amount}<span>{i.amount}</span>{/if}</div>
@@ -111,7 +111,7 @@
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  .card {
+  .box {
     flex: 1 1 220px;
     min-width: 0;
     display: flex;
@@ -123,13 +123,13 @@
     border-radius: var(--d2-r2);
     background: var(--d2-surface);
   }
-  .card.medium {
+  .box.medium {
     border-top-color: var(--d2-info);
   }
-  .card.high {
+  .box.high {
     border-top-color: var(--d2-warn);
   }
-  .card.over {
+  .box.over {
     border-top-color: var(--d2-danger);
   }
   .when {

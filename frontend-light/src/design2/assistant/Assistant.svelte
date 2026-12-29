@@ -154,7 +154,7 @@
                   {#if m.streaming}<span class="caret" aria-hidden="true"></span>{/if}
                 </p>
               {:else if m.streaming}
-                <p class="progress" role="status" id="d2-ask-progress">
+                <p class="asking" role="status" id="d2-ask-progress">
                   <span class="spin" aria-hidden="true"></span>
                   {#if chat.phase === 'writing' && i === chat.msgs.length - 1}
                     <span>{aiOn ? t('m.assistant.passages_found_writing', { PH: lastCites }) : t('m.assistant.passages_found', { PH: lastCites })}</span>
@@ -382,7 +382,7 @@
       opacity: 0;
     }
   }
-  .progress {
+  .asking {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

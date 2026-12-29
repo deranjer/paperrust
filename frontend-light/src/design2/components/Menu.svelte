@@ -3,7 +3,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte'
   import { menuFocusBack } from '../lib/focus'
-  let { onclose, label, align = 'right', width = undefined, at = undefined, children }: { onclose: () => void; label: string; align?: 'left' | 'right'; width?: string; at?: { x: number; y: number }; children: Snippet } = $props()
+  let { onclose, label, align = 'right', width = undefined, at = undefined, maxHeight = 520, children }: { onclose: () => void; label: string; align?: 'left' | 'right'; width?: string; at?: { x: number; y: number }; maxHeight?: number; children: Snippet } = $props()
   let el: HTMLDivElement
   let pos = $state<{ top: string; left?: string; right?: string; maxh: string }>({ top: '-9999px', maxh: '60vh' })
 
@@ -15,7 +15,7 @@
     const below = innerHeight - anchor.bottom - 12
     const above = anchor.top - 12
     const up = below < 220 && above > below
-    const maxh = Math.max(160, Math.min(520, up ? above : below))
+    const maxh = Math.max(160, Math.min(maxHeight, up ? above : below))
     const top = up ? Math.max(8, anchor.top - 6 - Math.min(el.scrollHeight, maxh)) : anchor.bottom + 6
     let left = at || align === 'left' ? anchor.left : anchor.right - w
     left = Math.max(8, Math.min(left, innerWidth - w - 8))

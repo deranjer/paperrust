@@ -22,7 +22,7 @@
 
 <div class="toasts" role="status" aria-live="polite">
   {#each toastService.popups as p (p.id)}
-    <div class="toast {p.level ?? 'info'}">
+    <div class="popup {p.level ?? 'info'}">
       <Icon name={p.level === 'error' ? 'exclamation-triangle' : p.level === 'success' ? 'check-circle' : 'info-circle'} size="1.1rem" />
       <div class="txt">
         <p>{p.content}</p>
@@ -41,7 +41,7 @@
     flex-direction: column;
     gap: var(--d2-s2);
   }
-  .toast {
+  .popup {
     display: flex;
     align-items: flex-start;
     gap: var(--d2-s2);
@@ -53,10 +53,10 @@
     box-shadow: var(--d2-shadow-2);
     pointer-events: auto;
   }
-  .toast.success {
+  .popup.success {
     border-left-color: var(--d2-ok);
   }
-  .toast.error {
+  .popup.error {
     border-left-color: var(--d2-danger);
   }
   .txt {

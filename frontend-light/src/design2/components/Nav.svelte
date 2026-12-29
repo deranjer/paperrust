@@ -100,7 +100,7 @@
 {#if ui.mobile && ui.navOpen}
   <div class="scrim" role="presentation" onclick={() => (ui.navOpen = false)}></div>
 {/if}
-<nav class="nav" id="d2-nav" class:rail class:drawer={ui.mobile} class:open={ui.navOpen} aria-label={t('m.ui.main_navigation')}>
+<nav class="side" id="d2-nav" class:rail class:drawer={ui.mobile} class:open={ui.navOpen} aria-label={t('m.ui.main_navigation')}>
   <div class="d2-scroll inner">
     <ul>
       <li>{@render item(router.href('dashboard'), 'grid-1x2', t('common.dashboard'), router.path === 'dashboard', null, 'd2-nav-overview')}</li>
@@ -170,7 +170,7 @@
 </nav>
 
 <style>
-  .nav {
+  .side {
     position: relative;
     display: flex;
     flex-direction: column;

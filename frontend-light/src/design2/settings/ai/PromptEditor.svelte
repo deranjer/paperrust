@@ -135,14 +135,14 @@
     {#if errors.length}
       <ul class="errs" role="alert">{#each errors as e (e)}<li>{errorText(e)}</li>{/each}</ul>
     {/if}
-    <div class="row">
+    <div class="line">
       <button class="d2-btn primary sm" disabled={busy || !changed} onclick={save}>{t('m.ai_settings.prompt_save')}</button>
       <button class="d2-btn sm" disabled={busy || (!cur.custom && !changed)} onclick={reset}><Icon name="arrow-counterclockwise" />{t('m.ai_settings.prompt_reset')}</button>
       {#if cur.custom}<span class="d2-muted small">{t('m.ai_settings.prompt_custom')}</span>{:else}<span class="d2-muted small">{t('m.ai_settings.prompt_builtin')}</span>{/if}
     </div>
     <div class="test">
       <h3>{t('m.ai_settings.try_on_document')}</h3>
-      <div class="row">
+      <div class="line">
         {#if needsDoc}
           <label class="d2-label" for="d2-ai-pdoc">{t('m.ai_settings.document_id')}</label>
           <input class="d2-input num" id="d2-ai-pdoc" type="number" min="1" bind:value={docId} />
@@ -213,7 +213,7 @@
     font-family: ui-monospace, monospace;
     font-size: var(--d2-fs-sm);
   }
-  .row {
+  .line {
     display: flex;
     flex-wrap: wrap;
     gap: var(--d2-s2);

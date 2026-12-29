@@ -21,7 +21,7 @@
     <ul class="d2-scroll">
       {#each list as s, i (i)}
         <li class:fail={s.phase === FileStatusPhase.FAILED} class:ok={s.phase === FileStatusPhase.SUCCESS}>
-          <div class="row">
+          <div class="line">
             <Icon name={s.phase === FileStatusPhase.FAILED ? 'exclamation-triangle' : s.phase === FileStatusPhase.SUCCESS ? 'check-circle' : 'file-earmark-arrow-up'} />
             <span class="fn" title={s.filename}>{s.filename}</span>
             {#if s.phase === FileStatusPhase.SUCCESS && s.documentId}
@@ -73,7 +73,7 @@
   li + li {
     margin-top: var(--d2-s3);
   }
-  .row {
+  .line {
     display: flex;
     align-items: center;
     gap: var(--d2-s2);

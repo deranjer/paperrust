@@ -50,9 +50,15 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
   Doppelklick dort stellt die Standardbreite wieder her.
   Was Sie nicht dürfen, wird nicht angezeigt.
 - **Oben:** der Knopf, der die Navigation auf Symbole einklappt, das Suchfeld (auch mit **Strg + K**, siehe [Globale Suche](#global-search)), der Knopf
-  **Hochladen**, die **Hintergrundaufgaben** (ein Punkt blinkt blau, solange Aufgaben laufen oder warten, ein roter bleibt, bis Sie die fehlgeschlagenen Aufgaben ausblenden, kein Punkt heißt: alles in Ordnung; ein Klick zeigt, was läuft, was wartet
-  und was zuletzt fertig wurde, alle stehen unter *System → Datei-Aufgaben*), der **Rundgang** (Wegweiser), die Dokumentation (Fragezeichen) und die
-  Benachrichtigungen. Auf dem Handy stehen Rundgang und Dokumentation im Benutzermenü.
+  **Hochladen**, der Umschalter für **hell, dunkel oder wie das System**, der **Rundgang** (Wegweiser), die Dokumentation
+  (Fragezeichen, öffnet einen neuen Tab) und die **Glocke**. Auf dem Handy stehen Hell/Dunkel, Rundgang und Dokumentation
+  im Benutzermenü.
+- **Die Glocke** zeigt Hintergrundaufgaben und darunter Meldungen. Ein Punkt blinkt blau, solange Aufgaben laufen oder
+  warten, ein roter bleibt, bis Sie die fehlgeschlagenen Aufgaben ausblenden, kein Punkt heißt: alles in Ordnung; die Zahl
+  zählt ungelesene Meldungen. Bei den Aufgaben steht, was läuft, was wartet, was fehlgeschlagen ist und was zuletzt fertig
+  wurde (alle unter *System → Datei-Aufgaben*). Meldungen sind Antworten auf eigene Klicks, zum Beispiel wenn sich etwas
+  nicht speichern ließ. Sie bleiben in diesem Browser-Tab, bis Sie sie leeren oder die Seite neu laden. Leeren blendet
+  fehlgeschlagene Aufgaben nicht aus.
 - **Arbeitsplatz:** Liste, Vorschau und Angaben stehen nebeneinander. Nur die einzelnen Bereiche
   rollen, Kopfleiste und Navigation bleiben stehen. Auf dem Handy wird daraus eine Leiste unten.
 - **Tabs:** Jedes geöffnete Dokument bekommt einen eigenen Tab über der Vorschau. So bleiben mehrere offen, und

@@ -340,24 +340,24 @@ test('home', async (page) => {
     await ready(page)
     await page.waitForSelector('#d2-home')
     if (!Array.isArray(before['paperrust.home.widgets'])) for (const id of ['inbox', 'deadlines', 'recent', 'views']) await page.waitForSelector(`#d2-w-${id}`)
-    await page.waitForSelector('#d2-upcoming .card, #d2-upcoming .none, #d2-w-deadlines .un')
+    await page.waitForSelector('#d2-upcoming .box, #d2-upcoming .none, #d2-w-deadlines .un')
     let note = ''
     if (V2) {
       // real data: "Deadlines and appointments" = server, "Done" → server state
       const { body } = await v2('/timeline/upcoming?days=60&overdue_days=30')
       if (!body.items.length) {
         // Test data without deadlines in the time window (depends on today's date): check the empty display instead of failing
-        assert((await page.locator('#d2-upcoming .card').count()) === 0, 'Karten ohne Server-Fristen')
+        assert((await page.locator('#d2-upcoming .box').count()) === 0, 'Karten ohne Server-Fristen')
         note = 'keine Fristen in den Testdaten (leere Anzeige geprüft), '
       }
     }
     if (V2 && !note) {
       const { body } = await v2('/timeline/upcoming?days=60&overdue_days=30')
-      const cards = await page.locator('#d2-upcoming .card').count()
+      const cards = await page.locator('#d2-upcoming .box').count()
       assert(cards === body.items.length, `Karten ${cards} ≠ Server ${body.items.length}`)
       const first = body.items[0]
-      await page.locator('#d2-upcoming .card').first().locator('button', { hasText: /Done|Erledigt/ }).click()
-      await page.waitForFunction((n) => document.querySelectorAll('#d2-upcoming .card').length === n - 1, cards)
+      await page.locator('#d2-upcoming .box').first().locator('button', { hasText: /Done|Erledigt/ }).click()
+      await page.waitForFunction((n) => document.querySelectorAll('#d2-upcoming .box').length === n - 1, cards)
       const after = (await v2('/timeline/upcoming?days=60&overdue_days=30')).body.items
       assert(!after.some((x) => x.id === first.id), 'erledigter Eintrag noch in „Fristen und Termine“')
       note = `${cards} Fristen, „Erledigt“ per API geprüft, `

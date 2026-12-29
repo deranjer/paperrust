@@ -140,7 +140,7 @@
   <div class="pane d2-scroll" class:d2-classic={classicPane}>
     {#if active === 'display'}
       <div class="own">
-        <section class="card" aria-labelledby="d2-set-design">
+        <section class="box" aria-labelledby="d2-set-design">
           <h2 id="d2-set-design">{t('m.settings.interface_design')}</h2>
           <p class="d2-muted">{t('m.settings.choose_interface_opens_default')}</p>
           <div class="choices" role="radiogroup" aria-label={t('m.settings.interface_design')}>
@@ -157,7 +157,7 @@
           </div>
           <p class="d2-muted small">{t('m.settings.saved_per_user', { PH: DESIGN_KEY })}</p>
         </section>
-        <section class="card" aria-labelledby="d2-set-theme">
+        <section class="box" aria-labelledby="d2-set-theme">
           <h2 id="d2-set-theme">{t('m.settings.color_scheme')}</h2>
           <div class="seg" role="radiogroup" aria-labelledby="d2-set-theme">
             {#each THEMES as th (th.k)}
@@ -165,7 +165,7 @@
             {/each}
           </div>
         </section>
-        <section class="card" aria-labelledby="d2-set-density">
+        <section class="box" aria-labelledby="d2-set-density">
           <h2 id="d2-set-density">{t('m.settings.density')}</h2>
           <p class="d2-muted">{t('m.settings.density_hint')}</p>
           <div class="seg" role="radiogroup" aria-labelledby="d2-set-density">
@@ -174,24 +174,24 @@
             {/each}
           </div>
         </section>
-        <section class="card" aria-labelledby="d2-set-folders">
+        <section class="box" aria-labelledby="d2-set-folders">
           <h2 id="d2-set-folders">{t('m.folders.setting_title')}</h2>
           <p class="d2-muted">{t('m.folders.setting_hint')}</p>
           <label class="d2-check"><input type="checkbox" checked={foldersOn} disabled={!canSave || savingFolders} onchange={(e) => setFolders(e.currentTarget.checked)} id="d2-set-folders-on" />{t('m.folders.setting_switch')}</label>
         </section>
-        <section class="card" aria-labelledby="d2-set-tour">
+        <section class="box" aria-labelledby="d2-set-tour">
           <h2 id="d2-set-tour">{t('m.settings.tour_button_title')}</h2>
           <p class="d2-muted">{t('m.settings.tour_button_hint')}</p>
           <label class="d2-check"><input type="checkbox" checked={tourButtonOf(session.settings)} disabled={!canSave} onchange={(e) => setTourButton(e.currentTarget.checked)} id="d2-set-tour-on" />{t('m.settings.tour_button_switch')}</label>
         </section>
-        <section class="card" aria-labelledby="d2-set-lang">
+        <section class="box" aria-labelledby="d2-set-lang">
           <h2><label id="d2-set-lang" for="d2-language">{t('common.language')}</label></h2>
           <select id="d2-language" class="d2-select lang" value={language} disabled={!canSave || savingLang || !languages.length} onchange={(e) => setLanguage(e.currentTarget.value)}>
             {#each languages as l (l.code)}<option value={l.code}>{l.name}</option>{/each}
           </select>
           <p class="d2-muted small">{t('m.settings.language_reload')}</p>
         </section>
-        <section class="card" aria-labelledby="d2-set-home">
+        <section class="box" aria-labelledby="d2-set-home">
           <h2 id="d2-set-home">{t('m.settings.home_customize')}</h2>
           {#if HomeCustomize}
             <HomeCustomize idPrefix="d2-set-hc" />
@@ -199,7 +199,7 @@
             <p class="d2-muted" aria-busy="true">{t('common.loading')}</p>
           {/if}
         </section>
-        <section class="card">
+        <section class="box">
           <h2>{t('common.keyboard_shortcuts')}</h2>
           <p class="d2-muted">{t('m.settings.press_anywhere_see_all')}</p>
           <button class="d2-btn" onclick={() => (ui.helpOpen = true)}><Icon name={SYMBOL.shortcuts} />{t('m.settings.show_shortcuts')}</button>
@@ -210,7 +210,7 @@
       </div>
     {:else if active === 'about'}
       <div class="own">
-        <section class="card" aria-labelledby="d2-set-about">
+        <section class="box" aria-labelledby="d2-set-about">
           <h2 id="d2-set-about">{t('m.settings.about')}</h2>
           <p><a href="https://github.com/paperrust/paperrust" target="_blank" rel="noopener noreferrer">PaperRust v{session.get(SETTINGS_KEYS.VERSION)}<NewTab /></a></p>
           <p class="d2-muted">{#each tRich('common.paperrust_based_paperless_ngx') as s}{#if s.tag}<a href={LINKS[s.tag]} target="_blank" rel="noopener noreferrer">{s.text}<NewTab /></a>{:else}{s.text}{/if}{/each}</p>
@@ -218,7 +218,7 @@
       </div>
     {:else if active === 'account'}
       <div class="own">
-        <section class="card" aria-labelledby="d2-set-account">
+        <section class="box" aria-labelledby="d2-set-account">
           <h2 id="d2-set-account">{t('common.account')}</h2>
           <p class="d2-muted">{t('m.settings.account_hint')}</p>
           <ul class="items">
@@ -290,6 +290,7 @@
     margin: calc(-1 * var(--d2-s4)) calc(-1 * var(--d2-s5)) var(--d2-s4);
     padding: 0 var(--d2-s5);
     border-bottom: 1px solid var(--d2-border);
+    background: var(--d2-surface);
   }
   .subtabs [role='tab'] {
     height: 40px;
@@ -308,7 +309,7 @@
     max-width: 760px;
     padding: var(--d2-s5);
   }
-  .card {
+  .box {
     display: flex;
     flex-direction: column;
     gap: var(--d2-s2);
@@ -317,10 +318,10 @@
     border-radius: var(--d2-r2);
     background: var(--d2-surface);
   }
-  .card h2 {
+  .box h2 {
     font-size: var(--d2-fs-lg);
   }
-  .card .d2-btn {
+  .box .d2-btn {
     align-self: flex-start;
   }
   .choices {
@@ -384,7 +385,7 @@
     cursor: pointer;
   }
   .seg button.on {
-    background: var(--d2-accent);
-    color: var(--d2-on-accent);
+    background: var(--d2-accent-soft);
+    color: var(--d2-accent-text);
   }
 </style>

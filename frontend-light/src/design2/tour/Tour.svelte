@@ -88,7 +88,7 @@
   {:else}
     <div class="dim"></div>
   {/if}
-  <div class="card" bind:this={card} style:top="{pos.top}px" style:left="{pos.left}px">
+  <div class="box" bind:this={card} style:top="{pos.top}px" style:left="{pos.left}px">
     <p class="count">{t('m.tour.step', { PH: tour.index + 1, PH_1: total })}</p>
     <h2 id="d2-tour-title">{t(`m.tour.${step.k}_title`)}</h2>
     <p id="d2-tour-text">{t(`m.tour.${step.k}_text`)}</p>
@@ -120,7 +120,7 @@
     transition: all 0.2s ease;
     pointer-events: none;
   }
-  .card {
+  .box {
     position: fixed;
     width: min(340px, calc(100vw - 16px));
     background: var(--d2-surface);

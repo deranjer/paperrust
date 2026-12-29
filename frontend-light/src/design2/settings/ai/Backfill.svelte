@@ -104,7 +104,7 @@
     </div>
     {#if autoMode !== 'apply'}<p class="d2-muted small">{t('m.ai_settings.apply_needs_mode')}</p>{/if}
   </fieldset>
-  <div class="row">
+  <div class="line">
     <button class="d2-btn sm" disabled={busy} onclick={estimate}>{t('m.ai_settings.how_many')}</button>
     {#if count}
       <span>{t('m.ai_settings.count_result', { PH: Math.min(count.count, count.limit), PH_1: minutes(Math.min(count.count, count.limit), count.per_minute) })}</span>
@@ -160,7 +160,7 @@
   .num {
     max-width: 140px;
   }
-  .row {
+  .line {
     display: flex;
     flex-wrap: wrap;
     gap: var(--d2-s2);
