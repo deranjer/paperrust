@@ -78,6 +78,15 @@
   const bar = new PageBarSlot()
   setContext(PAGE_BAR, bar)
   const title = $derived(current?.path === 'config' ? t('common.configuration') : bar.content?.title || (current ? t(current.label) : ''))
+  /** The classic text names all five lists at once; next to the name of one list it says nothing about that list */
+  const ABOUT: Record<string, string> = {
+    'attributes/tags': msg('m.manage.about_tags'),
+    'attributes/correspondents': msg('m.manage.about_correspondents'),
+    'attributes/documenttypes': msg('m.manage.about_document_types'),
+    'attributes/storagepaths': msg('m.manage.about_storage_paths'),
+    'attributes/customfields': msg('m.manage.about_custom_fields'),
+  }
+  const about = $derived(current && ABOUT[current.path])
 
   const cache = $state<Record<string, Component<any>>>({})
   $effect(() => {
@@ -93,7 +102,7 @@
 
 <div class="mh">
   {#if current && !(view?.native && cache[view.host])}
-    <PageBar {title} subtitle={bar.content?.subTitle} info={bar.content?.info} infoLink={bar.content?.infoLink} loading={bar.content?.loading} children={bar.content?.children} />
+    <PageBar {title} subtitle={bar.content?.subTitle} info={about ? t(about) : bar.content?.info} infoLink={bar.content?.infoLink} loading={bar.content?.loading} children={bar.content?.children} />
   {/if}
   {#if current?.path === 'config'}
     <div class="subtabs" role="tablist" aria-label={t('common.configuration')}>
