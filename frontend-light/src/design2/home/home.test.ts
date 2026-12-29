@@ -133,6 +133,8 @@ describe('Dokumente nach Dateityp', () => {
     expect(rows).toHaveLength(6)
     expect(rows[5]).toMatchObject({ mime: null, label: 'Other', count: 7, name: 'x/5, x/6' })
     expect(rows.reduce((n, r) => n + r.share, 0)).toBeCloseTo(1)
+    // Legend of the donut: every type
+    expect(fileTypeRows(all, 'Other', Infinity).map((r) => r.count)).toEqual([9, 8, 7, 6, 5, 4, 3])
     expect(fileTypeRows(all.slice(0, 6), 'Other').every((r) => r.mime)).toBe(true)
   })
 })

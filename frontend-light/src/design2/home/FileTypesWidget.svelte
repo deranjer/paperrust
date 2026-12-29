@@ -1,5 +1,6 @@
 <!-- "File types" component: documents per file format (GET /api/statistics/) as ranked bars (one hue, the bars are
-     named directly) or as a donut (own SVG; colors in fixed order, "Other" gray, legend with number and share).
+     named directly) or as a donut (own SVG; colors in fixed order, the smallest types together in gray; the
+     legend below lists every type with number and share and scrolls).
      The chart type is chosen while customizing the home page (WidgetBar.svelte). -->
 <script lang="ts">
   import { t, locale } from '../../lib/i18n'
@@ -34,8 +35,11 @@
   const segments = $derived(donutSegments(rows.map((r) => r.share)))
   const color = (r: FileTypeRow, i: number) => (r.mime === null || i > 4 ? 'var(--d2-text-3)' : `var(--d2-chart-${i + 1})`)
   const tip = (r: FileTypeRow) => `${r.name}: ${nf.format(r.count)} (${pf.format(r.share)})`
-  /** Row under the pointer: highlighted in ring and legend */
-  let hot = $state<number | null>(null)
+  /** Legend: every type on its own; types without their own slice belong to the last one ("Other") */
+  const all = $derived(fileTypeRows(s?.document_file_type_counts, t('common.other'), Infinity))
+  const sliceOf = (i: number) => Math.min(i, rows.length - 1)
+  /** Under the pointer: slice and, from the legend, the exact type */
+  let hot = $state<{ slice: number; row: FileTypeRow } | null>(null)
 </script>
 
 <Widget id="filetypes" title={t('m.home.file_types')} icon="file-earmark">
@@ -49,7 +53,8 @@
     <div class="donut" id="d2-filetypes-donut">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         {#each rows as r, i (r.mime ?? '')}
-          <!-- Gap longer than the ring: with exactly 100 in total, rounding let the dash start again before 12 o'clock -->
+          <!-- Gap longer than the ring: with exactly 100 in total, rounding let the dash start again before 12 o'clock.
+               A single type is a plain circle without a seam -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <circle
             cx="60"
@@ -57,27 +62,31 @@
             r="48"
             pathLength="100"
             style:stroke={color(r, i)}
-            stroke-dasharray={`${segments[i].len} 200`}
+            stroke-dasharray={rows.length > 1 ? `${segments[i].len} 200` : undefined}
             stroke-dashoffset={-segments[i].start}
-            class:dim={hot !== null && hot !== i}
-            onmouseenter={() => (hot = i)}
+            class:dim={hot !== null && hot.slice !== i}
+            onmouseenter={() => (hot = { slice: i, row: r })}
             onmouseleave={() => (hot = null)}
           ><title>{tip(r)}</title></circle>
         {/each}
-        <text x="60" y="60" class="num">{nf.format(hot === null ? total : (rows[hot]?.count ?? total))}</text>
-        <text x="60" y="76" class="cap">{hot === null ? t('common.documents') : (rows[hot]?.label ?? '')}</text>
+        <text x="60" y="60" class="num">{nf.format(hot?.row.count ?? total)}</text>
+        <text x="60" y="76" class="cap">{hot?.row.label ?? t('common.documents')}</text>
       </svg>
-      <table class="legend" aria-label={t('m.home.file_types_hint')}>
-        <tbody>
-          {#each rows as r, i (r.mime ?? '')}
-            <tr title={tip(r)} class:hot={hot === i} onmouseenter={() => (hot = i)} onmouseleave={() => (hot = null)}>
-              <th scope="row"><span class="sw" style:background={color(r, i)}></span>{r.label}</th>
-              <td class="n">{nf.format(r.count)}</td>
-              <td class="n d2-muted">{pf.format(r.share)}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <!-- Focusable so that a long legend also scrolls with the keyboard -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="legend d2-scroll" role="group" aria-label={t('m.home.file_types')} tabindex={all.length > 6 ? 0 : undefined}>
+        <table aria-label={t('m.home.file_types_hint')}>
+          <tbody>
+            {#each all as r, i (r.mime)}
+              <tr title={tip(r)} class:hot={hot !== null && (hot.row.mime === r.mime || (hot.row.mime === null && sliceOf(i) === hot.slice))} onmouseenter={() => (hot = { slice: sliceOf(i), row: r })} onmouseleave={() => (hot = null)}>
+                <th scope="row"><span class="sw" style:background={color(rows[sliceOf(i)], sliceOf(i))}></span>{r.label}</th>
+                <td class="n">{nf.format(r.count)}</td>
+                <td class="n d2-muted">{pf.format(r.share)}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
     </div>
   {:else}
     <table aria-label={t('m.home.file_types_hint')}>
@@ -134,15 +143,14 @@
   }
   .donut {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: var(--d2-s4);
   }
   svg {
     flex: none;
-    width: 150px;
-    height: 150px;
+    width: 184px;
+    height: 184px;
   }
   circle {
     fill: none;
@@ -168,9 +176,24 @@
     font-size: 9px;
   }
   .legend {
-    flex: 1;
-    width: auto;
-    min-width: 150px;
+    width: 100%;
+    max-height: 222px; /* six and a half rows: the cut row shows that there is more */
+    overflow-y: auto;
+  }
+  .legend:focus-visible {
+    outline: 2px solid var(--d2-accent);
+    outline-offset: 2px;
+  }
+  .legend th,
+  .legend td {
+    padding: 7px var(--d2-s2);
+  }
+  .legend th {
+    width: 100%;
+    max-width: 0;
+  }
+  .legend tr + tr {
+    border-top: 1px solid var(--d2-border);
   }
   .legend .hot {
     background: var(--d2-surface-2);
