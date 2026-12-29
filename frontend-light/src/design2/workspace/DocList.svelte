@@ -68,7 +68,7 @@
     {@const active = ws.ctx.activeId === d.id}
     {@const sel = ws.selected.includes(d.id)}
     <li
-      class="row"
+      class="line"
       class:active
       class:sel
       role="option"
@@ -130,7 +130,7 @@
     margin: 0;
     padding: var(--d2-s1) 0;
   }
-  .row {
+  .line {
     display: grid;
     grid-template-columns: 28px 36px minmax(0, 1fr);
     align-items: start;
@@ -140,19 +140,19 @@
     cursor: pointer;
     outline: none;
   }
-  .row:hover {
+  .line:hover {
     background: var(--d2-surface-2);
   }
-  .row:focus-visible {
+  .line:focus-visible {
     box-shadow: inset 0 0 0 2px var(--d2-accent);
   }
-  .row.sel {
+  .line.sel {
     background: var(--d2-surface-3);
   }
-  .row.dragging {
+  .line.dragging {
     opacity: 0.55;
   }
-  .row.active {
+  .line.active {
     border-left-color: var(--d2-accent);
     background: var(--d2-accent-soft);
   }

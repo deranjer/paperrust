@@ -1,6 +1,6 @@
 // Vitest: sidebar collapsed by the user (lib/navrail.ts)
 import { describe, expect, it } from 'vitest'
-import { isRail, NAV_COLLAPSED_KEY, readNavCollapsed, writeNavCollapsed } from './navrail'
+import { clampNavWidth, isRail, NAV_COLLAPSED_KEY, NAV_WIDTH, NAV_WIDTH_KEY, readGroupOpen, readNavCollapsed, readNavWidth, writeGroupOpen, writeNavCollapsed, writeNavWidth } from './navrail'
 
 function mem() {
   const m = new Map<string, string>()
@@ -37,5 +37,35 @@ describe('Seitenleiste einklappen', () => {
     expect(isRail(false, false, true)).toBe(true)
     expect(isRail(false, true, false)).toBe(true)
     expect(isRail(true, true, true)).toBe(false)
+    // Tablet: opened for now, independent of the stored choice for wide windows
+    expect(isRail(false, true, true, true)).toBe(false)
+    expect(isRail(false, false, true, true)).toBe(true)
+  })
+})
+
+describe('Sidebar width and groups', () => {
+  it('width: default, limits, stored per browser', () => {
+    const s = mem()
+    expect(readNavWidth(s)).toBe(NAV_WIDTH.default)
+    writeNavWidth(260, s)
+    expect(readNavWidth(s)).toBe(260)
+    s.setItem(NAV_WIDTH_KEY, '9999')
+    expect(readNavWidth(s)).toBe(NAV_WIDTH.max)
+    s.setItem(NAV_WIDTH_KEY, 'x')
+    expect(readNavWidth(s)).toBe(NAV_WIDTH.default)
+    writeNavWidth(NAV_WIDTH.default, s)
+    expect(s.m.has(NAV_WIDTH_KEY)).toBe(false)
+    expect(clampNavWidth(10)).toBe(NAV_WIDTH.min)
+  })
+  it('groups closed by default, stored separately; broken storage never throws', () => {
+    const s = mem()
+    expect(readGroupOpen('attributes', s)).toBe(false)
+    writeGroupOpen('attributes', true, s)
+    expect(readGroupOpen('attributes', s)).toBe(true)
+    expect(readGroupOpen('system', s)).toBe(false)
+    const bad = { getItem: fail, setItem: fail, removeItem: fail }
+    expect(readGroupOpen('attributes', bad)).toBe(false)
+    expect(readNavWidth(bad)).toBe(NAV_WIDTH.default)
+    expect(() => writeNavWidth(300, bad)).not.toThrow()
   })
 })

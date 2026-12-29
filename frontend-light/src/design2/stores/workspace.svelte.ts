@@ -11,6 +11,8 @@ import { data } from '../../stores/data.svelte'
 import { INBOX_RULES, queryFromState, stateFromQuery, type ListState } from '../lib/filters'
 import { folderParams, folderRoute, parseFolderRoute, type FolderKey } from '../api/folders'
 import { clickSelect } from '../lib/folder-dnd'
+import { stepTab } from '../lib/doctabs'
+import { docTabs } from './doctabs.svelte'
 
 export const PAGE_SIZE = 50
 
@@ -108,6 +110,7 @@ class WorkspaceState {
     // Base rule of the inbox is not in the query
     if (c.kind === 'inbox') s.rules = s.rules.filter((r) => !INBOX_RULES.some((b) => b.rule_type === r.rule_type))
     this.ctx = c
+    if (c.activeId) docTabs.ensure(c.activeId, this.titleOf(c.activeId))
     this.state = s
     const key = `${c.kind}:${c.viewId}:${c.folder ?? ''}:${queryFromState(s)}:${c.kind === 'view' ? data.savedViews.length : ''}`
     if (key !== this.key) {
@@ -187,7 +190,41 @@ class WorkspaceState {
     this.selected = this.selected.filter((i) => !ids.includes(i))
   }
 
+  private titleOf(id: number) {
+    return this.docs.find((d) => d.id === id)?.title ?? ''
+  }
+
+  /** Open a document in its own tab; null = back to the list, the tabs stay */
   open(id: number | null, replace = false) {
+    if (id) docTabs.open(id, this.titleOf(id))
+    this.show(id, replace)
+  }
+
+  /** Pass through the list (j/k, next after deleting): all these documents share one preview tab */
+  browse(id: number) {
+    docTabs.open(id, this.titleOf(id), true)
+    this.show(id, true)
+  }
+
+  /** Close the tab of a document; if it is shown, the neighbouring tab takes over (or the list) */
+  close(id: number) {
+    const next = docTabs.close(id)
+    if (this.ctx.activeId === id) this.show(next, true)
+  }
+
+  /** Close several tabs; if the shown document is among them, `keep` is shown instead */
+  closeMany(ids: number[], keep: number | null) {
+    docTabs.remove(ids)
+    if (this.ctx.activeId && ids.includes(this.ctx.activeId)) this.show(keep, true)
+  }
+
+  stepTab(d: 1 | -1) {
+    const id = stepTab(docTabs.tabs, this.ctx.activeId, d)
+    if (id) this.show(id)
+  }
+
+  /** Switch to a document without changing its tab */
+  show(id: number | null, replace = false) {
     router.navigate(ctxPath(this.ctx, id) + router.query, replace)
   }
 
