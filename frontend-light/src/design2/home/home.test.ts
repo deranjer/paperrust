@@ -1,7 +1,7 @@
 // Vitest: home page components (docs/DESIGN2-ENTWIRREN.md §4) and lanes of the year bar.
 import { describe, expect, it } from 'vitest'
-import { fileTypeRows } from './filetypes'
-import { defaultWidgets, dropTarget, homeViews, moveWidget, moveWidgetBeside, moveWidgetTo, normalizeWidgets, serializeWidgets, toggleWidget, visibleWidgets, WIDGET_IDS } from './widgets'
+import { donutSegments, fileTypeRows } from './filetypes'
+import { chartOf, defaultWidgets, dropTarget, homeViews, moveWidget, moveWidgetBeside, moveWidgetTo, normalizeWidgets, serializeWidgets, setChart, toggleWidget, visibleWidgets, WIDGET_IDS } from './widgets'
 import { groupItems, NO_GROUP } from '../lib/timeline'
 import type { TimelineItem } from '../api/assist'
 
@@ -65,6 +65,15 @@ describe('Startseite: Bausteine', () => {
     expect(at(105, 50)?.id).toMatch(/inbox|recent/)
     expect(dropTarget([], 1, 1, 320)).toBeNull()
   })
+  it('Diagrammtyp: Vorgabe Balken, Ring wird gespeichert, Unbekanntes und andere Bausteine ohne Wirkung', () => {
+    const l = defaultWidgets(false)
+    expect(chartOf(l, 'filetypes')).toBe('bar')
+    const d = setChart(l, 'filetypes', 'donut')
+    expect(normalizeWidgets(serializeWidgets(d), false)).toEqual(d)
+    expect(chartOf(toggleWidget(moveWidget(d, 7, -3), 'filetypes', false), 'filetypes')).toBe('donut')
+    expect(serializeWidgets(setChart(d, 'filetypes', 'bar'))).toEqual(serializeWidgets(l))
+    expect(normalizeWidgets([{ id: 'filetypes', on: true, chart: 'x' }, { id: 'stats', on: true, chart: 'donut' }], false).slice(0, 2)).toEqual([{ id: 'filetypes', on: true }, { id: 'stats', on: true }])
+  })
   it('gespeicherte Ansichten auf der Startseite: sichtbar + Sortierung, Rest angehängt', () => {
     const views = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]
     expect(homeViews(views, [1, 3, 4], [4, 9])).toEqual([{ id: 4 }, { id: 1 }, { id: 3 }])
@@ -110,6 +119,13 @@ describe('Dokumente nach Dateityp', () => {
       ['x/y', 1, 0.1],
     ])
     expect(fileTypeRows(undefined, 'Other')).toEqual([])
+  })
+  it('Ring: Lücken zwischen den Teilen, ein einziger Typ ist ein voller Ring, kleine Teile bleiben sichtbar', () => {
+    expect(donutSegments([1])).toEqual([{ start: 0, len: 100 }])
+    const d = donutSegments([0.75, 0.249, 0.001])
+    expect(d[1].start).toBeCloseTo(75)
+    expect(d[0].len).toBeLessThan(75)
+    expect(d[2].len).toBeGreaterThan(0.5)
   })
   it('viele Typen: Rest zusammengefasst, Summe bleibt', () => {
     const all = [9, 8, 7, 6, 5, 4, 3].map((n, i) => c(`x/${i}`, n))

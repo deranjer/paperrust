@@ -8,7 +8,7 @@
   import Icon from '../components/Icon.svelte'
   import { home } from '../home/home.svelte'
   import { toastService } from '../../stores/toasts.svelte'
-  import { dropTarget, moveWidgetBeside, toggleWidget, WIDE, type WidgetEntry, type WidgetId } from '../home/widgets'
+  import { chartOf, dropTarget, moveWidgetBeside, setChart, toggleWidget, WIDE, type ChartKind, type WidgetEntry, type WidgetId } from '../home/widgets'
 
   type Loader = () => Promise<{ default: Component<any> }>
   const LOAD: Record<WidgetId, Loader> = {
@@ -143,12 +143,12 @@
           >
             {#if editing && ui}
               {@const Bar = ui.Bar}
-              <Bar {id} first={i === 0} last={i === visible.length - 1} onmove={(d: number) => move(id, d)} onhide={() => hide(id)} />
+              <Bar {id} first={i === 0} last={i === visible.length - 1} onmove={(d: number) => move(id, d)} onhide={() => hide(id)} chart={id === 'filetypes' ? chartOf(home.list, id) : undefined} onchart={(c: ChartKind) => save(setChart(home.list, id, c))} />
             {/if}
             <div class="content" inert={editing}>
               {#if loaded[id]}
                 {@const W = loaded[id]}
-                <W />
+                {#if id === 'filetypes'}<W chart={chartOf(home.list, id)} />{:else}<W />{/if}
               {:else}
                 <div class="ph d2-muted" aria-busy="true">{t('common.loading')}</div>
               {/if}

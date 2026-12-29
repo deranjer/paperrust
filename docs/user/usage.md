@@ -100,7 +100,7 @@ keine Ansicht gespeichert. Der Baustein „Gespeicherte Ansichten“ zeigt nur
 dahin leer. Ist die KI eingeschaltet, kommen „Frage ans Archiv“ und die KI-Vorschläge dazu. Weitere
 Bausteine (Jahresleiste, Statistik, Hochladen), die Reihenfolge und das Ausblenden stellen Sie auf der Startseite mit
 **Startseite anpassen** ein: Unten öffnet sich eine Leiste zum Ein- und Ausschalten, und die Bausteine ziehen
-Sie direkt an ihren Platz. Dasselbe geht unter *Einstellungen → Darstellung → Startseite anpassen*.
+Sie direkt an ihren Platz. Bei „Dokumente nach Dateityp“ wählen Sie dabei auch zwischen Balken und Ring. Dasselbe geht unter *Einstellungen → Darstellung → Startseite anpassen*.
 
 In der **klassischen Oberfläche** füllen Sie die Startseite mit gespeicherten Ansichten, die Sie als
 Kachel einblenden – etwa „Im Posteingang“ oder „Noch zu erledigen“.

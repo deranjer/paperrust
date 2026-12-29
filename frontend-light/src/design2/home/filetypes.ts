@@ -30,3 +30,13 @@ export function fileTypeRows(counts: DocumentFileType[] | undefined, other: stri
   }
   return rows
 }
+
+/** Ring segments (circle with pathLength 100): start and length in percent, `gap` separates neighbors, tiny parts stay visible */
+export function donutSegments(shares: number[], gap = 0.8, min = 0.6): { start: number; len: number }[] {
+  let at = 0
+  return shares.map((s) => {
+    const start = at
+    at += s * 100
+    return shares.length === 1 ? { start: 0, len: 100 } : { start, len: Math.max(min, s * 100 - gap) }
+  })
+}

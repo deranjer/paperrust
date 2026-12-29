@@ -4,9 +4,12 @@
 export const HOME_KEY = 'paperrust.home.widgets'
 
 export type WidgetId = 'ask' | 'deadlines' | 'inbox' | 'recent' | 'views' | 'year' | 'stats' | 'filetypes' | 'upload' | 'ai'
+/** Display of "Documents by file type"; not stored = bars */
+export type ChartKind = 'bar' | 'donut'
 export interface WidgetEntry {
   id: WidgetId
   on: boolean
+  chart?: ChartKind
 }
 
 /** All components in default order */
@@ -33,7 +36,9 @@ export function normalizeWidgets(raw: unknown, aiOn: boolean): WidgetEntry[] {
   for (const x of raw) {
     const id = typeof x === 'string' ? x : x && typeof x === 'object' ? (x as any).id : null
     if (!isId(id) || out.some((e) => e.id === id)) continue
-    out.push({ id, on: typeof x === 'string' ? true : (x as any).on !== false })
+    const e: WidgetEntry = { id, on: typeof x === 'string' ? true : (x as any).on !== false }
+    if (id === 'filetypes' && (x as any).chart === 'donut') e.chart = 'donut'
+    out.push(e)
   }
   for (const id of WIDGET_IDS) if (!out.some((e) => e.id === id)) out.push({ id, on: false })
   return out
@@ -93,9 +98,14 @@ export function toggleWidget(list: WidgetEntry[], id: WidgetId, on: boolean): Wi
   return list.map((e) => (e.id === id ? { ...e, on } : e))
 }
 
-/** Storage form (only id/on, order) */
+export const chartOf = (list: WidgetEntry[], id: WidgetId): ChartKind => list.find((e) => e.id === id)?.chart ?? 'bar'
+export function setChart(list: WidgetEntry[], id: WidgetId, chart: ChartKind): WidgetEntry[] {
+  return list.map((e) => (e.id === id ? { ...e, chart } : e))
+}
+
+/** Storage form (only id/on and a chart that is not the default, order) */
 export function serializeWidgets(list: WidgetEntry[]): WidgetEntry[] {
-  return list.map(({ id, on }) => ({ id, on }))
+  return list.map(({ id, on, chart }) => (chart === 'donut' ? { id, on, chart } : { id, on }))
 }
 
 /** Saved views with "On the home page" (same keys as the classic dashboard) */
