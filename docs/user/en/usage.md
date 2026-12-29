@@ -46,7 +46,8 @@ Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/a
   the **Settings** (gear). Drag the right edge to change the width; double-click it for the default
   width. Things you are not allowed to use are not shown.
 - **At the top:** the button that collapses the navigation to icons, the search field (also with **Ctrl + K**, see [Global search](#global-search)), the
-  **Upload** button, the **tour** (signpost), the documentation (question mark) and the notifications.
+  **Upload** button, the **background jobs** (number = running and waiting; click to see what is running, what
+  waits and what finished last, all of them under *Manage → Tasks*), the **tour** (signpost), the documentation (question mark) and the notifications.
   On a phone, tour and documentation are in the user menu.
 - **Workspace:** list, preview and details sit side by side. Only the single areas scroll; the header
   bar and the navigation stay in place. On a phone this becomes a bar at the bottom.

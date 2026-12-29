@@ -1,16 +1,20 @@
 <!-- Top bar, one surface with the sidebar: logo above the sidebar, collapse button where both meet,
      search/command palette (Ctrl+K; with AI on also "Ask question"), upload (with AI text recognition on: switch
-     for the next uploads, field ai_ocr), tour (can be hidden in the settings), documentation, notifications.
+     for the next uploads, field ai_ocr), background jobs, tour (can be hidden in the settings), documentation,
+     notifications.
      The user menu is at the bottom of the sidebar (UserMenu.svelte). -->
 <script lang="ts">
+  import type { Component } from 'svelte'
   import { withPrefix } from '../../lib/script-prefix'
-  import { t } from '../../lib/i18n'
+  import { fullLocale, t } from '../../lib/i18n'
   import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import { consumerStatus } from '../../stores/uploads.svelte'
   import { router } from '../../router.svelte'
   import { ui } from '../stores/ui.svelte'
   import { tourButtonOf } from '../lib/theme'
+  import { SYMBOL } from '../lib/icons'
+  import { jobs } from '../stores/jobs.svelte'
   import Icon from './Icon.svelte'
   import Menu from './Menu.svelte'
   import { aiStatus } from '../ai/status.svelte'
@@ -23,6 +27,23 @@
   const aiOn = $derived(!!session.get(SETTINGS_KEYS.AI_ENABLED))
   const tourButton = $derived(tourButtonOf(session.settings))
   const navLabel = $derived(ui.rail ? t('m.ui.expand_sidebar') : t('m.ui.collapse_sidebar'))
+
+  // Background jobs: number on the button, list loaded on first use
+  const canJobs = $derived(session.can('view', 'paperlesstask'))
+  let jobsOpen = $state(false)
+  let JobsMenu = $state<Component<{ onclose: () => void }> | null>(null)
+  const jobsLabel = $derived(jobs.active.length ? `${t('m.jobs.title')}: ${jobs.active.length}` : t('m.jobs.title'))
+  $effect(() => {
+    if (canJobs) return jobs.start()
+  })
+  $effect(() => {
+    void busy // an upload was handed over or finished
+    jobs.poke()
+  })
+  async function toggleJobs() {
+    jobsOpen = !jobsOpen
+    if (jobsOpen && !JobsMenu) JobsMenu = (await Promise.all([import('./JobsMenu.svelte'), fullLocale()]))[0].default
+  }
 
   function onFiles(e: Event) {
     const input = e.target as HTMLInputElement
@@ -64,6 +85,16 @@
     </button>
     {#if aiStatus.vision}
       <button class="d2-btn icon {consumerStatus.aiOcr ? 'primary' : 'ghost'}" id="d2-upload-ai-ocr" aria-pressed={consumerStatus.aiOcr} aria-label={t('ui.use_ai_ocr')} title="{t('ui.use_ai_ocr')}: {t('ui.ai_ocr_upload_hint')} {t('ui.ai_ocr_hint')}" onclick={() => (consumerStatus.aiOcr = !consumerStatus.aiOcr)}><Icon name="stars" /></button>
+    {/if}
+
+    {#if canJobs}
+      <div class="pop">
+        <button class="d2-btn ghost icon" type="button" id="d2-jobs" aria-haspopup="menu" aria-expanded={jobsOpen} aria-label={jobsLabel} title={jobsLabel} onclick={toggleJobs}>
+          <Icon name={SYMBOL.tasks} size="1.125rem" />
+          {#if jobs.active.length}<span class="dot busy" aria-hidden="true">{jobs.active.length}</span>{/if}
+        </button>
+        {#if jobsOpen && JobsMenu}<JobsMenu onclose={() => (jobsOpen = false)} />{/if}
+      </div>
     {/if}
 
     {#if !ui.mobile}
@@ -192,6 +223,10 @@
     font-size: 10px;
     font-weight: 700;
     line-height: 16px;
+  }
+  .dot.busy {
+    background: var(--d2-accent);
+    color: #fff;
   }
   .note {
     display: flex;
