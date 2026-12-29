@@ -79,6 +79,14 @@ textarea {
   fill: currentColor;
   overflow: visible; /* icon on a fractional pixel: never cut its edge */
 }
+/* In buttons 16px whatever the text size: the icons are drawn on a 16px grid, scaled down they get blurry. The bars
+   of a plus lie in the middle of the grid, only an odd size puts them on whole pixels. (`size` of an icon wins.) */
+:is(.d2-btn, .d2-menu-item, .chipbtn, .search) .d2-ico {
+  font-size: 16px;
+}
+.d2-btn .d2-ico.plus {
+  font-size: 17px;
+}
 
 /* Buttons */
 .d2-btn {
