@@ -1,13 +1,14 @@
 // Vitest: home page components (docs/DESIGN2-ENTWIRREN.md §4) and lanes of the year bar.
 import { describe, expect, it } from 'vitest'
-import { defaultWidgets, homeViews, moveWidget, moveWidgetTo, normalizeWidgets, serializeWidgets, toggleWidget, visibleWidgets, WIDGET_IDS } from './widgets'
+import { fileTypeRows } from './filetypes'
+import { defaultWidgets, homeViews, moveWidget, moveWidgetBeside, moveWidgetTo, normalizeWidgets, serializeWidgets, toggleWidget, visibleWidgets, WIDGET_IDS } from './widgets'
 import { groupItems, NO_GROUP } from '../lib/timeline'
 import type { TimelineItem } from '../api/assist'
 
 describe('Startseite: Bausteine', () => {
   it('Vorgabe für neue Benutzer: Posteingang, Fristen, Zuletzt hinzugefügt, Ansichten (+ Frage mit KI)', () => {
-    expect(visibleWidgets(defaultWidgets(false), false)).toEqual(['inbox', 'deadlines', 'recent', 'views'])
-    expect(visibleWidgets(defaultWidgets(true), true)).toEqual(['ask', 'inbox', 'deadlines', 'recent', 'views', 'ai'])
+    expect(visibleWidgets(defaultWidgets(false), false)).toEqual(['inbox', 'deadlines', 'recent', 'views', 'filetypes'])
+    expect(visibleWidgets(defaultWidgets(true), true)).toEqual(['ask', 'inbox', 'deadlines', 'recent', 'views', 'filetypes', 'ai'])
     expect(defaultWidgets(true).map((w) => w.id)).toEqual(WIDGET_IDS)
     // nothing stored / unreadable → default
     expect(normalizeWidgets(undefined, false)).toEqual(defaultWidgets(false))
@@ -43,6 +44,13 @@ describe('Startseite: Bausteine', () => {
     expect(serializeWidgets([{ id: 'inbox', on: true, extra: 1 } as any])).toEqual([{ id: 'inbox', on: true }])
     expect(normalizeWidgets(JSON.parse(JSON.stringify(serializeWidgets(t))), false)).toEqual(t)
   })
+  it('auf der Startseite ablegen: vor/nach dem Ziel, ausgeblendete behalten ihren Platz', () => {
+    const l = defaultWidgets(false)
+    expect(moveWidgetBeside(l, 'views', 'inbox', false).map((w) => w.id).slice(0, 3)).toEqual(['ask', 'views', 'inbox'])
+    expect(moveWidgetBeside(l, 'inbox', 'recent', true).map((w) => w.id).slice(0, 4)).toEqual(['ask', 'deadlines', 'recent', 'inbox'])
+    expect(moveWidgetBeside(l, 'inbox', 'inbox', true)).toEqual(l)
+    expect(moveWidgetBeside(l, 'inbox', 'views', true)).toHaveLength(l.length)
+  })
   it('gespeicherte Ansichten auf der Startseite: sichtbar + Sortierung, Rest angehängt', () => {
     const views = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]
     expect(homeViews(views, [1, 3, 4], [4, 9])).toEqual([{ id: 4 }, { id: 1 }, { id: 3 }])
@@ -76,5 +84,25 @@ describe('Jahresleiste: Bahnen nach Dokumenttyp oder Tag', () => {
   it('ohne Einträge ohne Gruppe keine „ohne“-Bahn', () => {
     expect(groupItems([it_('a', 1, 'X')], 'type', 'Ohne').map((x) => x.key)).toEqual(['t:x'])
     expect(groupItems([], 'tag', 'Ohne')).toEqual([])
+  })
+})
+
+describe('Dokumente nach Dateityp', () => {
+  const c = (mime_type: string, mime_type_count: number) => ({ mime_type, mime_type_count })
+  it('größte zuerst, Kurzname, Anteil; unbekannter Typ behält den MIME-Namen', () => {
+    expect(fileTypeRows([c('image/png', 1), c('application/pdf', 8), c('x/y', 1)], 'Other').map((r) => [r.label, r.count, r.share])).toEqual([
+      ['PDF', 8, 0.8],
+      ['PNG', 1, 0.1],
+      ['x/y', 1, 0.1],
+    ])
+    expect(fileTypeRows(undefined, 'Other')).toEqual([])
+  })
+  it('viele Typen: Rest zusammengefasst, Summe bleibt', () => {
+    const all = [9, 8, 7, 6, 5, 4, 3].map((n, i) => c(`x/${i}`, n))
+    const rows = fileTypeRows(all, 'Other')
+    expect(rows).toHaveLength(6)
+    expect(rows[5]).toMatchObject({ mime: null, label: 'Other', count: 7, name: 'x/5, x/6' })
+    expect(rows.reduce((n, r) => n + r.share, 0)).toBeCloseTo(1)
+    expect(fileTypeRows(all.slice(0, 6), 'Other').every((r) => r.mime)).toBe(true)
   })
 })

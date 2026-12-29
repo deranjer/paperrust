@@ -3,16 +3,16 @@
 
 export const HOME_KEY = 'paperrust.home.widgets'
 
-export type WidgetId = 'ask' | 'deadlines' | 'inbox' | 'recent' | 'views' | 'year' | 'stats' | 'upload' | 'ai'
+export type WidgetId = 'ask' | 'deadlines' | 'inbox' | 'recent' | 'views' | 'year' | 'stats' | 'filetypes' | 'upload' | 'ai'
 export interface WidgetEntry {
   id: WidgetId
   on: boolean
 }
 
 /** All components in default order */
-export const WIDGET_IDS: WidgetId[] = ['ask', 'inbox', 'deadlines', 'recent', 'views', 'year', 'stats', 'upload', 'ai']
+export const WIDGET_IDS: WidgetId[] = ['ask', 'inbox', 'deadlines', 'recent', 'views', 'year', 'stats', 'filetypes', 'upload', 'ai']
 /** Default for new users (+ "Question to the archive" and "AI suggestions" when AI is on) */
-const DEFAULT_ON: WidgetId[] = ['inbox', 'deadlines', 'recent', 'views']
+const DEFAULT_ON: WidgetId[] = ['inbox', 'deadlines', 'recent', 'views', 'filetypes']
 /** Components across the full width */
 export const WIDE: WidgetId[] = ['ask', 'year']
 
@@ -57,6 +57,15 @@ export function moveWidgetTo(list: WidgetEntry[], from: number, to: number): Wid
   const t = Math.max(0, Math.min(out.length - 1, to))
   const [e] = out.splice(from, 1)
   out.splice(t, 0, e)
+  return out
+}
+
+/** Drop on the home page: put `id` directly before/after `target` in the full list (hidden entries keep their place) */
+export function moveWidgetBeside(list: WidgetEntry[], id: WidgetId, target: WidgetId, after: boolean): WidgetEntry[] {
+  const e = list.find((x) => x.id === id)
+  if (!e || id === target || !list.some((x) => x.id === target)) return list
+  const out = list.filter((x) => x.id !== id)
+  out.splice(out.findIndex((x) => x.id === target) + (after ? 1 : 0), 0, e)
   return out
 }
 

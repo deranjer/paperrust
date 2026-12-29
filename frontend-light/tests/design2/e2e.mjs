@@ -365,12 +365,13 @@ test('home', async (page) => {
     await page.click('#d2-home-customize')
     const box = page.locator('#d2-hc-year')
     if (!(await box.isChecked())) await Promise.all([saved(), box.check()])
-    const order = () => page.evaluate(() => [...document.querySelectorAll('[data-w]')].map((e) => e.getAttribute('data-w')))
+    const order = () => page.evaluate(() => [...document.querySelectorAll('#d2-home [data-w]')].map((e) => e.getAttribute('data-w')))
+    await page.waitForSelector('#d2-home [data-w=year] .up')
     const i0 = (await order()).indexOf('year')
     if (i0 > 0) {
-      await box.focus()
+      await page.focus('#d2-home [data-w=year] .hide')
       await Promise.all([saved(), page.keyboard.press('Alt+ArrowUp')])
-      await page.waitForFunction((i) => [...document.querySelectorAll('[data-w]')].map((e) => e.getAttribute('data-w')).indexOf('year') === i - 1, i0)
+      await page.waitForFunction((i) => [...document.querySelectorAll('#d2-home [data-w]')].map((e) => e.getAttribute('data-w')).indexOf('year') === i - 1, i0)
     }
     const stored = (await api('/api/ui_settings/')).settings['paperrust.home.widgets']
     assert(Array.isArray(stored) && stored.find((w) => w.id === 'year')?.on === true, 'Auswahl nicht in ui_settings gespeichert')
