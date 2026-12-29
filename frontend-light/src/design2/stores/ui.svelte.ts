@@ -14,6 +14,8 @@ class UiState {
   mobile = $state(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 767.98px)').matches)
   /** < 1100 px: sidebar as icon bar */
   compact = $state(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1099.98px)').matches)
+  /** < 960 px: no room for three panes side by side (folder tree, list, document) */
+  narrow = $state(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 959.98px)').matches)
   /** sidebar collapsed to the icon rail by the user (stored per browser) */
   navCollapsed = $state(readNavCollapsed())
   /** tablet width: sidebar opened with labels for now (not stored) */
@@ -34,6 +36,8 @@ class UiState {
     if (typeof matchMedia === 'undefined') return
     const m = matchMedia('(max-width: 767.98px)')
     m.addEventListener('change', (e) => (this.mobile = e.matches))
+    const n = matchMedia('(max-width: 959.98px)')
+    n.addEventListener('change', (e) => (this.narrow = e.matches))
     const c = matchMedia('(max-width: 1099.98px)')
     c.addEventListener('change', (e) => (this.compact = e.matches))
   }

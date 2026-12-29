@@ -545,8 +545,10 @@
     align-items: center;
     gap: var(--d2-s3);
     position: sticky;
-    bottom: 0;
-    padding: var(--d2-s2) 0;
+    /* down to the edge: nothing shows below it while scrolling */
+    bottom: calc(-1 * var(--d2-s5));
+    margin-bottom: calc(-1 * var(--d2-s5));
+    padding: var(--d2-s2) 0 var(--d2-s3);
     background: var(--d2-bg);
   }
   @media (max-width: 700px) {

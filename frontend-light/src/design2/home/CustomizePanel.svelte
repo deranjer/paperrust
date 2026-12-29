@@ -66,6 +66,19 @@
     flex: 1;
     font-size: var(--d2-fs-sm);
   }
+  @media (max-width: 767.98px) {
+    /* phone: title and Done in the first row, the rest below */
+    #d2-hc-done {
+      margin-left: auto;
+    }
+    .st,
+    #d2-hc-reset {
+      order: 1;
+    }
+    .st:empty {
+      display: none;
+    }
+  }
   .intro {
     margin: var(--d2-s1) 0 var(--d2-s3);
     font-size: var(--d2-fs-sm);

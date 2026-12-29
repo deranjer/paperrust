@@ -6,7 +6,7 @@
   import 'bootstrap/dist/css/bootstrap.css'
   import '../../styles/global.scss'
   import './classic.css'
-  import { setContext, type Component } from 'svelte'
+  import { setContext, tick, type Component } from 'svelte'
   import { t, msg } from '../../lib/i18n'
   import { router } from '../../router.svelte'
   import { session } from '../../stores/settings.svelte'
@@ -92,6 +92,12 @@
   $effect(() => {
     const w = view
     if (w && !cache[w.host]) w.load().then((m) => (cache[w.host] = m.default))
+  })
+  // phone: the attribute tabs scroll sideways, the chosen one is always in sight
+  $effect(() => {
+    void router.path
+    if (!ui.mobile || !(view && cache[view.host])) return
+    void tick().then(() => document.querySelector('#d2-classic-pane .nav-underline .active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
   })
   const configTabs = [
     { path: 'config', label: msg('m.manage.config_app') },

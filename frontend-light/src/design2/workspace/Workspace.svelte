@@ -36,8 +36,10 @@
   const crumbs = $derived(inFolders && typeof ws.ctx.folder === 'number' ? folderPath(folders.items, ws.ctx.folder) : [])
   const tiles = $derived(inFolders && folders.view === 'tiles')
   const showList = $derived(!ui.mobile || !ws.ctx.activeId)
-  // tiles without an open document: no empty preview pane, the tiles take the width
-  const showDetail = $derived(ui.mobile ? !!ws.ctx.activeId : !tiles || !!ws.ctx.activeId)
+  // tiles, or folder tree and list on a tablet, without an open document: no empty preview pane, the list takes the width
+  const showDetail = $derived(!!ws.ctx.activeId || !(ui.mobile || tiles || (inFolders && ui.narrow)))
+  // tablet: an open document takes the place of the folder tree
+  const showTree = $derived(inFolders && showList && !(ui.narrow && !!ws.ctx.activeId))
 
   // uploads while a (changeable) folder is open go into that folder (upload field `folder`, PaperRust only)
   $effect(() => {
@@ -105,13 +107,13 @@
   )
 </script>
 
-<div class="ws" class:mobile={ui.mobile} class:folders={inFolders && showList} class:wide={tiles && !showDetail}>
-  {#if inFolders && showList}
+<div class="ws" class:mobile={ui.mobile} class:folders={showTree} class:wide={!showDetail}>
+  {#if showTree}
     <FolderTree current={ws.ctx.folder ?? 'unsorted'} />
   {/if}
   {#if showList}
     <section class="d2-pane listpane" aria-label={t('m.workspace.document_list')}>
-      <!-- no document pane (phone, tiles): the open documents stay within reach above the list -->
+      <!-- no document pane (phone, tiles, folders on a tablet): the open documents stay within reach above the list -->
       {#if !showDetail && docTabs.tabs.length}<DocTabs />{/if}
       <header class="d2-pane-head">
         {#if inFolders}

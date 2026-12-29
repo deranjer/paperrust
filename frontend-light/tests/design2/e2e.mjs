@@ -330,6 +330,45 @@ test('no-page-scroll', async (page, ctx) => {
   return `${SCREENS.length} Bildschirme × 3 Größen ohne Seiten-Scrollen`
 })
 
+// Phone and tablet: the assistant fills the screen, the folder view shows at most two panes side by side,
+// a tour step without an element stands in the middle, the gear is not marked on the server configuration.
+test('small-screens', async (page) => {
+  const before = (await api('/api/ui_settings/')).settings ?? {}
+  try {
+    await api('/api/ui_settings/', { method: 'POST', body: JSON.stringify({ settings: { ...before, paperrust: { ...(before.paperrust ?? {}), folders: true } } }) })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${M}/assistant`)
+    await ready(page)
+    const chat = await page.locator('.as .chat').boundingBox()
+    assert(chat.width >= 389, `Assistent nur ${chat.width}px breit`)
+    await page.goto(`${M}/dashboard`)
+    await ready(page)
+    await page.evaluate(() => dispatchEvent(new Event('pr:start-tour')))
+    await page.waitForSelector('#d2-tour .box')
+    await page.waitForTimeout(300)
+    const card = await page.locator('#d2-tour .box').boundingBox()
+    assert(card.x >= 8 && card.y > 100 && card.x + card.width <= 390, `Tour-Karte bei ${card.x},${card.y}`)
+    await page.keyboard.press('Escape')
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto(`${M}/folders`)
+    await ready(page)
+    await page.waitForSelector('#d2-doclist [role=option]')
+    const panes = () => page.evaluate(() => [...document.querySelector('.ws').children].map((e) => Math.round(e.getBoundingClientRect().width)))
+    const closed = await panes()
+    await page.locator('#d2-doclist [role=option]').first().click()
+    await page.waitForSelector('#d2-detail')
+    const open = await panes()
+    for (const w of [closed, open]) assert(w.length === 2 && Math.min(...w) >= 180, `Spalten ${w}`)
+    await page.goto(`${M}/settings/system`)
+    await ready(page)
+    assert(!(await page.locator('#d2-nav-settings.active').count()), 'Zahnrad bei System → Konfiguration markiert')
+    return `Assistent ${chat.width}px, Tour-Karte mittig, Ordner bei 768px: ${closed} / ${open}`
+  } finally {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await api('/api/ui_settings/', { method: 'POST', body: JSON.stringify({ settings: before }) }).catch(() => {})
+  }
+})
+
 test('home', async (page) => {
   // Modular home page (docs/DESIGN2-ENTWIRREN.md §4): default, deadlines, "Customize home page" (on/off, keyboard),
   // year bar by document type/tag. The stored selection is restored at the end.
@@ -356,7 +395,7 @@ test('home', async (page) => {
       const cards = await page.locator('#d2-upcoming .box').count()
       assert(cards === body.items.length, `Karten ${cards} ≠ Server ${body.items.length}`)
       const first = body.items[0]
-      await page.locator('#d2-upcoming .box').first().locator('button', { hasText: /Done|Erledigt/ }).click()
+      await page.locator('#d2-upcoming .box').first().locator('button', { hasText: /Done|Fertig/ }).click()
       await page.waitForFunction((n) => document.querySelectorAll('#d2-upcoming .box').length === n - 1, cards)
       const after = (await v2('/timeline/upcoming?days=60&overdue_days=30')).body.items
       assert(!after.some((x) => x.id === first.id), 'erledigter Eintrag noch in „Fristen und Termine“')

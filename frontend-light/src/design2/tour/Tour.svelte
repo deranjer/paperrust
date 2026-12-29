@@ -1,7 +1,7 @@
 <!-- Tour (tour.svelte.ts): highlights the element of the step (rest dimmed) and shows a card next to it with
      next/back/finish. Keyboard: → / Enter next, ← back, Esc finishes. -->
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { t } from '../../lib/i18n'
   import { router } from '../../router.svelte'
   import { STEPS, tour, visible } from './state.svelte'
@@ -15,12 +15,11 @@
 
   async function measure() {
     const s = STEPS[tour.index]
-    if (!s?.anchor) {
+    // step without a (visible) element: card in the middle, once its text is in place
+    if (!s?.anchor || !(await visible(s.anchor))) {
       rect = null
-      return
-    }
-    if (!(await visible(s.anchor))) {
-      rect = null
+      await tick()
+      place()
       return
     }
     const el = document.querySelector<HTMLElement>(s.anchor)

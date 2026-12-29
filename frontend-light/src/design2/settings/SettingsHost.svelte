@@ -29,6 +29,12 @@
   const active = $derived<SettingsTab>(settingsTab(sec))
   // Route settings/system[/group] is shown by App.svelte in System → Configuration (Server)
 
+  // phone: the row of tabs scrolls sideways, the chosen one is always in sight
+  let tabsbar = $state<HTMLElement>()
+  $effect(() => {
+    void active
+    tabsbar?.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  })
   let Classic = $state<Component<any> | null>(null)
   // "Customize home page" (design2/home/HomeCustomize.svelte), loaded lazily only in the Appearance tab
   let HomeCustomize = $state<Component<{ idPrefix?: string }> | null>(null)
@@ -141,7 +147,7 @@
 
 <div class="sh">
   <PageBar title={t('m.settings.title')} info={t('admin.settings.options_customize_appearance_notifications')} children={bar.content?.children} />
-  <div class="tabsbar" role="tablist" aria-label={t('m.settings.title')}>
+  <div class="tabsbar" bind:this={tabsbar} role="tablist" aria-label={t('m.settings.title')}>
     {#each TABS as x (x.k)}
       <a role="tab" href={router.href(x.path)} aria-selected={active === x.k} class:on={active === x.k} id="d2-set-tab-{x.k}">{t(x.label)}</a>
     {/each}

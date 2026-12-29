@@ -38,6 +38,8 @@
   const idOf = (s: SectionDef) => 'd2-nav-' + s.path.replace(/\//g, '-')
   /** open AI suggestions */
   const countOf = (s: SectionDef) => (s.aiOnly ? aiStatus.pending : null)
+  /** user settings; settings/system belongs to System → Configuration */
+  const inSettings = $derived(isActive('settings') && !isActive('settings/system'))
   /** icon bar: group whose entries are shown as a menu */
   let railGroup = $state<string | null>(null)
   async function toggle(id: string) {
@@ -160,7 +162,7 @@
   </div>
   <div class="bottom">
     <UserMenu />
-    <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('m.settings.title')} title={t('m.settings.title')} id="d2-nav-settings"><Icon name="gear" size="1.125rem" /></a>
+    <a class="d2-btn ghost icon" class:active={inSettings} href={router.href('settings')} aria-current={inSettings ? 'page' : undefined} aria-label={t('m.settings.title')} title={t('m.settings.title')} id="d2-nav-settings"><Icon name="gear" size="1.125rem" /></a>
   </div>
   {#if !ui.mobile && !rail}
     <!-- A focusable separator is the ARIA pattern for an adjustable splitter -->

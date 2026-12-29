@@ -226,7 +226,7 @@
     height: 100%;
     min-height: 0;
   }
-  .chat.mobile {
+  .as.mobile {
     grid-template-columns: minmax(0, 1fr);
   }
   .side {

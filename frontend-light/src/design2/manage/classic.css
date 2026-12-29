@@ -272,6 +272,26 @@ html.d2 .d2-classic :is(pngx-settings > form, pngx-settings-system) > .nav-tabs 
 }
 .d2-classic:has(> :is(pngx-settings, pngx-settings-system)) { background: var(--d2-bg); }
 html.d2 .d2-classic .card.bg-light { background: var(--d2-surface-2) !important; }
+/* Attribute tabs on the phone: one row to swipe instead of three */
+@media (max-width: 767.98px) {
+  html.d2 .d2-classic .nav-underline { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html.d2 .d2-classic .nav-underline .nav-link { white-space: nowrap; }
+}
+/* Mail lists: the row actions as a menu until there is room for the buttons (the classic page switches at 576px) */
+@media (max-width: 1099.98px) {
+  html.d2 .d2-classic pngx-mail .btn-group.d-block.d-sm-none { display: block !important; }
+  html.d2 .d2-classic pngx-mail .btn-toolbar.d-none.d-sm-flex { display: none !important; }
+  html.d2 .d2-classic pngx-mail .row > .col-3 { width: 12%; }
+}
+@media (max-width: 575.98px) {
+  html.d2 .d2-classic pngx-mail .row > .col-2 { width: 30%; }
+  html.d2 .d2-classic pngx-mail .row > .col-3 { width: 25%; }
+}
+html.d2 .d2-classic pngx-mail .row > .d-flex.d-sm-block { align-content: center; }
+/* Saved views on a tablet: two fields per row, the name stays readable */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  html.d2 .d2-classic pngx-saved-views .list-group-item .row > .col-md { flex: 1 0 45%; }
+}
 /* both columns of the settings start at the same height */
 html.d2 .d2-classic pngx-settings .row > [class*='col-xl'] > h5:first-child { margin-top: 0 !important; }
 /* Row actions of the attribute lists always in one row (correspondents has one column more than

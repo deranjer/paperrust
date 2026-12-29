@@ -144,6 +144,7 @@ dieses Design zeigt, setzt `components/common/d2/D2Icon.svelte`. Die klassische 
    Schublade + untere Reiterleiste, Arbeitsplatz zeigt **entweder** Liste **oder** Dokument (Zurück-Knopf),
    Dokument mit Reitern Vorschau/Details/Notizen/Verlauf/Inhalt. Das Dokument-Pane schaltet ab < 760 px
    eigener Breite auf Reiter um (Vorschau als Reiter).
+   Ordneransicht unter 960 px höchstens zwei Spalten: Baum + Liste, mit offenem Dokument Liste + Dokument.
 5. Geprüft: `document.scrollingElement.scrollHeight ≤ innerHeight` und keine horizontale Seitenrolle auf 9
    Bildschirmen in 1440×900, 1280×720 und 390×844 (`tests/design2/e2e.mjs`, Test `no-page-scroll`).
 
