@@ -1,6 +1,6 @@
 // Vitest: sidebar collapsed by the user (lib/navrail.ts)
 import { describe, expect, it } from 'vitest'
-import { clampNavWidth, isRail, NAV_COLLAPSED_KEY, NAV_WIDTH, NAV_WIDTH_KEY, readAttributesOpen, readNavCollapsed, readNavWidth, writeAttributesOpen, writeNavCollapsed, writeNavWidth } from './navrail'
+import { clampNavWidth, isRail, NAV_COLLAPSED_KEY, NAV_WIDTH, NAV_WIDTH_KEY, readGroupOpen, readNavCollapsed, readNavWidth, writeGroupOpen, writeNavCollapsed, writeNavWidth } from './navrail'
 
 function mem() {
   const m = new Map<string, string>()
@@ -43,7 +43,7 @@ describe('Seitenleiste einklappen', () => {
   })
 })
 
-describe('Sidebar width and Attributes group', () => {
+describe('Sidebar width and groups', () => {
   it('width: default, limits, stored per browser', () => {
     const s = mem()
     expect(readNavWidth(s)).toBe(NAV_WIDTH.default)
@@ -57,13 +57,14 @@ describe('Sidebar width and Attributes group', () => {
     expect(s.m.has(NAV_WIDTH_KEY)).toBe(false)
     expect(clampNavWidth(10)).toBe(NAV_WIDTH.min)
   })
-  it('Attributes closed by default, stored; broken storage never throws', () => {
+  it('groups closed by default, stored separately; broken storage never throws', () => {
     const s = mem()
-    expect(readAttributesOpen(s)).toBe(false)
-    writeAttributesOpen(true, s)
-    expect(readAttributesOpen(s)).toBe(true)
+    expect(readGroupOpen('attributes', s)).toBe(false)
+    writeGroupOpen('attributes', true, s)
+    expect(readGroupOpen('attributes', s)).toBe(true)
+    expect(readGroupOpen('system', s)).toBe(false)
     const bad = { getItem: fail, setItem: fail, removeItem: fail }
-    expect(readAttributesOpen(bad)).toBe(false)
+    expect(readGroupOpen('attributes', bad)).toBe(false)
     expect(readNavWidth(bad)).toBe(NAV_WIDTH.default)
     expect(() => writeNavWidth(300, bad)).not.toThrow()
   })

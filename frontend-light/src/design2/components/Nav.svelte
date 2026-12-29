@@ -1,10 +1,10 @@
 <!-- Sidebar, one surface with the top bar (docs/DESIGN2.md §3–4): home, inbox, all documents, AI assistant (only
-     with AI on), automation, saved views ("in sidebar"), attributes (group that opens: tags, correspondents …),
-     at the bottom administration, user menu and settings. No quick filters.
+     with AI on), automation, saved views ("in sidebar"), groups that open (lib/nav-sections.ts):
+     attributes, organize, system; at the bottom user menu and settings. No quick filters.
      ≥ 1100 px with labels (collapse button in the top bar; width adjustable at the edge, both stored per browser),
      768–1099 px as icon bar, < 768 px as drawer. -->
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { t } from '../../lib/i18n'
   import { router } from '../../router.svelte'
   import { data } from '../../stores/data.svelte'
@@ -17,7 +17,10 @@
   import Icon from './Icon.svelte'
   import UserMenu from './UserMenu.svelte'
   import { NAV_WIDTH } from '../lib/navrail'
-  import { ATTRIBUTES, isAttributesRoute } from '../manage/sections'
+  import { allowedSections, sectionFor, visibleSections, type SectionDef } from '../manage/sections'
+  import { NAV_GROUPS, SECTION_DEFS } from '../lib/nav-sections'
+  import { sections } from '../stores/sections.svelte'
+  import Menu from './Menu.svelte'
   import { SYMBOL } from '../lib/icons'
   import { foldersEnabled } from '../api/folders'
 
@@ -25,17 +28,23 @@
   const isActive = (p: string) => router.path === p || router.path.startsWith(p + '/')
   const inList = $derived(router.path === 'documents' || /^documents\/\d+/.test(router.path))
   const listRules = $derived(inList ? stateFromQuery(router.query).rules : null)
-  const manageActive = $derived(/^(savedviews|workflows|mail|usersgroups|roles|config|settings\/system|tasks|logs|trash|tools|protection|share-links)(\/|$)/.test(router.path))
-  // same permissions as the areas in manage/sections.ts (administrators always see something)
-  const MANAGE_TYPES = ['savedview', 'sharelink', 'document', 'workflow', 'mailaccount', 'paperlesstask']
   const canAutomation = $derived(session.can('view', 'workflow') || (aiStatus.enabled && session.can('view', 'document')))
   const aiOn = $derived(aiStatus.enabled || !!session.get(SETTINGS_KEYS.AI_ENABLED))
   // folder view (optional, Settings → Appearance): own nav item only when switched on
   const foldersOn = $derived(foldersEnabled(session.settings) && session.can('view', 'document'))
-  const canManage = $derived(session.isAdmin || MANAGE_TYPES.some((p) => session.can('view', p)))
-
-  const attributes = $derived(ATTRIBUTES.filter((a) => session.can('view', a.perm)))
-  const attributesActive = $derived(isAttributesRoute(router.path))
+  // Groups: attributes, organize, system – only entries this user may open, no empty group
+  const current = $derived(sectionFor(allowedSections(SECTION_DEFS, sections.viewer), router.path))
+  const shown = $derived(visibleSections(SECTION_DEFS, sections.viewer))
+  const groups = $derived(NAV_GROUPS.map((g) => ({ ...g, items: shown.filter((s) => s.area === g.area) })).filter((g) => g.items.length))
+  const idOf = (s: SectionDef) => 'd2-nav-' + s.path.replace(/\//g, '-')
+  /** icon bar: group whose entries are shown as a menu */
+  let railGroup = $state<string | null>(null)
+  async function toggle(id: string) {
+    ui.toggleGroup(id)
+    await tick()
+    // a group near the lower edge opens into view
+    document.getElementById(`d2-nav-${id}-list`)?.scrollIntoView({ block: 'nearest' })
+  }
 
   // Width: drag the edge, or arrow keys on it; double click = default
   let dragging = $state(false)
@@ -65,6 +74,7 @@
   }
 
   onMount(() => {
+    sections.load()
     counts.refresh()
     aiStatus.refresh()
     return consumerStatus.onDocumentConsumptionFinished(() => {
@@ -110,32 +120,44 @@
       </ul>
     {/if}
 
-    {#if attributes.length}
+    {#if groups.length}
       <hr />
       <ul>
-        {#if rail}
-          <li>{@render item(router.href(attributes[0].path), 'layers', t('common.attributes'), attributesActive, null, 'd2-nav-attributes')}</li>
-        {:else}
+        {#each groups as g (g.id)}
+          {@const on = current?.area === g.area}
           <li>
-            <button class="it toggle" class:active={attributesActive && !ui.attributesOpen} type="button" id="d2-nav-attributes" aria-expanded={ui.attributesOpen} aria-controls="d2-nav-attributes-list" onclick={() => ui.toggleAttributes()}>
-              <Icon name="layers" size="1rem" />
-              <span class="lbl">{t('common.attributes')}</span>
-              <Icon name={ui.attributesOpen ? 'chevron-down' : 'chevron-right'} size="0.75rem" />
-            </button>
-            {#if ui.attributesOpen}
-              <ul class="children" id="d2-nav-attributes-list" aria-labelledby="d2-nav-attributes">
-                {#each attributes as a (a.path)}
-                  <li>{@render item(router.href(a.path), a.icon, t(a.label), router.path === a.path, null, 'd2-nav-' + a.path.replace('/', '-'))}</li>
-                {/each}
-              </ul>
+            {#if rail}
+              <button class="it toggle" class:active={on} type="button" id="d2-nav-{g.id}" title={t(g.label)} aria-label={t(g.label)} aria-haspopup="menu" aria-expanded={railGroup === g.id} onclick={() => (railGroup = railGroup === g.id ? null : g.id)}>
+                <Icon name={g.icon} size="1rem" />
+              </button>
+              {#if railGroup === g.id}
+                <Menu label={t(g.label)} align="left" onclose={() => (railGroup = null)}>
+                  <div class="d2-menu-label">{t(g.label)}</div>
+                  {#each g.items as s (s.path)}
+                    <a class="d2-menu-item" class:active={current?.path === s.path} role="menuitem" href={router.href(s.path)} aria-current={current?.path === s.path ? 'page' : undefined} id={idOf(s)} onclick={() => (railGroup = null)}><Icon name={s.icon} />{t(s.label)}</a>
+                  {/each}
+                </Menu>
+              {/if}
+            {:else}
+              <button class="it toggle" class:active={on && !ui.openGroups[g.id]} type="button" id="d2-nav-{g.id}" aria-expanded={!!ui.openGroups[g.id]} aria-controls="d2-nav-{g.id}-list" onclick={() => toggle(g.id)}>
+                <Icon name={g.icon} size="1rem" />
+                <span class="lbl">{t(g.label)}</span>
+                <Icon name={ui.openGroups[g.id] ? 'chevron-down' : 'chevron-right'} size="0.75rem" />
+              </button>
+              {#if ui.openGroups[g.id]}
+                <ul class="children" id="d2-nav-{g.id}-list" aria-labelledby="d2-nav-{g.id}">
+                  {#each g.items as s (s.path)}
+                    <li>{@render item(router.href(s.path), s.icon, t(s.label), current?.path === s.path, null, idOf(s))}</li>
+                  {/each}
+                </ul>
+              {/if}
             {/if}
           </li>
-        {/if}
+        {/each}
       </ul>
     {/if}
   </div>
   <div class="bottom">
-    {#if canManage}<div class="manage">{@render item(router.href('savedviews'), SYMBOL.management, t('common.management'), manageActive, null, 'd2-nav-manage')}</div>{/if}
     <UserMenu />
     <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('common.settings')} title={t('common.settings')} id="d2-nav-settings"><Icon name="gear" size="1.125rem" /></a>
   </div>
@@ -168,23 +190,15 @@
   }
   .bottom {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--d2-s1);
     padding: var(--d2-s2);
     border-top: 1px solid var(--d2-border);
   }
   .rail .bottom {
-    flex-flow: column;
+    flex-direction: column;
   }
-  .manage {
-    flex: 0 0 100%;
-    min-width: 0;
-  }
-  .rail .manage {
-    flex: none;
-    width: 100%;
-  }
+  .d2-menu-item.active,
   .bottom .active {
     background: var(--d2-accent-soft);
     color: var(--d2-accent-text);

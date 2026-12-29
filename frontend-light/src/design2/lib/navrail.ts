@@ -1,9 +1,10 @@
-// Sidebar: collapsed to the icon rail by the user, width set by dragging, "Attributes" group opened.
+// Sidebar: collapsed to the icon rail by the user, width set by dragging, groups opened.
 // Stored per browser; storage may be missing or throw (private mode, blocked site data) – then the defaults apply.
 
 export const NAV_COLLAPSED_KEY = 'paperrust.design2.navCollapsed'
 export const NAV_WIDTH_KEY = 'paperrust.design2.navWidth'
-export const NAV_ATTRIBUTES_KEY = 'paperrust.design2.navAttributes'
+/** + id of the group (lib/nav-sections.ts) with a capital letter, e.g. …navAttributes */
+export const navGroupKey = (id: string) => `paperrust.design2.nav${id[0].toUpperCase()}${id.slice(1)}`
 
 /** Width of the sidebar in px (default = --d2-nav-w in tokens.css) */
 export const NAV_WIDTH = { min: 160, default: 200, max: 360 } as const
@@ -34,8 +35,8 @@ function writeFlag(key: string, on: boolean, store: Store | null): void {
 
 export const readNavCollapsed = (store: Store | null = defaultStore()) => readFlag(NAV_COLLAPSED_KEY, store)
 export const writeNavCollapsed = (collapsed: boolean, store: Store | null = defaultStore()) => writeFlag(NAV_COLLAPSED_KEY, collapsed, store)
-export const readAttributesOpen = (store: Store | null = defaultStore()) => readFlag(NAV_ATTRIBUTES_KEY, store)
-export const writeAttributesOpen = (open: boolean, store: Store | null = defaultStore()) => writeFlag(NAV_ATTRIBUTES_KEY, open, store)
+export const readGroupOpen = (id: string, store: Store | null = defaultStore()) => readFlag(navGroupKey(id), store)
+export const writeGroupOpen = (id: string, open: boolean, store: Store | null = defaultStore()) => writeFlag(navGroupKey(id), open, store)
 
 /** Whole px within the limits; anything that is not a number = default */
 export function clampNavWidth(w: number): number {

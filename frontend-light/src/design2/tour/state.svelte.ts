@@ -24,7 +24,7 @@ export const STEPS: { k: string; anchor?: string; route?: string }[] = [
   { k: 'views', anchor: '#d2-nav-views' },
   { k: 'search', anchor: '#d2-search' },
   { k: 'attributes', anchor: '#d2-nav-attributes' },
-  { k: 'manage', anchor: '#d2-nav-manage' },
+  { k: 'manage', anchor: '#d2-nav-system' },
   { k: 'settings', anchor: '#d2-nav-settings' },
   { k: 'user', anchor: '#d2-user' },
   { k: 'outro', route: 'dashboard' },

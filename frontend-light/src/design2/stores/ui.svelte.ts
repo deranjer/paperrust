@@ -1,6 +1,7 @@
 // UI state of the frame (palette, help, mobile navigation, sidebar rail, theme).
 import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
-import { clampNavWidth, isRail, readAttributesOpen, readNavCollapsed, readNavWidth, writeAttributesOpen, writeNavCollapsed, writeNavWidth } from '../lib/navrail'
+import { clampNavWidth, isRail, readGroupOpen, readNavCollapsed, readNavWidth, writeGroupOpen, writeNavCollapsed, writeNavWidth } from '../lib/navrail'
+import { NAV_GROUPS } from '../lib/nav-sections'
 import { applyDensity, applyTheme, densityOf, DENSITY_KEY, nextTheme, themeMode, type Density, type ThemeMode } from '../lib/theme'
 
 class UiState {
@@ -22,8 +23,8 @@ class UiState {
   }
   /** width of the sidebar in px (stored per browser) */
   navWidth = $state(readNavWidth())
-  /** "Attributes" group in the sidebar opened (stored per browser) */
-  attributesOpen = $state(readAttributesOpen())
+  /** opened groups of the sidebar by id (stored per browser) */
+  openGroups = $state<Record<string, boolean>>(Object.fromEntries(NAV_GROUPS.map((g) => [g.id, readGroupOpen(g.id)])))
   theme = $state<ThemeMode>('auto')
   density = $state<Density>('normal')
 
@@ -79,9 +80,9 @@ class UiState {
     if (store) writeNavWidth(this.navWidth)
   }
 
-  toggleAttributes() {
-    this.attributesOpen = !this.attributesOpen
-    writeAttributesOpen(this.attributesOpen)
+  toggleGroup(id: string) {
+    this.openGroups[id] = !this.openGroups[id]
+    writeGroupOpen(id, this.openGroups[id])
   }
 
   openPalette(q = '') {

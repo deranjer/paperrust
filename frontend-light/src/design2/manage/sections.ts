@@ -9,7 +9,7 @@ import { msg } from '../../lib/i18n'
 import { withPrefix } from '../../lib/script-prefix'
 import { SYMBOL } from '../lib/icons'
 
-export type Area = 'order' | 'system'
+export type Area = 'attributes' | 'order' | 'system'
 /** Role mode from GET /rs/api/v2/roles; 404/error = classic (four fixed roles) */
 export type RolesMode = 'classic' | 'custom'
 
@@ -79,16 +79,6 @@ export async function fetchRolesMode(f: typeof fetch = fetch): Promise<RolesMode
     return 'classic'
   }
 }
-
-/** Attribute lists: sub-items of "Attributes" in the sidebar, not in the area list of the administration */
-export const ATTRIBUTES = [
-  { path: 'attributes/tags', perm: 'tag', label: msg('common.tags'), icon: SYMBOL.tags },
-  { path: 'attributes/correspondents', perm: 'correspondent', label: msg('common.correspondents'), icon: SYMBOL.correspondent },
-  { path: 'attributes/documenttypes', perm: 'documenttype', label: msg('common.document_types'), icon: SYMBOL.documentType },
-  { path: 'attributes/storagepaths', perm: 'storagepath', label: msg('common.storage_paths'), icon: SYMBOL.storagePath },
-  { path: 'attributes/customfields', perm: 'customfield', label: msg('m.workspace.fields'), icon: SYMBOL.customField },
-]
-export const isAttributesRoute = (path: string) => path === 'attributes' || path.startsWith('attributes/')
 
 /** Icon per area (one meaning = one icon, see SYMBOL in lib/icons.ts) */
 export const SECTION_ICON = {
