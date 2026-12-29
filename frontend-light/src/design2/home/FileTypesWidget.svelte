@@ -49,6 +49,7 @@
     <div class="donut" id="d2-filetypes-donut">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         {#each rows as r, i (r.mime ?? '')}
+          <!-- Gap longer than the ring: with exactly 100 in total, rounding let the dash start again before 12 o'clock -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <circle
             cx="60"
@@ -56,7 +57,7 @@
             r="48"
             pathLength="100"
             style:stroke={color(r, i)}
-            stroke-dasharray={`${segments[i].len} ${100 - segments[i].len}`}
+            stroke-dasharray={`${segments[i].len} 200`}
             stroke-dashoffset={-segments[i].start}
             class:dim={hot !== null && hot !== i}
             onmouseenter={() => (hot = i)}
