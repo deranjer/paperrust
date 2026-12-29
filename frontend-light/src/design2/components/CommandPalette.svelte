@@ -52,7 +52,7 @@
     ...(session.can('add', 'workflow') ? [{ id: 'new-wf', group: t('common.actions'), label: t('m.auto.new_workflow'), keywords: 'automatik automation workflow anlegen erstellen vorlage', icon: 'plus-lg', run: nav('automation/workflows?new=1') }] : []),
     { id: 'go-mail', group: t('m.ui.go'), label: t('common.mail'), icon: 'envelope', run: nav('mail') },
     { id: 'go-trash', group: t('m.ui.go'), label: t('common.trash'), icon: 'trash', run: nav('trash') },
-    { id: 'go-settings', group: t('m.ui.go'), label: t('common.settings'), icon: 'gear', hint: 'g s', run: nav('settings') },
+    { id: 'go-settings', group: t('m.ui.go'), label: t('m.settings.title'), icon: 'gear', hint: 'g s', run: nav('settings') },
     ...data.sidebarViews.map((v) => ({ id: 'view-' + v.id, group: t('common.views'), label: v.name, icon: 'bookmark', run: nav('view/' + v.id) })),
     ...QUICK_FILTERS.map((f) => ({ id: 'q-' + f.id, group: t('m.ui.quick_filters'), label: t(f.label), icon: f.icon, run: nav('documents' + queryFromState({ rules: f.rules(today), sortField: 'created', sortReverse: true })) })),
     { id: 'upload', group: t('common.actions'), label: t('common.upload_documents'), keywords: 'hochladen', icon: 'cloud-arrow-up', hint: 'u', run: () => (close(), document.getElementById('d2-upload-input')?.click()) },

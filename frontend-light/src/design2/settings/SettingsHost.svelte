@@ -1,8 +1,8 @@
-<!-- Settings in the PaperRust design (docs/DESIGN2-ENTWIRREN.md §6): four tabs
+<!-- User settings in the PaperRust design (docs/DESIGN2-ENTWIRREN.md §6), only what applies to the signed-in user:
      Appearance (own: design, light/dark, density, language, customize home page) · Documents (classic
      settings component: display/editing, default permissions, general) · Notifications (classic) ·
-     Account (profile dialog: password, two-factor, token, email). Technical things are under System →
-     Configuration (route settings/system is displayed there). -->
+     Account (profile dialog: password, two-factor, token, email). About. What applies to the whole server is under
+     System: AI (settings/ai redirects there) and Configuration (route settings/system is displayed there). -->
 <script lang="ts">
   import 'bootstrap/dist/css/bootstrap.css'
   import '../../styles/global.scss'
@@ -31,12 +31,9 @@
   let Classic = $state<Component<any> | null>(null)
   // "Customize home page" (design2/home/HomeCustomize.svelte), loaded lazily only in the Appearance tab
   let HomeCustomize = $state<Component<{ idPrefix?: string }> | null>(null)
-  // "AI" tab (design2/settings/ai), loaded lazily only there
-  let AiSettings = $state<Component<any> | null>(null)
   $effect(() => {
     if ((active === 'documents' || active === 'notifications') && !Classic) import('../../components/admin/settings/Settings.svelte').then((m) => (Classic = m.default))
     if (active === 'display' && !HomeCustomize) import('../home/HomeCustomize.svelte').then((m) => (HomeCustomize = m.default))
-    if (active === 'ai' && !AiSettings) import('./ai/AiSettings.svelte').then((m) => (AiSettings = m.default))
   })
 
   const design = $derived(designOf(session.settings))
@@ -123,7 +120,6 @@
     { k: 'documents', path: 'settings/documents', label: msg('common.documents_2') },
     { k: 'notifications', path: 'settings/notifications', label: msg('common.notifications') },
     { k: 'account', path: 'settings/account', label: msg('common.account') },
-    { k: 'ai', path: 'settings/ai', label: msg('m.ai_settings.tab') },
     { k: 'about', path: 'settings/about', label: msg('m.settings.about') },
   ]
   const ACCOUNT_ITEMS = [msg('common.password'), msg('dialog.user.two_factor_authentication'), msg('m.settings.devices_tokens'), msg('common.email')]
@@ -134,8 +130,8 @@
 </script>
 
 <div class="sh">
-  <PageBar title={t('common.settings')} info={t('admin.settings.options_customize_appearance_notifications')} children={bar.content?.children} />
-  <div class="tabsbar" role="tablist" aria-label={t('common.settings')}>
+  <PageBar title={t('m.settings.title')} info={t('admin.settings.options_customize_appearance_notifications')} children={bar.content?.children} />
+  <div class="tabsbar" role="tablist" aria-label={t('m.settings.title')}>
     {#each TABS as x (x.k)}
       <a role="tab" href={router.href(x.path)} aria-selected={active === x.k} class:on={active === x.k} id="d2-set-tab-{x.k}">{t(x.label)}</a>
     {/each}
@@ -210,10 +206,6 @@
         {#if canConfig}
           <p class="d2-muted small" id="d2-set-system-moved">{t('m.settings.system_moved')} <a href={router.href('config')}>{t('m.settings.open_configuration')}</a></p>
         {/if}
-      </div>
-    {:else if active === 'ai'}
-      <div class="own">
-        {#if AiSettings}{@const A = AiSettings}<A />{:else}<p class="d2-muted" aria-busy="true">{t('common.loading')}</p>{/if}
       </div>
     {:else if active === 'about'}
       <div class="own">

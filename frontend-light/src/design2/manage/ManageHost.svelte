@@ -1,6 +1,6 @@
 <!-- Pages of the sidebar groups Attributes, Organize and System (lib/nav-sections.ts): the existing component of the
      classic Light UI (same routes, same logic and dialogs) or an own component of the PaperRust design
-     (design2/admin/*). No area list of its own, the sidebar is the only one. Dialogs appear as a side sheet
+     (design2/admin/*, design2/settings/ai). No area list of its own, the sidebar is the only one. Dialogs appear as a side sheet
      (classic.css). Visibility: sections.ts. -->
 <script lang="ts">
   import 'bootstrap/dist/css/bootstrap.css'
@@ -24,6 +24,7 @@
   // Own components of the PaperRust design (design2/admin/)
   const usersAdmin: Loader = () => import('../admin/UsersAdmin.svelte')
   const rolesAdmin: Loader = () => import('../admin/RolesAdmin.svelte')
+  const aiSettings: Loader = () => import('../settings/ai/AiSettings.svelte')
 
   interface View {
     /** Key in the cache and for the host tag */
@@ -53,6 +54,7 @@
     protection: v('protection', () => import('../../components/tools/protection/Protection.svelte')),
     tasks: v('tasks', () => import('../../components/admin/tasks/Tasks.svelte')),
     logs: v('logs', () => import('../../components/admin/logs/Logs.svelte')),
+    ai: v('ai-settings', aiSettings, true),
     config: (p) =>
       /^settings\/system(\/|$)/.test(p)
         ? { host: 'settings-system', load: () => import('../../components/admin/settings/system/System.svelte') }

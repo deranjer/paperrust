@@ -303,6 +303,7 @@ const SCREENS = [
   ['assistant', '/assistant'],
   ['manage-tags', '/attributes/tags'],
   ['manage-workflows', '/workflows'],
+  ['ai-settings', '/ai'],
   ['settings', '/settings'],
   ['settings-general', '/settings/general'],
 ]

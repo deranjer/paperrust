@@ -66,13 +66,12 @@ const WHERE: Record<string, string> = {
   documents: msg('m.settings.doc_display_editing'),
   permissions: msg('admin.settings.default_permissions'),
   notifications: msg('common.notifications'),
-  ai: msg('m.ai_settings.tab'),
   system: msg('common.system'),
 }
 
 /** Entries of the UI (translated) */
 export function staticEntries(): SettingEntry[] {
-  const settings = t('common.settings')
+  const settings = t('m.settings.title')
   return [...DISPLAY, ...CLASSIC].map((r) => ({
     id: 'set-' + r.k,
     label: t(r.k),
@@ -92,7 +91,7 @@ export function systemEntries(): Promise<SettingEntry[]> {
   cache ??= Promise.all([import('../../components/admin/settings/system/api'), import('../../components/admin/settings/system/system')])
     .then(async ([api, sys]) => {
       const d = await api.listSettings()
-      const where = `${t('common.settings')} › ${t(WHERE.system)}`
+      const where = `${t(WHERE.system)} › ${t('common.configuration')}`
       return d.items
         .filter((i) => !i.alias_of)
         .map((i) => ({

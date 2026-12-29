@@ -31,7 +31,8 @@ permissions replace the current ones or are added to them.
 ### Permissions of new items
 
 - **Created in the web interface** (tag, document type, storage path …): the person who creates it
-  becomes the owner; nobody else gets any rights. You can change this in *Settings* under
+  becomes the owner; nobody else gets any rights. You can change this in *User Settings*
+  (classic interface: *Settings*) under
   **Permissions for new items** (owner, view rights, edit rights).
 - **Picked up from the consumption folder:** the document starts without an owner and without any
   extra permissions. Use [workflows](workflows.md#workflows) ("Set owner", "Give view rights" …)

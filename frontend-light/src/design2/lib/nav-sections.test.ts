@@ -24,6 +24,11 @@ it('groups appear by permission only', () => {
   expect(groups(v(['view:user', 'view:applicationconfiguration']))).toEqual([])
   expect(groups(v([], true))).toEqual(['system'])
 })
+it('AI settings are for superusers, not for every administrator', () => {
+  const ai = (superuser: boolean) => visibleSections(SECTION_DEFS, { ...v([], true), superuser }).some((s) => s.path === 'ai')
+  expect(ai(true)).toBe(true)
+  expect(ai(false)).toBe(false)
+})
 it('automation: email fetching needs both permissions, the review list AI', () => {
   const paths = (x: Viewer) => visibleSections(SECTION_DEFS, x).filter((s) => s.area === 'automation').map((s) => s.path)
   expect(paths(v(['view:mailrule']))).toEqual([])

@@ -6,7 +6,7 @@ Light-UI (docs/FRONTEND-LIGHT.md), Backend-Vertrag für Zeitstrahl/Fragen: docs/
 (Abschnitt „PaperRust-Oberfläche (Design 2)“).
 
 **Standard (seit 2026-11-17, Entscheidung des Besitzers):** Ohne eigene Wahl öffnet jeder Benutzer das
-PaperRust-Design; die klassische Oberfläche bleibt in Einstellungen → Darstellung wählbar
+PaperRust-Design; die klassische Oberfläche bleibt in Benutzereinstellungen → Darstellung wählbar
 (`designOf` in `frontend-light/src/lib/design-switch.ts`).
 
 ## 1. Aufbau
@@ -101,9 +101,9 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 | 4.3a | (überall in 4.2) | **Offene Dokumente als Tabs** über dem Dokument (`workspace/DocTabs.svelte`, `stores/doctabs.svelte.ts`, Logik `lib/doctabs.ts`): Öffnen (Klick, Enter, Link, Adresse) legt einen Tab an oder wechselt zu ihm; `j`/`k` und „nächstes nach dem Löschen“ benutzen den einen Vorschau-Tab (kursiv), Doppelklick darauf oder Öffnen in der Liste behält ihn. Schließen: ×, Mittelklick, Entf, `w`, „Alle schließen“, Kontextmenü (Rechtsklick, Menütaste, Umschalt+F10: Schließen, andere, links, rechts, alle); danach der rechte, sonst der linke Nachbar, sonst die Liste. Die Adresse bestimmt den aktiven Tab, die Liste daneben bleibt. Höchstens 30. Gespeichert werden nur id und Titel in der sessionStorage, an das Konto gebunden (`account-storage.ts`), beim Start mit dem Server abgeglichen. Nur das aktive Dokument ist eingehängt; Reiter, PDF-Seite und Notizentwurf merkt sich der Speicher je Tab, laufendes Autosave wird vor erneutem Laden abgewartet, ein Fehler danach erscheint als Meldung. Ohne Dokument-Pane (Handy-Liste, Kacheln) steht die Leiste über der Liste |
 | 4.4 | `dashboard` | **Übersicht** (Konzept D): „Demnächst“ (`GET /timeline/upcoming?days=60&overdue_days=30`; Karten mit Resttagen/Überfällig, Art, Betrag, „Erledigt“, „7 Tage zurückstellen“ → `PUT /timeline/items/{id}/state`) und Jahres-Zeitstrahl (`GET /timeline?from&to`): Bahnen je Lebensbereich (+ „Sonstiges“), Monatsachse, Heute-Linie, Fristen als Raute, Laufzeiten/Garantien als Balken (`span`), Dokumentdaten als Punkt (zuschaltbar), Klick → Dokument; Jahr vor/zurück. Ohne Backend: Hinweis + „Demo ansehen“ |
 | 4.5 | `assistant` | **Assistent** (Konzept E): Gesprächsliste (`GET /ask/conversations`), Frage → `POST /ask` (SSE `meta`/`citations`/`delta`/`actions`/`done`/`error`, oder JSON), Antwort wird gestreamt, `[n]` im Text springt zur Quelle, Quellen-Chips (Titel, Seite) öffnen das Dokument, Aktionen `open_documents` und `create_reminder` (führt die mitgelieferte v2-Anfrage aus), Hinweise (`notes`) bei Index/LLM ohne Antwort, Stopp-Knopf. **KI aus** (`ai_enabled` falsch bzw. `answer: null`): Hinweis schon auf der Startseite und je Antwort „KI ist aus – keine ausformulierte Antwort“, darunter die Fundstellen mit Ausschnitt; keine Treffer → eigener Hinweis. Gespräche aus dem Verlauf lassen sich wieder öffnen (`GET /ask/conversations/{uuid}`) |
-| 4.6 | `attributes/:section`, `savedviews`, `workflows`, `mail`, `tools/asn`, `usersgroups`, `tasks`, `logs`, `trash`, `config` | **Attribute, Ordnen, System**: Seiten der Gruppen in der Navigation, ohne eigene Bereichsliste; der Baustein der klassischen Light-UI in einem Scroll-Pane; Bootstrap-Stil wird erst hier nachgeladen, Bootstrap-Variablen auf die Tokens abgebildet, Dialoge als Seitenblatt |
+| 4.6 | `attributes/:section`, `savedviews`, `workflows`, `mail`, `tools/asn`, `usersgroups`, `tasks`, `logs`, `trash`, `ai`, `config` | **Attribute, Ordnen, System**: Seiten der Gruppen in der Navigation, ohne eigene Bereichsliste; der Baustein der klassischen Light-UI in einem Scroll-Pane; Bootstrap-Stil wird erst hier nachgeladen, Bootstrap-Variablen auf die Tokens abgebildet, Dialoge als Seitenblatt |
 | 4.6a | `automation[/workflows]`, `automation/workflows/new\|:id`, `automation/mail[/new\|:id]`, `automation/review` | **Automatik** (docs/WORKFLOWS-NEU.md, `src/design2/automation/`): Übersicht (Schalter, Satz, n× diese Woche, Reihenfolge), Vorlagen-Galerie + Vorschläge + „mit KI beschreiben“, Editor (Satz mit klickbaren Teilen, Karten Wenn → Nur wenn → Dann → Sonst, Seitenblätter mit allen Optionen, KI-Bedingung), Testlauf + Anwenden, Verlauf, E-Mail-Abruf (Mail-Regel als Auslöser, `/mail-flows`), KI-Prüfliste. `workflows` und `ai/review` leiten hierher um; Wächter-Test `automation/automation.test.ts` |
-| 4.7 | `settings[/interface]`, `settings/{general,documents,permissions,notifications,system}` | **Einstellungen**: eigener Reiter „Oberfläche“ (Design-Umschalter als Standard, Hell/Dunkel/System, Tastenkürzel) + die klassischen Reiter (ihre eigene Reiterleiste ausgeblendet) |
+| 4.7 | `settings[/interface]`, `settings/{general,documents,permissions,notifications,account,about}` | **Benutzereinstellungen**, nur was für das eigene Konto gilt (KI steht unter System, `settings/ai` leitet nach `ai` um): eigener Reiter „Darstellung“ (Design-Umschalter als Standard, Hell/Dunkel/System, Tastenkürzel) + die klassischen Reiter (ihre eigene Reiterleiste ausgeblendet) |
 | – | `?`, Ctrl+K | Tastenkürzel-Blatt, Befehlspalette (Ziele, Ansichten, Schnellfilter, Aktionen, Volltext „Dokumente nach … durchsuchen“, „Assistent fragen“, Dokument-/Objekt-Treffer aus v1 `/api/search/`) |
 
 ## 5. Tastatur
@@ -121,7 +121,7 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 | `e` | Titel bearbeiten |
 | `u` | Hochladen |
 | `t` | Hell → Dunkel → System |
-| `g` dann `o`/`i`/`d`/`a`/`m`/`s` | Übersicht / Posteingang / Dokumente / Assistent / Gespeicherte Ansichten / Einstellungen |
+| `g` dann `o`/`i`/`d`/`a`/`m`/`s` | Übersicht / Posteingang / Dokumente / Assistent / Gespeicherte Ansichten / Benutzereinstellungen |
 | Esc | Menü/Blatt/Palette schließen, Auswahl aufheben, mobil zurück zur Liste |
 
 Ein-Tasten-Kürzel wirken nicht, solange ein Eingabefeld den Fokus hat; offene Dialoge behandeln ihre Tasten
@@ -133,8 +133,8 @@ selbst. Logik: `lib/keys.ts` (`KeyInterpreter`), Weitergabe an den aktiven Berei
   `paperrust:design`, Standard klassisch). Gespeichert über v1 `POST /api/ui_settings/` wie alle UI-Einstellungen.
 - **Klassisch → modern:** Benutzermenü „Zum PaperRust-Design wechseln“ (speichert `modern`, öffnet dieselbe
   Route unter `/m`). **Modern → klassisch:** Benutzermenü „Zur klassischen Oberfläche wechseln“ bzw.
-  Einstellungen → Oberfläche (speichert `classic`, öffnet die gleiche Route ohne `/m`; eigene Routen:
-  `inbox` → `documents?is_in_inbox=1`, `assistant` → `dashboard`). Logik: `src/lib/design-switch.ts`.
+  Benutzereinstellungen → Darstellung (speichert `classic`, öffnet die gleiche Route ohne `/m`; eigene Routen:
+  `inbox` → `documents?is_in_inbox=1`, `assistant` → `dashboard`, `ai` → `config`). Logik: `src/lib/design-switch.ts`.
 - Mit `modern` leitet die klassische Oberfläche ihren **Einstieg** (`/rs/app/`, `/rs/app/dashboard`) nach
   `/rs/app/m/` um; Deep-Links (`/rs/app/documents/12`) bleiben klassisch. Die URL entscheidet immer.
 - `?design=classic|modern` auf einer beliebigen Route übernimmt die Wahl (speichert in ui_settings, entfernt den

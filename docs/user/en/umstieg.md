@@ -208,7 +208,7 @@ The [German page](../umstieg.md) lists the messages exactly as PaperRust prints 
 ## After the switch: what is different
 
 - **Interface:** PaperRust opens in the PaperRust design. If you want the familiar look, choose the
-  **classic interface** under *Settings → Display* – it looks like paperless-ngx. The **tour** (signpost
+  **classic interface** under *User Settings → Display* – it looks like paperless-ngx. The **tour** (signpost
   at the top) shows the new places. Workflows and mail rules are in the new
   [Automation](automatik.md) area.
 - **Automatic matching learns anew:** PaperRust stores the learned model in its own format. It learns

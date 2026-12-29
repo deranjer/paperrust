@@ -30,6 +30,7 @@ export const SECTION_DEFS: SectionDef[] = [
   { path: 'protection', label: msg('protection.title'), icon: I.protection, area: 'system', perm: null, superuserOnly: true },
   { path: 'tasks', label: msg('m.manage.file_tasks'), icon: I.tasks, area: 'system', perm: 'paperlesstask' },
   { path: 'logs', label: msg('common.logs'), icon: I.logs, area: 'system', perm: null, adminOnly: true },
+  { path: 'ai', label: msg('m.ai_settings.tab'), icon: SYMBOL.ai, area: 'system', perm: null, superuserOnly: true },
   // Configuration = Application (classic config) + Server (formerly Settings → System, route settings/system[/group])
   { path: 'config', also: ['settings/system'], label: msg('common.configuration'), icon: I.config, area: 'system', perm: 'applicationconfiguration', adminOnly: true },
 ]

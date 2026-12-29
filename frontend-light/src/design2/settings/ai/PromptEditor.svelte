@@ -1,4 +1,4 @@
-<!-- Custom prompts (Settings → AI): edit template per task, insert placeholders by click, save,
+<!-- Custom prompts (System → AI): edit template per task, insert placeholders by click, save,
      "Reset" to the built-in template and "Test on document" (only view the prompt or try it with AI).
      API: /api/x-ai/prompts/ (superuser). -->
 <script lang="ts">

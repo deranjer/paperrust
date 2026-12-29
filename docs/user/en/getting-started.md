@@ -6,7 +6,7 @@ PaperRust manages your documents: scan paper or drop files, PaperRust recognises
 correspondent, document type and tags, and makes everything searchable. The REST API is the same as in
 paperless-ngx, so apps for paperless-ngx keep working. The interface is PaperRust's own (PaperRust
 design); if you want the familiar paperless-ngx look, choose the classic interface under
-*Settings → Display*.
+*User Settings → Display*.
 
 <a id="choose"></a>
 
@@ -33,7 +33,7 @@ design); if you want the familiar paperless-ngx look, choose the classic interfa
    - **Switched from paperless-ngx:** log in with your existing users and passwords.
    - **Desktop app connected to a server:** log in with your account on that server; accounts are
      managed by the server.
-2. The **tour** (signpost at the top) shows the most important places. Under *Settings* you
+2. The **tour** (signpost at the top) shows the most important places. Under *User Settings* you
    choose language, date format and display.
 3. Create the main ordering objects ([terms](usage.md#terms-and-definitions)):
    - **correspondents** – who a document is from (bank, insurer, …),

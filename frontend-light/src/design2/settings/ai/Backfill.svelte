@@ -1,4 +1,4 @@
-<!-- "Reprocess existing archive" (Settings → AI): selection via filter, preview "how many", start in mode
+<!-- "Reprocess existing archive" (System → AI): selection via filter, preview "how many", start in mode
      suggest/apply, progress, abort, resume after restart. API: /api/x-ai/jobs/ (superuser).
      Apply only if the server allows automatic applying (PAPERRUST_AI_AUTO_MODE=apply). -->
 <script lang="ts">

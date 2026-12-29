@@ -6,7 +6,7 @@ PaperRust verwaltet Ihre Dokumente: Papier einscannen oder Dateien ablegen, Pape
 Text, ordnet Korrespondent, Dokumenttyp und Tags zu und macht alles durchsuchbar. Die REST-API ist
 dieselbe wie bei paperless-ngx, Apps für paperless-ngx passen also weiterhin. Die Oberfläche ist
 eigen (PaperRust-Design); wer die gewohnte Ansicht von paperless-ngx möchte, wählt unter
-*Einstellungen → Darstellung* die klassische Oberfläche.
+*Benutzereinstellungen → Darstellung* die klassische Oberfläche.
 
 <a id="choose"></a>
 
@@ -35,7 +35,7 @@ eigen (PaperRust-Design); wer die gewohnte Ansicht von paperless-ngx möchte, w�
    - **Desktop-App mit einem Server verbunden:** mit Ihrem Konto dieses Servers anmelden; Konten
      verwaltet der Server.
 2. Der **Rundgang** (Wegweiser oben) zeigt die wichtigsten Stellen. Unter
-   *Einstellungen* wählen Sie Sprache, Datumsformat und Darstellung.
+   *Benutzereinstellungen* wählen Sie Sprache, Datumsformat und Darstellung.
 3. Die wichtigsten Ordnungsbegriffe anlegen ([Begriffe](usage.md#terms-and-definitions)):
    - **Korrespondenten** – von wem ein Dokument stammt (Bank, Versicherung …),
    - **Dokumenttypen** – was es ist (Rechnung, Vertrag …),

@@ -31,7 +31,8 @@ Sie fest, ob die neuen Rechte die bisherigen ersetzen oder zu ihnen hinzukommen.
 ### Rechte neuer Objekte
 
 - **In der Oberfläche angelegt** (Tag, Dokumenttyp, Speicherpfad …): Eigentümer ist, wer es
-  anlegt; sonst bekommt niemand Rechte. Das ändern Sie unter *Einstellungen* bei **Berechtigungen
+  anlegt; sonst bekommt niemand Rechte. Das ändern Sie unter *Benutzereinstellungen*
+  (klassische Oberfläche: *Einstellungen*) bei **Berechtigungen
   für neue Objekte** (Eigentümer, Leserechte, Bearbeitungsrechte).
 - **Über den Eingangsordner eingelesen:** Das Dokument hat zunächst keinen Eigentümer und keine
   zusätzlichen Rechte. Wer Eigentümer wird und wer mitlesen darf, steuern Sie mit

@@ -21,7 +21,7 @@ What a document can carry:
 | **Document** | a consumed file plus everything PaperRust knows about it |
 | **Correspondent** | who sent the document or who receives it – a person, company or authority |
 | **Tag** | a label. A document can carry any number of tags – unlike in a folder, it is never stuck in just one drawer. |
-| **Folder** (optional) | filing as a tree: a document sits in at most one folder, otherwise under "Unsorted". Folders are off at first and only appear once you switch on "Show folder view" under *Settings → Display → Folder view* (PaperRust design only). Tags stay available alongside. See [Folders](folders.md). |
+| **Folder** (optional) | filing as a tree: a document sits in at most one folder, otherwise under "Unsorted". Folders are off at first and only appear once you switch on "Show folder view" under *User Settings → Display → Folder view* (PaperRust design only). Tags stay available alongside. See [Folders](folders.md). |
 | **Document type** | what kind of document it is, e.g. invoice, contract, bank statement |
 | **Storage path** | where and under which name the file is kept on disk, see [Storage paths](storage-paths.md#storage-paths) |
 | **Added** | when PaperRust consumed the document. This date stays fixed. |
@@ -41,10 +41,10 @@ Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/a
   **All documents**, **Folders** (only with the [folder view](folders.md) switched on), your saved views. Below them are four groups; click one to open it: **Automation** (workflows, mail fetching, AI suggestions –
   see [Automation](automatik.md)), **Attributes** (tags, correspondents, document types,
   storage paths and custom fields), **Organize** (saved views, share links, ASN labels, scan, trash) and
-  **System** (users and groups, mail accounts, scanners, protection, file tasks, logs, configuration).
+  **System** (users and groups, mail accounts, scanners, protection, file tasks, logs, AI, configuration).
   With the navigation collapsed to icons, a group opens as a menu. At the bottom are the user menu (My profile,
   Light/dark, Keyboard shortcuts, Switch to classic interface, About PaperRust, Sign out) and, next to it,
-  the **Settings** (gear). Drag the right edge to change the width; double-click it for the default
+  the **User Settings** (gear). Drag the right edge to change the width; double-click it for the default
   width. Things you are not allowed to use are not shown.
 - **At the top:** the button that collapses the navigation to icons, the search field (also with **Ctrl + K**, see [Global search](#global-search)), the
   **Upload** button, the **background jobs** (a dot blinks blue while jobs are running or waiting, a red one stays until you dismiss the failed jobs, no dot means all is well; click to see what is running, what
@@ -59,10 +59,10 @@ Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/a
   other tabs, those to the left or right, or all of them. Tabs survive reloading the page and end when you close the browser tab or sign out.
 
 New to PaperRust? The **tour** shows you the most important places in thirteen steps. Start it with
-the signpost at the top. You can hide that button under *Settings → Display → Tour*; **Start tour** is then
+the signpost at the top. You can hide that button under *User Settings → Display → Tour*; **Start tour** is then
 in the user menu.
 
-The **classic interface** looks like paperless-ngx. Choose it under *Settings → Display → Interface
+The **classic interface** looks like paperless-ngx. Choose it under *User Settings → Display → Interface
 design* or via "Switch to classic interface" in the user menu. **Both ways save the choice for your
 account:** after your next login, and on other devices, the classic interface opens until you switch
 back. (Only if you are not allowed to save your settings does the switch last just for the moment.)
@@ -75,7 +75,7 @@ Both interfaces work on the same data. Where handling differs, this page names b
 The interface speaks **10 languages**: English, German, French, Italian, Spanish, Dutch, Portuguese
 (Brazil), Polish, Czech and Swedish. PaperRust wrote all of these texts itself.
 
-Choose under *Settings → Display → Language* in the PaperRust design, and under *Settings → General
+Choose under *User Settings → Display → Language* in the PaperRust design, and under *Settings → General
 → Language* in the classic interface. The page reloads after the change. Without a choice, PaperRust
 uses the browser language.
 If that is not one of the ten (say Japanese or Danish), the texts appear in English, while dates and
@@ -96,7 +96,7 @@ on: **Inbox** (newest documents in the inbox), **Deadlines and dates**, **Recent
 "Saved views" widget only shows [saved views](#saved-views) that you marked for the dashboard, and
 stays empty until then. With AI switched on, "Ask the archive" and the AI suggestions are added.
 More widgets (year timeline, statistics, upload), their order and hiding them are set under
-*Settings → Display → Customize home page*.
+*User Settings → Display → Customize home page*.
 
 In the **classic interface** you fill the dashboard with saved views that you show as a tile – for
 example "In the inbox" or "To do".
@@ -288,7 +288,7 @@ paths fit which content. This is a small local learning method, not a language A
 details the suggestions appear next to the fields; you accept them with one click or ignore them.
 
 For documents with an inbox tag, PaperRust fetches suggestions automatically when you open them. If
-you don't want that, turn off "Fetch suggestions for inbox documents automatically" in *Settings*;
+you don't want that, turn off "Fetch suggestions for inbox documents automatically" in *User Settings* (classic interface: *Settings*);
 then suggestions only come via the **Suggest** button. If an AI service is set up, it can supply
 suggestions as well, see [AI features](ai.md).
 
@@ -450,7 +450,7 @@ It needs at least 3 characters. It shows up to 3 hits per kind, and only things 
 see.
 
 It searches documents in full text (title and content). If you turn on "Leave out advanced search
-results" in *Settings*, it searches titles only. The button next to the search field opens the full
+results" in *User Settings* (classic interface: *Settings*), it searches titles only. The button next to the search field opens the full
 result list in the document list.
 
 In the PaperRust design the search field is also a **command bar** (open it with **Ctrl + K**):

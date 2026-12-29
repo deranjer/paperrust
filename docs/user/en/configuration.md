@@ -337,7 +337,7 @@ What the features do is described under [AI](ai.md). Everything starts switched 
 | <a id="paperrust_ai_trigger_tag_cron"></a>`PAPERRUST_AI_TRIGGER_TAG_CRON` | `*/5 * * * *` | When to look for that tag (`disable` = never). |
 | <a id="paperrust_ai_auto_create_missing"></a>`PAPERRUST_AI_AUTO_CREATE_MISSING` | `no` | Allow the automation to create missing objects. |
 | <a id="paperrust_ai_run_max_documents_per_hour"></a>`PAPERRUST_AI_RUN_MAX_DOCUMENTS_PER_HOUR` | `100` | Documents per user and hour via `POST /api/x-ai/run/`. |
-| <a id="PAPERRUST_AI_CUSTOM_FIELDS_ENABLED"></a><a id="paperrust_ai_custom_fields_enabled"></a>`PAPERRUST_AI_CUSTOM_FIELDS_ENABLED` | `no` | Let the AI fill custom fields (amount, invoice number …); which fields is chosen under *Settings → AI*. |
+| <a id="PAPERRUST_AI_CUSTOM_FIELDS_ENABLED"></a><a id="paperrust_ai_custom_fields_enabled"></a>`PAPERRUST_AI_CUSTOM_FIELDS_ENABLED` | `no` | Let the AI fill custom fields (amount, invoice number …); which fields is chosen under *System → AI*. |
 | <a id="PAPERRUST_AI_VISION_ENABLED"></a><a id="paperrust_ai_vision_enabled"></a>`PAPERRUST_AI_VISION_ENABLED` | `no` | Make AI text recognition with an image model available. |
 | <a id="PAPERRUST_AI_VISION_MODEL"></a><a id="paperrust_ai_vision_model"></a>`PAPERRUST_AI_VISION_MODEL` | empty (= text model) | Name of the image model, e.g. `qwen2.5vl` or `gpt-4o-mini`. |
 | <a id="PAPERRUST_AI_VISION_WHEN"></a><a id="paperrust_ai_vision_when"></a>`PAPERRUST_AI_VISION_WHEN` | `difficult` | Legacy (up to 0.1.3), only used without `PAPERRUST_AI_VISION_MODE`: `off`, `difficult` (= whole page if uncertain) or `always`. |

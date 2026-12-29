@@ -22,7 +22,7 @@ Was ein Dokument an Angaben haben kann:
 | **Dokument** | eine eingelesene Datei samt allem, was PaperRust darüber weiß |
 | **Korrespondent** | wer das Dokument geschickt hat oder wer es bekommt – Person, Firma, Amt |
 | **Tag** | ein Etikett. Ein Dokument kann beliebig viele Tags tragen – anders als in einem Ordner steckt es damit nie nur in einer Schublade. |
-| **Ordner** (optional) | eine Ablage als Baum: Ein Dokument liegt in höchstens einem Ordner, sonst unter „Unsortiert“. Ordner sind zunächst ausgeschaltet und erscheinen erst, wenn Sie unter *Einstellungen → Darstellung → Ordneransicht* „Ordneransicht anzeigen“ einschalten (nur im PaperRust-Design). Tags bleiben daneben bestehen. Siehe [Ordner](folders.md). |
+| **Ordner** (optional) | eine Ablage als Baum: Ein Dokument liegt in höchstens einem Ordner, sonst unter „Unsortiert“. Ordner sind zunächst ausgeschaltet und erscheinen erst, wenn Sie unter *Benutzereinstellungen → Darstellung → Ordneransicht* „Ordneransicht anzeigen“ einschalten (nur im PaperRust-Design). Tags bleiben daneben bestehen. Siehe [Ordner](folders.md). |
 | **Dokumenttyp** | welche Art Dokument es ist, z. B. Rechnung, Vertrag, Kontoauszug |
 | **Speicherpfad** | wo und unter welchem Namen die Datei auf der Platte liegt, siehe [Speicherpfade](storage-paths.md#storage-paths) |
 | **Hinzugefügt** | wann PaperRust das Dokument eingelesen hat. Dieses Datum bleibt fest. |
@@ -43,10 +43,10 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
   KI-Vorschläge – siehe [Automatik](automatik.md)), **Attribute** (Tags,
   Korrespondenten, Dokumenttypen, Speicherpfade, benutzerdefinierte Felder), **Ordnen** (gespeicherte
   Ansichten, Freigabelinks, ASN-Etiketten, Scannen, Papierkorb) und **System** (Benutzer und Gruppen,
-  E-Mail-Konten, Scanner, Schutz, Datei-Aufgaben, Protokolle, Konfiguration). Ist die Navigation auf
+  E-Mail-Konten, Scanner, Schutz, Datei-Aufgaben, Protokolle, KI, Konfiguration). Ist die Navigation auf
   Symbole eingeklappt, öffnet sich eine Gruppe als Menü. Ganz unten stehen das Benutzermenü (Mein Profil, Hell/Dunkel,
   Tastenkürzel, Zur klassischen Oberfläche wechseln, Über PaperRust, Abmelden) und daneben die
-  **Einstellungen** (Zahnrad). Am rechten Rand ziehen Sie die Leiste breiter oder schmaler, ein
+  **Benutzereinstellungen** (Zahnrad). Am rechten Rand ziehen Sie die Leiste breiter oder schmaler, ein
   Doppelklick dort stellt die Standardbreite wieder her.
   Was Sie nicht dürfen, wird nicht angezeigt.
 - **Oben:** der Knopf, der die Navigation auf Symbole einklappt, das Suchfeld (auch mit **Strg + K**, siehe [Globale Suche](#global-search)), der Knopf
@@ -63,10 +63,10 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
   enden mit dem Schließen des Browser-Tabs oder dem Abmelden.
 
 Neu bei PaperRust? Der **Rundgang** zeigt in dreizehn Schritten die wichtigsten Stellen. Sie
-starten ihn mit dem Wegweiser oben. Unter *Einstellungen → Darstellung → Rundgang* blenden Sie den Knopf aus;
+starten ihn mit dem Wegweiser oben. Unter *Benutzereinstellungen → Darstellung → Rundgang* blenden Sie den Knopf aus;
 **Rundgang starten** steht dann im Benutzermenü.
 
-Die **klassische Oberfläche** sieht aus wie paperless-ngx. Sie wählen sie unter *Einstellungen →
+Die **klassische Oberfläche** sieht aus wie paperless-ngx. Sie wählen sie unter *Benutzereinstellungen →
 Darstellung → Design der Oberfläche* oder über „Zur klassischen Oberfläche wechseln“ im
 Benutzermenü. **Beide Wege speichern die Wahl für Ihr Konto:** Auch nach der nächsten Anmeldung und
 auf anderen Geräten öffnet sich dann die klassische Oberfläche, bis Sie wieder zurückwechseln. (Nur
@@ -81,7 +81,7 @@ Die Oberfläche spricht **10 Sprachen**: Deutsch, Englisch, Französisch, Italie
 Niederländisch, Portugiesisch (Brasilien), Polnisch, Tschechisch und Schwedisch. Alle Texte hat
 PaperRust selbst geschrieben.
 
-Gewählt wird im PaperRust-Design unter *Einstellungen → Darstellung → Sprache*, in der klassischen
+Gewählt wird im PaperRust-Design unter *Benutzereinstellungen → Darstellung → Sprache*, in der klassischen
 Oberfläche unter *Einstellungen → Allgemein → Sprache*. Nach dem Wechsel lädt die Seite neu. Ohne
 Wahl nimmt PaperRust die Sprache des Browsers. Ist das keine der zehn (etwa Japanisch oder Dänisch), erscheinen die Texte auf Englisch,
 Datum und Zahlen aber im Format Ihrer Sprache. Schweizerdeutsch (`de-CH`) bekommt die deutschen Texte.
@@ -103,7 +103,7 @@ keine Ansicht gespeichert. Der Baustein „Gespeicherte Ansichten“ zeigt nur
 dahin leer. Ist die KI eingeschaltet, kommen „Frage ans Archiv“ und die KI-Vorschläge dazu. Weitere
 Bausteine (Jahresleiste, Statistik, Hochladen), die Reihenfolge und das Ausblenden stellen Sie auf der Startseite mit
 **Startseite anpassen** ein: Unten öffnet sich eine Leiste zum Ein- und Ausschalten, und die Bausteine ziehen
-Sie direkt an ihren Platz. Bei „Dokumente nach Dateityp“ wählen Sie dabei auch zwischen Balken und Ring. Dasselbe geht unter *Einstellungen → Darstellung → Startseite anpassen*.
+Sie direkt an ihren Platz. Bei „Dokumente nach Dateityp“ wählen Sie dabei auch zwischen Balken und Ring. Dasselbe geht unter *Benutzereinstellungen → Darstellung → Startseite anpassen*.
 
 In der **klassischen Oberfläche** füllen Sie die Startseite mit gespeicherten Ansichten, die Sie als
 Kachel einblenden – etwa „Im Posteingang“ oder „Noch zu erledigen“.
@@ -303,7 +303,7 @@ Sprach-KI. In den Dokumentdetails erscheinen die Vorschläge neben den Feldern; 
 einem Klick oder ignorieren sie.
 
 Für Dokumente mit Posteingangs-Tag holt PaperRust die Vorschläge beim Öffnen automatisch. Wollen Sie
-das nicht, schalten Sie unter *Einstellungen* „Vorschläge für Dokumente im Posteingang automatisch
+das nicht, schalten Sie unter *Benutzereinstellungen* (klassische Oberfläche: *Einstellungen*) „Vorschläge für Dokumente im Posteingang automatisch
 abrufen“ aus; dann gibt es Vorschläge nur über den Knopf **Vorschlagen**. Ist ein KI-Dienst
 eingerichtet, kann er die Vorschläge zusätzlich liefern, siehe [KI-Funktionen](ai.md).
 
@@ -470,7 +470,7 @@ Korrespondenten, Dokumenttypen, Speicherpfade, Benutzer, Gruppen, Mail-Konten un
 und benutzerdefinierte Felder. Nötig sind mindestens 3 Zeichen. Pro Art zeigt sie bis zu 3 Treffer,
 und nur Dinge, die Sie sehen dürfen.
 
-Dokumente sucht sie im Volltext (Titel und Inhalt). Schalten Sie unter *Einstellungen* „Ergebnisse
+Dokumente sucht sie im Volltext (Titel und Inhalt). Schalten Sie unter *Benutzereinstellungen* (klassische Oberfläche: *Einstellungen*) „Ergebnisse
 der erweiterten Suche weglassen“ ein, sucht sie nur noch im Titel. Mit dem Knopf neben dem Suchfeld
 öffnen Sie die vollständige Trefferliste in der Dokumentliste.
 

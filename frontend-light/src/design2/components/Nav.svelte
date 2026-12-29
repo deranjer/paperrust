@@ -160,7 +160,7 @@
   </div>
   <div class="bottom">
     <UserMenu />
-    <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('common.settings')} title={t('common.settings')} id="d2-nav-settings"><Icon name="gear" size="1.125rem" /></a>
+    <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('m.settings.title')} title={t('m.settings.title')} id="d2-nav-settings"><Icon name="gear" size="1.125rem" /></a>
   </div>
   {#if !ui.mobile && !rail}
     <!-- A focusable separator is the ARIA pattern for an adjustable splitter -->

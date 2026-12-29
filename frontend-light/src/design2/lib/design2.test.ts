@@ -264,6 +264,7 @@ describe('Umschalter und Thema', () => {
     expect(switchTarget('classic', 'attributes/tags', '')).toBe('/rs/app/attributes/tags')
     expect(switchTarget('classic', 'inbox', '')).toBe('/rs/app/documents?is_in_inbox=true')
     expect(switchTarget('classic', 'assistant', '')).toBe('/rs/app/dashboard')
+    expect(switchTarget('classic', 'ai', '')).toBe('/rs/app/config')
     expect(autoRedirect('modern', 'dashboard')).toBe('/rs/app/m/')
     expect(autoRedirect('modern', 'documents/3')).toBeNull()
     expect(autoRedirect('classic', 'dashboard')).toBeNull()

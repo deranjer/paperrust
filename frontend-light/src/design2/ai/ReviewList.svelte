@@ -122,7 +122,7 @@
       <div class="d2-empty">
         <Icon name="stars" size="2.5rem" />
         <p>{t('m.ai.off_hint')}</p>
-        {#if status.can_configure}<a class="d2-btn" href={router.href('settings/ai')}><Icon name="gear" />{t('m.ai.open_settings')}</a>{/if}
+        {#if status.can_configure}<a class="d2-btn" href={router.href('ai')}><Icon name="gear" />{t('m.ai.open_settings')}</a>{/if}
       </div>
     {:else if failed}
       <div class="d2-empty">

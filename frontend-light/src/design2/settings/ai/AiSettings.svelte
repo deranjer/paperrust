@@ -1,4 +1,4 @@
-<!-- Settings → AI (PaperRust design): one main switch, provider with connection test and model list, embeddings
+<!-- System → AI (PaperRust design): one main switch, provider with connection test and model list, embeddings
      and the state of the AI index (system status, update via task "llm_index"), what may happen automatically, custom fields via AI, AI text recognition, "Advanced", custom prompts and "Reprocess
      archive". Everything is optional and off by default. Saving: settings registry (/rs/api/v2/settings)
      + AI options (/api/x-ai/options/). Administrators (superusers) only. -->
@@ -8,6 +8,7 @@
   import { router } from '../../../router.svelte'
   import { toastService } from '../../../stores/toasts.svelte'
   import Icon from '../../components/Icon.svelte'
+  import PageBar from '../../components/PageBar.svelte'
   import { listSettings, patchSettings, v2Error, type SettingItem } from '../../../components/admin/settings/system/api'
   import { checkProvider, getOptions, patchOptions, type AiOptions, type ConnectionCheck, type FieldInfo } from '../../ai/api'
   import { aiStatus } from '../../ai/status.svelte'
@@ -44,8 +45,6 @@
     disabled: 'm.ai_settings.index_disabled',
     unknown: 'm.ai_settings.index_unknown',
   }
-
-  const isAdmin = $derived(!!aiStatus.data?.can_configure)
 
   async function load() {
     loadError = false
@@ -135,13 +134,11 @@
   const visionModels = $derived(check ? visionCandidates(check.models) : [])
 </script>
 
+<div class="page">
+<PageBar title={t('m.ai_settings.tab')} />
+<div class="scroll d2-scroll">
 <div class="ai-set" id="d2-ai-settings">
-  {#if aiStatus.data && !isAdmin}
-    <section class="card">
-      <h2><Icon name="stars" />{t('m.ai_settings.title')}</h2>
-      <p class="d2-muted">{aiStatus.data.enabled ? t('m.ai_settings.on_admin_only') : t('m.ai_settings.off_admin_only')}</p>
-    </section>
-  {:else if loadError}
+  {#if loadError}
     <section class="card">
       <p>{t('m.ai_settings.load_failed')}</p>
       <button class="d2-btn" onclick={load}>{t('m.ai.reload')}</button>
@@ -401,8 +398,21 @@
     {/if}
   {/if}
 </div>
+</div>
+</div>
 
 <style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .scroll {
+    flex: 1;
+    padding: var(--d2-s5);
+    background: var(--d2-bg);
+  }
   .ai-set {
     display: flex;
     flex-direction: column;
