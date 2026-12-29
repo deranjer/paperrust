@@ -15,6 +15,9 @@ class JobsState {
   now = $state(Date.now())
   loaded = $state(false)
   failed = $state(false)
+  private answered = $state(false)
+  /** For the pip on the button: busy as long as something runs or waits, unknown without a current answer */
+  readonly status = $derived(!this.answered || this.failed ? 'unknown' : this.active.length ? 'running' : 'ok')
   private open = false
   private timer: ReturnType<typeof setTimeout> | undefined
   private running = false
@@ -60,6 +63,7 @@ class JobsState {
         this.loaded = true
       }
       this.failed = false
+      this.answered = true
     } catch {
       this.failed = true
     }

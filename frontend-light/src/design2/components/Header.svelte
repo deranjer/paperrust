@@ -17,6 +17,7 @@
   import { jobs } from '../stores/jobs.svelte'
   import Icon from './Icon.svelte'
   import Menu from './Menu.svelte'
+  import Pip from './Pip.svelte'
   import { aiStatus } from '../ai/status.svelte'
 
   let fileInput: HTMLInputElement
@@ -28,11 +29,11 @@
   const tourButton = $derived(tourButtonOf(session.settings))
   const navLabel = $derived(ui.rail ? t('m.ui.expand_sidebar') : t('m.ui.collapse_sidebar'))
 
-  // Background jobs: number on the button, list loaded on first use
+  // Background jobs: status pip on the button, list loaded on first use
   const canJobs = $derived(session.can('view', 'paperlesstask'))
   let jobsOpen = $state(false)
   let JobsMenu = $state<Component<{ onclose: () => void }> | null>(null)
-  const jobsLabel = $derived(jobs.active.length ? `${t('m.jobs.title')}: ${jobs.active.length}` : t('m.jobs.title'))
+  const jobsLabel = $derived(jobs.status === 'running' ? `${t('m.jobs.title')}: ${jobs.active.length}` : `${t('m.jobs.title')}: ${jobs.status === 'ok' ? t('m.jobs.none') : t('m.jobs.load_failed')}`)
   $effect(() => {
     if (canJobs) return jobs.start()
   })
@@ -91,7 +92,7 @@
       <div class="pop">
         <button class="d2-btn ghost icon" type="button" id="d2-jobs" aria-haspopup="menu" aria-expanded={jobsOpen} aria-label={jobsLabel} title={jobsLabel} onclick={toggleJobs}>
           <Icon name={SYMBOL.tasks} size="1.125rem" />
-          {#if jobs.active.length}<span class="dot busy" aria-hidden="true">{jobs.active.length}</span>{/if}
+          <span class="pip"><Pip state={jobs.status} /></span>
         </button>
         {#if jobsOpen && JobsMenu}<JobsMenu onclose={() => (jobsOpen = false)} />{/if}
       </div>
@@ -224,9 +225,14 @@
     font-weight: 700;
     line-height: 16px;
   }
-  .dot.busy {
-    background: var(--d2-accent);
-    color: #fff;
+  /* ring in the color of the bar sets the pip off from the icon */
+  .pip {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    border: 2px solid var(--d2-bg);
+    border-radius: 50%;
+    background: var(--d2-bg);
   }
   .note {
     display: flex;

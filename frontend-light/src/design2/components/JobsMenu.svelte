@@ -2,7 +2,7 @@
      Loaded on first use (Header.svelte). Everything else (filter, details, dismiss) is on Manage → Tasks. -->
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { locale, t } from '../../lib/i18n'
+  import { locale, msg, t } from '../../lib/i18n'
   import { router } from '../../router.svelte'
   import { consumerStatus, FileStatusPhase, FILE_STATUS_MESSAGES } from '../../stores/uploads.svelte'
   import { taskDisplayName, taskResultMessage, taskTypeLabel, triggerSourceLabel } from '../../components/admin/tasks/tasks'
@@ -11,6 +11,7 @@
   import { jobs } from '../stores/jobs.svelte'
   import Icon from './Icon.svelte'
   import Menu from './Menu.svelte'
+  import Pip from './Pip.svelte'
 
   let { onclose }: { onclose: () => void } = $props()
   onMount(() => {
@@ -26,6 +27,8 @@
     const type = taskTypeLabel(j)
     return [name === type ? '' : type, triggerSourceLabel(j)].filter(Boolean).join(' · ')
   }
+  const STATE = { running: msg('admin.tasks.in_progress'), waiting: msg('m.jobs.waiting'), failed: msg('dialog.share_bundle.status_failed'), ok: msg('admin.status.successful') }
+  const pip = (j: Job) => (isRunning(j) ? 'running' : j.status === 'pending' ? 'waiting' : isFailed(j) ? 'failed' : 'ok')
   const docOf = (j: Job) => (j.status === 'success' ? j.related_document_ids?.[0] : undefined)
 </script>
 
@@ -34,7 +37,7 @@
   {@const doc = docOf(j)}
   <li class="job" class:failed={isFailed(j)} data-status={j.status}>
     <span class="ico">
-      {#if isRunning(j)}<span class="spin" aria-hidden="true"></span>{:else}<Icon name={isFailed(j) ? 'exclamation-triangle' : j.status === 'success' ? 'check-circle' : 'hourglass-split'} />{/if}
+      <Pip state={pip(j)} /><span class="d2-sr">{t(STATE[pip(j)])}</span>
     </span>
     <div class="txt">
       {#if doc}<a class="name" href={router.href('documents/' + doc)} onclick={onclose}>{taskDisplayName(j)}</a>{:else}<span class="name">{taskDisplayName(j)}</span>{/if}
@@ -90,11 +93,6 @@
     place-items: center;
     width: 1rem;
     height: 1.25rem;
-    color: var(--d2-text-3);
-  }
-  .failed .ico,
-  .err {
-    color: var(--d2-danger);
   }
   .txt {
     flex: 1;
@@ -149,18 +147,5 @@
     height: 100%;
     background: var(--d2-accent);
     transition: width 0.2s;
-  }
-  .spin {
-    width: 14px;
-    height: 14px;
-    border: 2px solid var(--d2-border-strong);
-    border-top-color: var(--d2-accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 </style>
