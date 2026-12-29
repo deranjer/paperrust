@@ -38,16 +38,17 @@ Open PaperRust in your browser at `/rs/app/` (the root address `/` redirects the
 Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/app/m/`):
 
 - **Navigation on the left:** **Dashboard**, **Inbox** (new documents nobody has worked on yet),
-  **All documents**, **Folders** (only with the [folder view](folders.md) switched on), your saved views, **Automation** (workflows, mail fetching, AI suggestions –
-  see [Automation](automatik.md)), **Attributes** (opens to show tags, correspondents, document types,
-  storage paths and custom fields). At the bottom are **Manage** (saved views, users and groups, configuration, tasks,
-  logs, trash, scan, protection, share links and so on), below it the user menu (My profile,
+  **All documents**, **Folders** (only with the [folder view](folders.md) switched on), your saved views. Below them are four groups; click one to open it: **Automation** (workflows, mail fetching, AI suggestions –
+  see [Automation](automatik.md)), **Attributes** (tags, correspondents, document types,
+  storage paths and custom fields), **Organize** (saved views, share links, ASN labels, scan, trash) and
+  **System** (users and groups, mail accounts, scanners, protection, file tasks, logs, configuration).
+  With the navigation collapsed to icons, a group opens as a menu. At the bottom are the user menu (My profile,
   Light/dark, Keyboard shortcuts, Switch to classic interface, About PaperRust, Sign out) and, next to it,
   the **Settings** (gear). Drag the right edge to change the width; double-click it for the default
   width. Things you are not allowed to use are not shown.
 - **At the top:** the button that collapses the navigation to icons, the search field (also with **Ctrl + K**, see [Global search](#global-search)), the
   **Upload** button, the **background jobs** (a dot blinks blue while jobs are running or waiting, a red one stays until you dismiss the failed jobs, no dot means all is well; click to see what is running, what
-  waits and what finished last, all of them under *Manage → Tasks*), the **tour** (signpost), the documentation (question mark) and the notifications.
+  waits and what finished last, all of them under *System → File Tasks*), the **tour** (signpost), the documentation (question mark) and the notifications.
   On a phone, tour and documentation are in the user menu.
 - **Workspace:** list, preview and details sit side by side. Only the single areas scroll; the header
   bar and the navigation stay in place. On a phone this becomes a bar at the bottom.
@@ -176,12 +177,12 @@ Keep in mind:
 
 ### Management lists
 
-Under **Manage** you look after tags, correspondents, document types, storage paths and custom
-fields (the **Attributes** area), plus saved views, share links and mail accounts. In every list
-you can add, change and delete entries and set their permissions. Users and groups, configuration
-(application and server), tasks, logs and the trash are in the same area, shown depending on your
-permissions. Workflows and mail rules are in the [Automation](automatik.md) area in the PaperRust
-design, and under *Manage* in the classic interface.
+The navigation of the PaperRust design has a group for each kind of list. Under **Attributes** you look
+after tags, correspondents, document types, storage paths and custom fields, under **Organize** saved
+views, share links and the trash. In every list you can add, change and delete entries and set their
+permissions. Mail accounts, users and groups, configuration (application and server), file tasks and
+logs are under **System**, shown depending on your permissions. Workflows and mail rules are under
+[Automation](automatik.md). In the classic interface, workflows and mail rules are under *Manage*.
 
 <a id="nested-tags"></a>
 
@@ -311,7 +312,7 @@ like this: `{paperrust-url}/share/{random-code}`.
   several documents". In the background PaperRust packs a ZIP archive and hands you one link.
   You see the state (pending, processing, ready, failed) under "Manage share links for several
   documents"; there you can rebuild failed bundles or delete links.
-- You can also manage all links under *Manage → Share links*.
+- You can also manage all links under *Organize → Share links*.
 - Once a link has expired or been deleted, visitors land on the login page.
 
 > [!TIP]
@@ -385,7 +386,7 @@ listed as "System". It can be turned off with
 
 ## Trash
 
-Deleted documents first go to the **trash** (under *Manage → Trash*). There, the file and all
+Deleted documents first go to the **trash** (under *Organize → Trash*). There, the file and all
 data stay complete, and you can bring the document back at any time.
 
 A document is only gone for good once you delete it in the trash or the waiting period runs out. Set
@@ -432,7 +433,7 @@ via *Views → Save as…*. A saved view
 - has its own page size and display (table, small or large cards),
 - can be shared with other users through permissions.
 
-Edit and reorder them under *Manage → Saved views*. Through the API: `/api/saved_views/`.
+Edit and reorder them under *Organize → Saved views*. Through the API: `/api/saved_views/`.
 
 <a id="searching"></a><a id="suche"></a><a id="basic-usage_searching"></a>
 
@@ -746,7 +747,7 @@ PaperRust calls the same interface as paperless-ngx (model `prebuilt-read`, text
 PDF). This has been checked with simulated responses, not yet against the real Azure service.
 
 Set it up via the [remote OCR settings](configuration.md#PAPERRUST_REMOTE_OCR_ENGINE), as an
-environment variable or under *Manage → Configuration*.
+environment variable or under *System → Configuration*.
 
 Two modes ([`PAPERRUST_REMOTE_OCR_MODE`](configuration.md#PAPERRUST_REMOTE_OCR_MODE)):
 

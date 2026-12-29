@@ -1,4 +1,4 @@
-<!-- Manage → System → Users and groups in the PaperRust design (docs/DESIGN2-ENTWIRREN.md §2). Table with tabs
+<!-- System → Users and groups in the PaperRust design (docs/DESIGN2-ENTWIRREN.md §2). Table with tabs
      Users | Groups and search; row = sidebar on the right (list stays visible). Data via v1 /api/users/ and
      /api/groups/ (like the classic page UsersGroups), roles via /rs/api/v2/roles (otherwise local default). -->
 <script lang="ts">

@@ -1,4 +1,4 @@
-<!-- Email fetching (topic 10/11 B): accounts (management stays under Manage → Email) and flows = mail rule +
+<!-- Email fetching (topic 10/11 B): accounts (management stays under System → Mail) and flows = mail rule +
      the workflows that run on "Email arrives". Data: GET /rs/api/v2/automation/mail-flows, v1 /api/mail_accounts/. -->
 <script lang="ts">
   import { onMount } from 'svelte'

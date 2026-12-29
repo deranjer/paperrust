@@ -47,7 +47,7 @@ PaperRust looks for each value in this order and takes the first hit:
 4. The built-in default.
 
 There is one exception: the options of the *Settings → Configuration* page (in the PaperRust design
-*Manage → Configuration → Application*; OCR, barcodes, AI,
+*System → Configuration → Application*; OCR, barcodes, AI,
 title and logo; table `paperless_applicationconfiguration`) take priority over the environment as
 soon as they have a value in the database. This behaves exactly as in paperless-ngx.
 
@@ -55,7 +55,7 @@ soon as they have a value in the database. This behaves exactly as in paperless-
 
 ## Settings in the UI
 
-Under **Settings → System** (`/rs/app/settings/system`; in the PaperRust design *Manage →
+Under **Settings → System** (`/rs/app/settings/system`; in the PaperRust design *System →
 Configuration → Server*) you set system-wide things: sending email,
 login and SSO, schedules, consumption, OCR, AI, logs, time zone and much more. Superusers see the
 tab. Users who only have the permission for the *Configuration* page see just its options. The

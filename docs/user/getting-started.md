@@ -51,7 +51,7 @@ eigen (PaperRust-Design); wer die gewohnte Ansicht von paperless-ngx möchte, w�
 
 - **Hochladen** per Ziehen in die Oberfläche,
 - **Eingangsordner**: Dateien in `PAPERRUST_CONSUMPTION_DIR` legen (z. B. als Ziel des Scanners),
-- **E-Mail**: Konten unter *Verwalten → E-Mail*, Regeln unter *Automatik → E-Mail-Abruf* ([Mail](mail.md)),
+- **E-Mail**: Konten unter *System → E-Mail*, Regeln unter *Automatik → E-Mail-Abruf* ([Mail](mail.md)),
 - **API / Apps**: `POST /api/documents/post_document/` ([API](api.md#file-uploads)).
 
 Der Fortschritt erscheint oben rechts; fertige Dokumente landen mit dem Posteingangs-Tag in der Liste.
