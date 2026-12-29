@@ -114,12 +114,12 @@
       {/if}
     </div>
     {#if ui.mobile}
-      <button class="d2-btn ghost sm" id="d2-filter-toggle" aria-expanded={filtersOpen} aria-controls="d2-filter-chips" onclick={() => (filtersOpen = !filtersOpen)}>
+      <button class="d2-btn sm" id="d2-filter-toggle" aria-expanded={filtersOpen} aria-controls="d2-filter-chips" onclick={() => (filtersOpen = !filtersOpen)}>
         <Icon name="funnel" /><span>{t('common.filter')}</span>{#if filterCount}<span class="d2-badge">{filterCount}</span>{/if}
       </button>
     {/if}
     <div class="pop sort">
-      <button class="d2-btn ghost sm" aria-expanded={sortOpen} onclick={() => (sortOpen = !sortOpen)} aria-label={t('m.workspace.sort', { PH: sortName })} id="d2-sort">
+      <button class="d2-btn sm" aria-expanded={sortOpen} onclick={() => (sortOpen = !sortOpen)} aria-label={t('m.workspace.sort', { PH: sortName })} id="d2-sort">
         <Icon name={ws.state.sortReverse ? 'sort-down' : 'sort-up'} /><span class="sn">{sortName}</span>
       </button>
       {#if sortOpen}
@@ -182,7 +182,7 @@
         <span class="d2-chip" title={t('m.workspace.further_rules_view_quick')}>{t('m.workspace.rules', { PH: others.length })}</span>
       {/if}
       {#if active}
-        <button class="d2-btn ghost sm" id="d2-filter-reset" onclick={() => ws.apply({ rules: [] })}><Icon name="x-circle" />{t('common.reset')}</button>
+        <button class="d2-btn sm" id="d2-filter-reset" onclick={() => ws.apply({ rules: [] })}><Icon name="arrow-counterclockwise" />{t('common.reset')}</button>
       {/if}
     </div>
   {/if}

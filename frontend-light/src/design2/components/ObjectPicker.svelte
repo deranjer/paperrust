@@ -124,7 +124,7 @@
       </ul>
       {#if oncreate}
         <div class="d2-menu-sep"></div>
-        <button type="button" class="d2-menu-item" data-create onclick={() => { const n = q.trim(); open = false; oncreate(n) }}><Icon name="plus-lg" />{q.trim() ? t('m.ui.create_named', { PH: q.trim() }) : t('m.ui.create_new')}</button>
+        <button type="button" class="d2-menu-item" data-create onclick={() => { const n = q.trim(); open = false; oncreate(n) }}><Icon name="plus-circle" />{q.trim() ? t('m.ui.create_named', { PH: q.trim() }) : t('m.ui.create_new')}</button>
       {/if}
       {#if selected.length}
         <div class="d2-menu-sep"></div>

@@ -13,6 +13,8 @@
   import BulkBar from './BulkBar.svelte'
   import DocList from './DocList.svelte'
   import DocDetail from './DocDetail.svelte'
+  import DocTabs from './DocTabs.svelte'
+  import { docTabs } from '../stores/doctabs.svelte'
   import Icon from '../components/Icon.svelte'
   import { classicDialogs } from './classic-dialogs.svelte'
   import FolderTree from './FolderTree.svelte'
@@ -34,8 +36,10 @@
   const crumbs = $derived(inFolders && typeof ws.ctx.folder === 'number' ? folderPath(folders.items, ws.ctx.folder) : [])
   const tiles = $derived(inFolders && folders.view === 'tiles')
   const showList = $derived(!ui.mobile || !ws.ctx.activeId)
-  // tiles without an open document: no empty preview pane, the tiles take the width
-  const showDetail = $derived(ui.mobile ? !!ws.ctx.activeId : !tiles || !!ws.ctx.activeId)
+  // tiles, or folder tree and list on a tablet, without an open document: no empty preview pane, the list takes the width
+  const showDetail = $derived(!!ws.ctx.activeId || !(ui.mobile || tiles || (inFolders && ui.narrow)))
+  // tablet: an open document takes the place of the folder tree
+  const showTree = $derived(inFolders && showList && !(ui.narrow && !!ws.ctx.activeId))
 
   // uploads while a (changeable) folder is open go into that folder (upload field `folder`, PaperRust only)
   $effect(() => {
@@ -60,7 +64,7 @@
     const cur = ws.ctx.activeId ? ws.docs.findIndex((x) => x.id === ws.ctx.activeId) : ws.focusIndex - (d > 0 ? 1 : 0)
     const n = Math.max(0, Math.min(ws.docs.length - 1, cur + d))
     ws.focusIndex = n
-    ws.open(ws.docs[n].id, true)
+    ws.browse(ws.docs[n].id)
     if (n >= ws.docs.length - 5) ws.loadMore()
     queueMicrotask(() => document.querySelector(`#d2-doclist [data-i="${n}"]`)?.scrollIntoView({ block: 'nearest' }))
   }
@@ -72,6 +76,13 @@
           return true
         case 'prev':
           move(-1)
+          return true
+        case 'next-tab':
+        case 'prev-tab':
+          ws.stepTab(c === 'next-tab' ? 1 : -1)
+          return true
+        case 'close-tab':
+          if (ws.ctx.activeId) ws.close(ws.ctx.activeId)
           return true
         case 'toggle-select': {
           const id = ws.ctx.activeId ?? ws.docs[ws.focusIndex]?.id
@@ -96,12 +107,14 @@
   )
 </script>
 
-<div class="ws" class:mobile={ui.mobile} class:folders={inFolders && showList} class:wide={tiles && !showDetail}>
-  {#if inFolders && showList}
+<div class="ws" class:mobile={ui.mobile} class:folders={showTree} class:wide={!showDetail}>
+  {#if showTree}
     <FolderTree current={ws.ctx.folder ?? 'unsorted'} />
   {/if}
   {#if showList}
     <section class="d2-pane listpane" aria-label={t('m.workspace.document_list')}>
+      <!-- no document pane (phone, tiles, folders on a tablet): the open documents stay within reach above the list -->
+      {#if !showDetail && docTabs.tabs.length}<DocTabs />{/if}
       <header class="d2-pane-head">
         {#if inFolders}
           <h1 class="crumbs">
@@ -133,6 +146,7 @@
   {/if}
   {#if showDetail}
     <div class="detailpane">
+      {#if docTabs.tabs.length > (ui.mobile ? 1 : 0)}<DocTabs />{/if}
       {#if ws.ctx.activeId}
         {#key ws.ctx.activeId}<DocDetail id={ws.ctx.activeId} />{/key}
       {:else}
@@ -217,9 +231,15 @@
     white-space: nowrap;
   }
   .detailpane {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     min-height: 0;
     background: var(--d2-surface);
+  }
+  .detailpane > :global(:not(.doctabs)) {
+    flex: 1;
+    min-height: 0;
   }
   .hint {
     background: var(--d2-bg);

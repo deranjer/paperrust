@@ -1,4 +1,4 @@
-<!-- Upload list at the bottom left: progress per file (upload 0–20 %, processing 20–100 %), result with link. -->
+<!-- Upload list, bottom right in the stack of App.svelte: progress per file (upload 0–20 %, processing 20–100 %), result with link. -->
 <script lang="ts">
   import { t } from '../../lib/i18n'
   import { router } from '../../router.svelte'
@@ -14,21 +14,21 @@
 <section class="tray" aria-label={t('m.ui.uploads')} id="d2-upload-tray">
   <div class="head">
     <strong>{open ? t('m.ui.uploading_file_s', { PH: open }) : t('m.ui.uploads_finished')}</strong>
-    <button class="d2-btn ghost sm icon" aria-label={collapsed ? t('m.ui.expand') : t('m.ui.collapse')} aria-expanded={!collapsed} onclick={() => (collapsed = !collapsed)}><Icon name={collapsed ? 'chevron-left' : 'chevron-down'} /></button>
-    {#if !open}<button class="d2-btn ghost sm icon" aria-label={t('common.dismiss_all')} onclick={() => consumerStatus.dismissCompleted()}><Icon name="x-lg" /></button>{/if}
+    <button class="d2-btn ghost sm icon" aria-label={collapsed ? t('m.ui.expand') : t('m.ui.collapse')} title={collapsed ? t('m.ui.expand') : t('m.ui.collapse')} aria-expanded={!collapsed} onclick={() => (collapsed = !collapsed)}><Icon name={collapsed ? 'chevron-left' : 'chevron-down'} /></button>
+    {#if !open}<button class="d2-btn ghost sm icon" aria-label={t('common.dismiss_all')} title={t('common.dismiss_all')} onclick={() => consumerStatus.dismissCompleted()}><Icon name="x-lg" /></button>{/if}
   </div>
   {#if !collapsed}
     <ul class="d2-scroll">
       {#each list as s, i (i)}
         <li class:fail={s.phase === FileStatusPhase.FAILED} class:ok={s.phase === FileStatusPhase.SUCCESS}>
-          <div class="row">
+          <div class="line">
             <Icon name={s.phase === FileStatusPhase.FAILED ? 'exclamation-triangle' : s.phase === FileStatusPhase.SUCCESS ? 'check-circle' : 'file-earmark-arrow-up'} />
             <span class="fn" title={s.filename}>{s.filename}</span>
             {#if s.phase === FileStatusPhase.SUCCESS && s.documentId}
               <a class="d2-btn sm" href={router.href('documents/' + s.documentId)}>{t('common.open')}</a>
             {/if}
             {#if s.phase >= FileStatusPhase.SUCCESS}
-              <button class="d2-btn ghost sm icon" aria-label={t('common.dismiss')} onclick={() => consumerStatus.dismiss(s)}><Icon name="x-lg" /></button>
+              <button class="d2-btn ghost sm icon" aria-label={t('common.dismiss')} title={t('common.dismiss')} onclick={() => consumerStatus.dismiss(s)}><Icon name="x-lg" /></button>
             {/if}
           </div>
           <div class="bar" role="progressbar" aria-label={s.filename} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(s.getProgress() * 100)}>
@@ -43,21 +43,16 @@
 
 <style>
   .tray {
-    position: fixed;
-    left: var(--d2-s4);
-    bottom: var(--d2-s4);
-    z-index: 70;
-    width: min(360px, calc(100vw - 32px));
+    flex: 0 1 auto;
+    min-height: 0;
     max-height: 50vh;
+    pointer-events: auto;
     display: flex;
     flex-direction: column;
     border: 1px solid var(--d2-border);
     border-radius: var(--d2-r2);
     background: var(--d2-surface);
     box-shadow: var(--d2-shadow-2);
-  }
-  :global(.mobile) ~ .tray {
-    bottom: calc(var(--d2-tabbar-h) + 8px);
   }
   .head {
     display: flex;
@@ -78,7 +73,7 @@
   li + li {
     margin-top: var(--d2-s3);
   }
-  .row {
+  .line {
     display: flex;
     align-items: center;
     gap: var(--d2-s2);

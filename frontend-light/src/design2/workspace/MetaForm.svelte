@@ -10,6 +10,7 @@
   import { session } from '../../stores/settings.svelte'
   import { Autosaver, type SaveState } from '../lib/autosave'
   import { ws } from '../stores/workspace.svelte'
+  import { docTabs } from '../stores/doctabs.svelte'
   import { Conflict, idMaps, patchV2, resolveDoc, toV2Patch, v2WriteUnsupported, type IdMaps, type V2Ref } from '../api/v2docs'
   import ObjectPicker from '../components/ObjectPicker.svelte'
   import { openCreateObject } from './pdf-actions'
@@ -104,6 +105,7 @@
     onSaved: (d) => {
       if (d?.id === docId) onsaved(d)
       ws.patchLocal(d)
+      if (d?.id) docTabs.setTitle(d.id, d.title)
     },
   })
   function describe(e: any): string {
@@ -119,7 +121,15 @@
     prevId = id
   })
   onDestroy(() => {
-    saver.flush()
+    // nobody sees the state of this form any more: try once more after an error, then say so
+    const name = title
+    const last = saver.state === 'error' ? saver.retry() : saver.flush()
+    docTabs.trackSave(
+      docId,
+      last.then(() => {
+        if (saver.state === 'error') toastService.showError(`${t('m.workspace.not_saved')}: ${name}`, saver.lastError)
+      }),
+    )
   })
   export const flush = () => saver.flush()
 
@@ -259,12 +269,12 @@
           {:else}
             <input class="d2-input" type={def?.data_type === 'url' ? 'url' : 'text'} value={(c.value as string) ?? ''} disabled={readonly} aria-label={def?.name ?? ''} placeholder={def?.data_type === 'monetary' ? 'EUR0.00' : ''} oninput={(e) => setCf(i, e.currentTarget.value)} onblur={() => saver.flush()} />
           {/if}
-          {#if !readonly}<button type="button" class="d2-btn ghost sm icon" aria-label={t('common.remove', { PH: def?.name ?? '' })} onclick={() => removeCf(i)}><Icon name="x-lg" /></button>{/if}
+          {#if !readonly}<button type="button" class="d2-btn ghost sm icon" aria-label={t('common.remove', { PH: def?.name ?? '' })} title={t('common.remove', { PH: def?.name ?? '' })} onclick={() => removeCf(i)}><Icon name="x-lg" /></button>{/if}
         </div>
       </div>
     {/each}
     {#if !readonly}
-      <ObjectPicker label={t('common.add_field')} variant="chip" icon="plus-lg" options={data.customFields.filter((f) => !cfs.some((c) => c.field === f.id)).map((f) => ({ id: f.id, name: f.name }))} selected={[]} onchange={(_, id) => addCf(id)} />
+      <ObjectPicker label={t('common.add_field')} variant="chip" icon="plus-circle" options={data.customFields.filter((f) => !cfs.some((c) => c.field === f.id)).map((f) => ({ id: f.id, name: f.name }))} selected={[]} onchange={(_, id) => addCf(id)} />
     {/if}
   {/if}
 </form>
