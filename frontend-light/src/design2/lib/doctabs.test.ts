@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { MAX_TABS, neighbour, openTab, parseTabs, stepTab, type DocTab } from './doctabs'
+import { MAX_TABS, neighbour, openTab, parseTabs, stepTab, tabsToClose, type DocTab } from './doctabs'
 
 const get = vi.fn((..._a: unknown[]): Promise<unknown> => Promise.reject(new Error('offline')))
 vi.mock('../../api/client', () => ({ api: { get: (...a: unknown[]) => get(...a) } }))
@@ -52,6 +52,16 @@ describe('neighbour and stepTab', () => {
     expect(stepTab(T(1, 2, 3), null, -1)).toBe(3)
     expect(stepTab([], null, 1)).toBeNull()
   })
+})
+
+it('tabsToClose: left, right, others, nothing for an unknown tab', () => {
+  const t = T(1, 2, 3, 4)
+  expect(tabsToClose(t, 3, 'left')).toEqual([1, 2])
+  expect(tabsToClose(t, 3, 'right')).toEqual([4])
+  expect(tabsToClose(t, 3, 'others')).toEqual([1, 2, 4])
+  expect(tabsToClose(t, 1, 'left')).toEqual([])
+  expect(tabsToClose(t, 4, 'right')).toEqual([])
+  expect(tabsToClose(t, 9, 'others')).toEqual([])
 })
 
 it('parseTabs drops broken and duplicate entries', () => {

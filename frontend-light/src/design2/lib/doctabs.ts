@@ -28,6 +28,13 @@ export function neighbour(tabs: DocTab[], id: number): number | null {
   return (tabs[i + 1] ?? tabs[i - 1])?.id ?? null
 }
 
+/** Tabs to close from the menu of tab `id` */
+export function tabsToClose(tabs: DocTab[], id: number, which: 'left' | 'right' | 'others'): number[] {
+  const i = tabs.findIndex((x) => x.id === id)
+  if (i < 0) return []
+  return tabs.filter((_, j) => (which === 'others' ? j !== i : which === 'left' ? j < i : j > i)).map((x) => x.id)
+}
+
 /** Next (1) or previous (-1) tab, around the ends; without an active one the first or last */
 export function stepTab(tabs: DocTab[], active: number | null, d: 1 | -1): number | null {
   if (!tabs.length) return null

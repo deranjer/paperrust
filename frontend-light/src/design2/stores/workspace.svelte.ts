@@ -212,6 +212,12 @@ class WorkspaceState {
     if (this.ctx.activeId === id) this.show(next, true)
   }
 
+  /** Close several tabs; if the shown document is among them, `keep` is shown instead */
+  closeMany(ids: number[], keep: number | null) {
+    docTabs.remove(ids)
+    if (this.ctx.activeId && ids.includes(this.ctx.activeId)) this.show(keep, true)
+  }
+
   stepTab(d: 1 | -1) {
     const id = stepTab(docTabs.tabs, this.ctx.activeId, d)
     if (id) this.show(id)

@@ -1,10 +1,13 @@
 <!-- Open documents as tabs above the document (docs/DESIGN2.md §4.3a). A list of buttons, not an ARIA tablist: every
-     entry has its own close button. Middle click or Delete closes, double click keeps a preview tab. -->
+     entry has its own close button. Middle click or Delete closes, double click keeps a preview tab. Right click (keyboard:
+     menu key or Shift+F10) opens a menu for closing several. -->
 <script lang="ts">
   import { t } from '../../lib/i18n'
   import { docTabs } from '../stores/doctabs.svelte'
   import { ws } from '../stores/workspace.svelte'
   import Icon from '../components/Icon.svelte'
+  import Menu from '../components/Menu.svelte'
+  import { tabsToClose } from '../lib/doctabs'
 
   let list: HTMLUListElement | undefined = $state()
   const active = $derived(ws.ctx.activeId)
@@ -21,8 +24,36 @@
     if (focus) setTimeout(() => list?.querySelectorAll<HTMLElement>('.name')[Math.min(i, docTabs.tabs.length - 1)]?.focus(), 0)
   }
   function closeAll() {
-    docTabs.remove(docTabs.tabs.map((x) => x.id))
-    if (active) ws.open(null, true)
+    ws.closeMany(docTabs.tabs.map((x) => x.id), null)
+  }
+
+  let menu = $state<{ id: number; x: number; y: number } | null>(null)
+  const menuTab = $derived(menu && docTabs.tabs.find((x) => x.id === menu?.id))
+  const groups = $derived(
+    menu
+      ? ([
+          ['others', 'm.app.close_others'],
+          ['left', 'm.app.close_left'],
+          ['right', 'm.app.close_right'],
+        ] as const).map(([which, label]) => ({ which, label, ids: tabsToClose(docTabs.tabs, menu!.id, which) }))
+      : [],
+  )
+  function openMenu(e: MouseEvent, id: number) {
+    e.preventDefault()
+    const name = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.name')
+    name?.focus({ preventScroll: true })
+    // opened from the keyboard, some browsers give no position
+    const r = name?.getBoundingClientRect()
+    menu = { id, x: e.clientX || (r?.left ?? 0) + 12, y: e.clientY || (r?.bottom ?? 0) }
+  }
+  function closeOne(id: number) {
+    menu = null
+    close(id, docTabs.tabs.findIndex((x) => x.id === id), true)
+  }
+  function closeGroup(ids: number[], keep: number) {
+    menu = null
+    ws.closeMany(ids, keep)
+    setTimeout(() => list?.querySelector<HTMLElement>(`[data-tab="${keep}"] .name`)?.focus(), 0)
   }
 </script>
 
@@ -30,7 +61,7 @@
   <ul bind:this={list}>
     {#each docTabs.tabs as x, i (x.id)}
       {@const title = name(x.id, x.title)}
-      <li class:active={x.id === active} class:preview={x.preview} data-tab={x.id}>
+      <li class:active={x.id === active} class:preview={x.preview} data-tab={x.id} oncontextmenu={(e) => openMenu(e, x.id)}>
         <button
           type="button"
           class="name"
@@ -52,6 +83,17 @@
   </ul>
   {#if docTabs.tabs.length > 1}
     <button type="button" class="d2-btn ghost sm" id="d2-doctabs-close-all" onclick={closeAll}>{t('frame.close_all')}</button>
+  {/if}
+  {#if menu && menuTab}
+    {@const id = menuTab.id}
+    <Menu label={name(id, menuTab.title)} at={menu} onclose={() => (menu = null)}>
+      <button type="button" role="menuitem" class="d2-menu-item" id="d2-tabmenu-close" onclick={() => closeOne(id)}>{t('common.close')}</button>
+      {#each groups as g (g.which)}
+        <button type="button" role="menuitem" class="d2-menu-item" id="d2-tabmenu-{g.which}" disabled={!g.ids.length} onclick={() => closeGroup(g.ids, id)}>{t(g.label)}</button>
+      {/each}
+      <div class="d2-menu-sep" role="separator"></div>
+      <button type="button" role="menuitem" class="d2-menu-item" id="d2-tabmenu-all" onclick={() => ((menu = null), closeAll())}>{t('frame.close_all')}</button>
+    </Menu>
   {/if}
 </nav>
 

@@ -55,7 +55,8 @@ Unless you have chosen otherwise, the **PaperRust design** opens (address `/rs/a
 - **Tabs:** every document you open gets its own tab above the preview, so you can keep several open and
   switch between them. Close a tab with the ×, a middle click or **w**; **h** and **l** go to the
   previous and next tab. Moving through the list with **j** and **k** reuses one tab (title in italics);
-  double-click it to keep it. Tabs survive reloading the page and end when you close the browser tab or sign out.
+  double-click it to keep it. A right click on a tab (keyboard: menu key or **Shift+F10**) lets you close the
+  other tabs, those to the left or right, or all of them. Tabs survive reloading the page and end when you close the browser tab or sign out.
 
 New to PaperRust? The **tour** shows you the most important places in thirteen steps. Start it with
 the signpost at the top. You can hide that button under *Settings → Display → Tour*; **Start tour** is then

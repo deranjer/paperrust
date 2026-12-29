@@ -304,6 +304,11 @@ button.d2-chip {
 .d2-menu-item:focus-visible {
   background: var(--d2-surface-2);
 }
+.d2-menu-item:disabled {
+  background: none;
+  color: var(--d2-text-3);
+  cursor: default;
+}
 .d2-menu-sep {
   height: 1px;
   margin: var(--d2-s1) 0;

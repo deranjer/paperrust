@@ -58,7 +58,8 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
 - **Tabs:** Jedes geöffnete Dokument bekommt einen eigenen Tab über der Vorschau. So bleiben mehrere offen, und
   Sie wechseln zwischen ihnen. Einen Tab schließen Sie mit dem ×, der mittleren Maustaste oder **w**; **h** und
   **l** gehen zum vorherigen und nächsten Tab. Wer mit **j** und **k** durch die Liste geht, benutzt dafür einen
-  einzigen Tab (Titel kursiv); ein Doppelklick darauf behält ihn. Tabs überstehen das Neuladen der Seite und
+  einzigen Tab (Titel kursiv); ein Doppelklick darauf behält ihn. Ein Rechtsklick auf einen Tab (Tastatur:
+  Menütaste oder **Umschalt+F10**) schließt die anderen Tabs, die links oder rechts davon oder alle. Tabs überstehen das Neuladen der Seite und
   enden mit dem Schließen des Browser-Tabs oder dem Abmelden.
 
 Neu bei PaperRust? Der **Rundgang** zeigt in dreizehn Schritten die wichtigsten Stellen. Sie
