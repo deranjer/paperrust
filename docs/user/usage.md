@@ -40,18 +40,23 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
 
 - **Links die Navigation:** **Startseite**, **Posteingang** (neue, noch nicht bearbeitete Dokumente),
   **Alle Dokumente**, **Ordner** (nur bei eingeschalteter [Ordneransicht](folders.md)), Ihre gespeicherten Ansichten, **Automatik** (Workflows, E-Mail-Abruf,
-  KI-Vorschläge – siehe [Automatik](automatik.md)), **Verwalten** (Tags, Korrespondenten,
-  Dokumenttypen, Speicherpfade, benutzerdefinierte Felder, Benutzer und Gruppen, Konfiguration,
-  Aufgaben, Protokolle, Papierkorb, Scannen, Schutz, Freigabelinks usw.) und **Einstellungen**.
+  KI-Vorschläge – siehe [Automatik](automatik.md)), **Attribute** (klappt auf: Tags,
+  Korrespondenten, Dokumenttypen, Speicherpfade, benutzerdefinierte Felder) und **Verwalten**
+  (gespeicherte Ansichten, Benutzer und Gruppen, Konfiguration, Aufgaben, Protokolle, Papierkorb,
+  Scannen, Schutz, Freigabelinks usw.). Ganz unten stehen das Benutzermenü (Mein Profil, Hell/Dunkel,
+  Tastenkürzel, Zur klassischen Oberfläche wechseln, Über PaperRust, Abmelden) und daneben die
+  **Einstellungen** (Zahnrad). Am rechten Rand ziehen Sie die Leiste breiter oder schmaler, ein
+  Doppelklick dort stellt die Standardbreite wieder her.
   Was Sie nicht dürfen, wird nicht angezeigt.
-- **Oben:** das Suchfeld (auch mit **Strg + K**, siehe [Globale Suche](#global-search)), der Knopf
-  **Hochladen**, die Benachrichtigungen und das Benutzermenü (Mein Profil, Hell/Dunkel,
-  Tastenkürzel, Dokumentation, **Rundgang starten**, Zur klassischen Oberfläche wechseln, Abmelden).
+- **Oben:** der Knopf, der die Navigation auf Symbole einklappt, das Suchfeld (auch mit **Strg + K**, siehe [Globale Suche](#global-search)), der Knopf
+  **Hochladen**, der **Rundgang** (Wegweiser), die Dokumentation (Fragezeichen) und die
+  Benachrichtigungen. Auf dem Handy stehen Rundgang und Dokumentation im Benutzermenü.
 - **Arbeitsplatz:** Liste, Vorschau und Angaben stehen nebeneinander. Nur die einzelnen Bereiche
   rollen, Kopfleiste und Navigation bleiben stehen. Auf dem Handy wird daraus eine Leiste unten.
 
-Neu bei PaperRust? Der **Rundgang** zeigt in zwölf Schritten die wichtigsten Stellen. Sie starten
-ihn im Benutzermenü (**Rundgang starten**) oder unter *Einstellungen*.
+Neu bei PaperRust? Der **Rundgang** zeigt in dreizehn Schritten die wichtigsten Stellen. Sie
+starten ihn mit dem Wegweiser oben. Unter *Einstellungen → Darstellung → Rundgang* blenden Sie den Knopf aus;
+**Rundgang starten** steht dann im Benutzermenü.
 
 Die **klassische Oberfläche** sieht aus wie paperless-ngx. Sie wählen sie unter *Einstellungen →
 Darstellung → Design der Oberfläche* oder über „Zur klassischen Oberfläche wechseln“ im

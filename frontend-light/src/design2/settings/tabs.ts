@@ -2,7 +2,7 @@
 // The classic sections documents/permissions/general are together under "Documents".
 import { msg } from '../../lib/i18n'
 
-export type SettingsTab = 'display' | 'documents' | 'notifications' | 'account' | 'ai'
+export type SettingsTab = 'display' | 'documents' | 'notifications' | 'account' | 'ai' | 'about'
 
 export function settingsTab(section: string): SettingsTab {
   switch (section.toLowerCase()) {
@@ -17,6 +17,8 @@ export function settingsTab(section: string): SettingsTab {
       return 'account'
     case 'ai':
       return 'ai'
+    case 'about':
+      return 'about'
     default:
       // '' | interface | display | unknown
       return 'display'

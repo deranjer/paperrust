@@ -1,6 +1,6 @@
 // UI state of the frame (palette, help, mobile navigation, sidebar rail, theme).
 import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
-import { isRail, readNavCollapsed, writeNavCollapsed } from '../lib/navrail'
+import { clampNavWidth, isRail, readAttributesOpen, readNavCollapsed, readNavWidth, writeAttributesOpen, writeNavCollapsed, writeNavWidth } from '../lib/navrail'
 import { applyDensity, applyTheme, densityOf, DENSITY_KEY, nextTheme, themeMode, type Density, type ThemeMode } from '../lib/theme'
 
 class UiState {
@@ -14,10 +14,16 @@ class UiState {
   compact = $state(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1099.98px)').matches)
   /** sidebar collapsed to the icon rail by the user (stored per browser) */
   navCollapsed = $state(readNavCollapsed())
+  /** tablet width: sidebar opened with labels for now (not stored) */
+  compactOpen = $state(false)
   /** sidebar shown as icon rail (tablet width or collapsed by the user; not on the phone) */
   get rail() {
-    return isRail(this.mobile, this.compact, this.navCollapsed)
+    return isRail(this.mobile, this.compact, this.navCollapsed, this.compactOpen)
   }
+  /** width of the sidebar in px (stored per browser) */
+  navWidth = $state(readNavWidth())
+  /** "Attributes" group in the sidebar opened (stored per browser) */
+  attributesOpen = $state(readAttributesOpen())
   theme = $state<ThemeMode>('auto')
   density = $state<Density>('normal')
 
@@ -59,8 +65,23 @@ class UiState {
   }
 
   toggleNav() {
+    if (this.compact) {
+      this.compactOpen = !this.compactOpen
+      return
+    }
     this.navCollapsed = !this.navCollapsed
     writeNavCollapsed(this.navCollapsed)
+  }
+
+  /** store = false while dragging */
+  setNavWidth(w: number, store = true) {
+    this.navWidth = clampNavWidth(w)
+    if (store) writeNavWidth(this.navWidth)
+  }
+
+  toggleAttributes() {
+    this.attributesOpen = !this.attributesOpen
+    writeAttributesOpen(this.attributesOpen)
   }
 
   openPalette(q = '') {

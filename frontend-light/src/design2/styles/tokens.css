@@ -53,7 +53,7 @@
 
   /* Grid of the UI (fixed dimensions, nothing shifts) */
   --d2-header-h: 52px;
-  --d2-nav-w: 232px;
+  --d2-nav-w: 200px; /* Default; the user can drag it (lib/navrail.ts NAV_WIDTH) */
   --d2-rail-w: 64px;
   --d2-tabbar-h: 56px;
   --d2-list-w: 380px;

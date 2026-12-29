@@ -208,7 +208,7 @@ sonst der aktuelle Ordner oder `--report-dir`).
 
 - **Oberfläche:** PaperRust öffnet sich im PaperRust-Design. Wer die gewohnte Ansicht möchte, wählt
   unter *Einstellungen → Darstellung* die **klassische Oberfläche** – sie sieht aus wie paperless-ngx.
-  Der **Rundgang** (Benutzermenü) zeigt die neuen Stellen. Workflows und Mail-Regeln stehen im neuen
+  Der **Rundgang** (Wegweiser oben) zeigt die neuen Stellen. Workflows und Mail-Regeln stehen im neuen
   Bereich [Automatik](automatik.md).
 - **Automatische Zuordnung neu lernen:** PaperRust speichert das gelernte Modell in einem eigenen
   Format. Es lernt nach dem Umstieg von selbst neu (stündlich); sofort geht es mit

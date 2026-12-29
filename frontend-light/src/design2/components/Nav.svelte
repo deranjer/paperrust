@@ -1,7 +1,8 @@
-<!-- Fixed navigation (docs/DESIGN2-ENTWIRREN.md §6): home, inbox, all documents, AI assistant (only with AI on),
-     automation, saved views ("in sidebar"), at the bottom administration and settings. No quick filters.
-     ≥ 1100 px with labels (the user can collapse it to the icon bar, stored per browser), 768–1099 px as icon bar,
-     < 768 px as drawer. -->
+<!-- Sidebar, one surface with the top bar (docs/DESIGN2.md §3–4): home, inbox, all documents, AI assistant (only
+     with AI on), automation, saved views ("in sidebar"), attributes (group that opens: tags, correspondents …),
+     administration; at the bottom user menu and settings. No quick filters.
+     ≥ 1100 px with labels (collapse button in the top bar; width adjustable at the edge, both stored per browser),
+     768–1099 px as icon bar, < 768 px as drawer. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../../lib/i18n'
@@ -14,6 +15,9 @@
   import { aiStatus } from '../ai/status.svelte'
   import { stateFromQuery } from '../lib/filters'
   import Icon from './Icon.svelte'
+  import UserMenu from './UserMenu.svelte'
+  import { NAV_WIDTH } from '../lib/navrail'
+  import { ATTRIBUTES, isAttributesRoute } from '../manage/sections'
   import { SYMBOL } from '../lib/icons'
   import { foldersEnabled } from '../api/folders'
 
@@ -21,14 +25,44 @@
   const isActive = (p: string) => router.path === p || router.path.startsWith(p + '/')
   const inList = $derived(router.path === 'documents' || /^documents\/\d+/.test(router.path))
   const listRules = $derived(inList ? stateFromQuery(router.query).rules : null)
-  const manageActive = $derived(/^(attributes|savedviews|workflows|mail|usersgroups|roles|config|settings\/system|tasks|logs|trash|tools|protection|share-links)(\/|$)/.test(router.path))
+  const manageActive = $derived(/^(savedviews|workflows|mail|usersgroups|roles|config|settings\/system|tasks|logs|trash|tools|protection|share-links)(\/|$)/.test(router.path))
   // same permissions as the areas in manage/sections.ts (administrators always see something)
-  const MANAGE_TYPES = ['tag', 'correspondent', 'documenttype', 'storagepath', 'customfield', 'savedview', 'document', 'workflow', 'mailaccount', 'paperlesstask']
+  const MANAGE_TYPES = ['savedview', 'sharelink', 'document', 'workflow', 'mailaccount', 'paperlesstask']
   const canAutomation = $derived(session.can('view', 'workflow') || (aiStatus.enabled && session.can('view', 'document')))
   const aiOn = $derived(aiStatus.enabled || !!session.get(SETTINGS_KEYS.AI_ENABLED))
   // folder view (optional, Settings → Appearance): own nav item only when switched on
   const foldersOn = $derived(foldersEnabled(session.settings) && session.can('view', 'document'))
   const canManage = $derived(session.isAdmin || MANAGE_TYPES.some((p) => session.can('view', p)))
+
+  const attributes = $derived(ATTRIBUTES.filter((a) => session.can('view', a.perm)))
+  const attributesActive = $derived(isAttributesRoute(router.path))
+
+  // Width: drag the edge, or arrow keys on it; double click = default
+  let dragging = $state(false)
+  function dragStart(e: PointerEvent) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const grip = e.currentTarget as HTMLElement
+    const offset = ui.navWidth - e.clientX
+    grip.setPointerCapture(e.pointerId)
+    dragging = true
+    const move = (m: PointerEvent) => ui.setNavWidth(m.clientX + offset, false)
+    const end = () => {
+      dragging = false
+      grip.removeEventListener('pointermove', move)
+      grip.removeEventListener('lostpointercapture', end)
+      ui.setNavWidth(ui.navWidth)
+    }
+    grip.addEventListener('pointermove', move)
+    grip.addEventListener('lostpointercapture', end)
+  }
+  function gripKey(e: KeyboardEvent) {
+    const to = { ArrowLeft: ui.navWidth - 16, ArrowRight: ui.navWidth + 16, Home: NAV_WIDTH.min, End: NAV_WIDTH.max }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    e.stopPropagation()
+    ui.setNavWidth(to)
+  }
 
   onMount(() => {
     counts.refresh()
@@ -55,7 +89,7 @@
 {#if ui.mobile && ui.navOpen}
   <div class="scrim" role="presentation" onclick={() => (ui.navOpen = false)}></div>
 {/if}
-<nav class="nav" class:rail class:drawer={ui.mobile} class:open={ui.navOpen} aria-label={t('m.ui.main_navigation')}>
+<nav class="nav" id="d2-nav" class:rail class:drawer={ui.mobile} class:open={ui.navOpen} aria-label={t('m.ui.main_navigation')}>
   <div class="d2-scroll inner">
     <ul>
       <li>{@render item(router.href('dashboard'), 'grid-1x2', t('common.dashboard'), router.path === 'dashboard', null, 'd2-nav-overview')}</li>
@@ -75,30 +109,52 @@
         {/each}
       </ul>
     {/if}
+
+    {#if attributes.length || canManage}
+      <hr />
+      <ul>
+        {#if attributes.length && rail}
+          <li>{@render item(router.href(attributes[0].path), 'layers', t('common.attributes'), attributesActive, null, 'd2-nav-attributes')}</li>
+        {:else if attributes.length}
+          <li>
+            <button class="it toggle" class:active={attributesActive && !ui.attributesOpen} type="button" id="d2-nav-attributes" aria-expanded={ui.attributesOpen} aria-controls="d2-nav-attributes-list" onclick={() => ui.toggleAttributes()}>
+              <Icon name="layers" size="1.05rem" />
+              <span class="lbl">{t('common.attributes')}</span>
+              <Icon name={ui.attributesOpen ? 'chevron-down' : 'chevron-right'} size="0.75rem" />
+            </button>
+            {#if ui.attributesOpen}
+              <ul class="children" id="d2-nav-attributes-list" aria-labelledby="d2-nav-attributes">
+                {#each attributes as a (a.path)}
+                  <li>{@render item(router.href(a.path), a.icon, t(a.label), router.path === a.path, null, 'd2-nav-' + a.path.replace('/', '-'))}</li>
+                {/each}
+              </ul>
+            {/if}
+          </li>
+        {/if}
+        {#if canManage}
+          <li>{@render item(router.href('savedviews'), SYMBOL.management, t('common.management'), manageActive, null, 'd2-nav-manage')}</li>
+        {/if}
+      </ul>
+    {/if}
   </div>
-  <ul class="bottom">
-    {#if canManage}
-      <li>{@render item(router.href('attributes/tags'), SYMBOL.management, t('common.management'), manageActive, null, 'd2-nav-manage')}</li>
-    {/if}
-    <li>{@render item(router.href('settings'), 'gear', t('common.settings'), isActive('settings'), null, 'd2-nav-settings')}</li>
-    {#if !ui.mobile && !ui.compact}
-      <li>
-        <button class="it toggle" type="button" id="d2-nav-toggle" aria-expanded={!ui.navCollapsed} aria-label={ui.navCollapsed ? t('m.ui.expand_sidebar') : t('m.ui.collapse_sidebar')} title={ui.navCollapsed ? t('m.ui.expand_sidebar') : t('m.ui.collapse_sidebar')} onclick={() => ui.toggleNav()}>
-          <Icon name={ui.navCollapsed ? 'chevron-right' : 'chevron-left'} size="1.05rem" />
-          {#if !rail}<span class="lbl">{t('m.ui.collapse_sidebar')}</span>{/if}
-        </button>
-      </li>
-    {/if}
-  </ul>
+  <div class="bottom">
+    <UserMenu />
+    <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('common.settings')} title={t('common.settings')} id="d2-nav-settings"><Icon name="gear" size="1.1rem" /></a>
+  </div>
+  {#if !ui.mobile && !rail}
+    <!-- A focusable separator is the ARIA pattern for an adjustable splitter -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+    <div class="grip" class:dragging id="d2-nav-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="d2-nav" aria-label={t('m.ui.resize_sidebar')} title={t('m.ui.resize_sidebar')} aria-valuemin={NAV_WIDTH.min} aria-valuemax={NAV_WIDTH.max} aria-valuenow={ui.navWidth} onpointerdown={dragStart} ondblclick={() => ui.setNavWidth(NAV_WIDTH.default)} onkeydown={gripKey}></div>
+  {/if}
 </nav>
 
 <style>
   .nav {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 0;
     background: var(--d2-bg);
-    border-right: 1px solid var(--d2-border);
   }
   .inner {
     flex: 1;
@@ -113,8 +169,46 @@
     gap: 2px;
   }
   .bottom {
+    display: flex;
+    align-items: center;
+    gap: var(--d2-s1);
     padding: var(--d2-s2);
     border-top: 1px solid var(--d2-border);
+  }
+  .rail .bottom {
+    flex-direction: column;
+  }
+  .bottom .active {
+    background: var(--d2-accent-soft);
+    color: var(--d2-accent-text);
+  }
+  .children {
+    margin: 2px 0 0 var(--d2-s4);
+    padding-left: var(--d2-s1);
+    border-left: 1px solid var(--d2-border);
+  }
+  .grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -4px;
+    z-index: 10;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .grip::after {
+    content: '';
+    position: absolute;
+    inset: 0 3px;
+  }
+  .grip:hover::after,
+  .grip:focus-visible::after,
+  .grip.dragging::after {
+    background: var(--d2-accent);
+  }
+  .grip:focus-visible {
+    outline: none;
   }
   .sec {
     margin: var(--d2-s4) var(--d2-s2) var(--d2-s1);
@@ -146,7 +240,6 @@
     background: none;
     cursor: pointer;
     font: inherit;
-    color: var(--d2-text-3);
     text-align: left;
   }
   .it:hover {

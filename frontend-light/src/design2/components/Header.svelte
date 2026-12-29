@@ -1,40 +1,34 @@
-<!-- Fixed header bar: logo, search/command palette (Ctrl+K; with AI on also "Ask question"), upload (with AI
-     text recognition on: switch for the next uploads, field ai_ocr), notifications, user menu. -->
+<!-- Top bar, one surface with the sidebar: logo above the sidebar, collapse button where both meet,
+     search/command palette (Ctrl+K; with AI on also "Ask question"), upload (with AI text recognition on: switch
+     for the next uploads, field ai_ocr), tour (can be hidden in the settings), documentation, notifications.
+     The user menu is at the bottom of the sidebar (UserMenu.svelte). -->
 <script lang="ts">
   import { withPrefix } from '../../lib/script-prefix'
-  import { clearAccountStorage } from '../../stores/account-storage'
   import { t } from '../../lib/i18n'
-  import { isLocalDesktopWindow } from '../../lib/desktop-local'
   import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import { consumerStatus } from '../../stores/uploads.svelte'
   import { router } from '../../router.svelte'
   import { ui } from '../stores/ui.svelte'
+  import { tourButtonOf } from '../lib/theme'
   import Icon from './Icon.svelte'
   import Menu from './Menu.svelte'
   import { aiStatus } from '../ai/status.svelte'
 
   let fileInput: HTMLInputElement
-  let userOpen = $state(false)
-  // Desktop app, local window: no "Log out" (automatic login, docs/DESKTOP.md §25)
-  const localDesktop = isLocalDesktopWindow()
   let bellOpen = $state(false)
   const unread = $derived(toastService.toasts.filter((x) => !x.read).length)
   const busy = $derived(consumerStatus.getConsumerStatusNotCompleted().length)
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   const aiOn = $derived(!!session.get(SETTINGS_KEYS.AI_ENABLED))
-  const themeLabel = $derived(ui.theme === 'light' ? t('common.light') : ui.theme === 'dark' ? t('common.dark') : t('common.system'))
+  const tourButton = $derived(tourButtonOf(session.settings))
+  const navLabel = $derived(ui.rail ? t('m.ui.expand_sidebar') : t('m.ui.collapse_sidebar'))
 
   function onFiles(e: Event) {
     const input = e.target as HTMLInputElement
     const files = Array.from(input.files ?? [])
     input.value = ''
     if (files.length) consumerStatus.uploadFiles(files)
-  }
-
-  async function switchClassic() {
-    const m = await import('../../lib/design-apply')
-    await m.applyDesign('classic')
   }
 </script>
 
@@ -50,8 +44,11 @@
       <rect x="38" y="76" width="38" height="9" rx="4.5" fill="currentColor" />
       <rect x="38" y="96" width="46" height="9" rx="4.5" fill="currentColor" />
     </svg>
-    {#if !ui.mobile}<span>PaperRust</span>{/if}
+    {#if !ui.mobile && !ui.rail}<span>PaperRust</span>{/if}
   </a>
+  {#if !ui.mobile}
+    <button class="d2-btn ghost icon" type="button" id="d2-nav-toggle" aria-expanded={!ui.rail} aria-controls="d2-nav" aria-label={navLabel} title={navLabel} onclick={() => ui.toggleNav()}><Icon name="layout-sidebar" size="1.1rem" /></button>
+  {/if}
 
   <button class="search" id="d2-search" onclick={() => ui.openPalette()} aria-keyshortcuts="Control+K" aria-label={t('m.ui.search_run_command')}>
     <Icon name="search" />
@@ -67,6 +64,13 @@
     </button>
     {#if aiStatus.vision}
       <button class="d2-btn icon {consumerStatus.aiOcr ? 'primary' : 'ghost'}" id="d2-upload-ai-ocr" aria-pressed={consumerStatus.aiOcr} aria-label={t('ui.use_ai_ocr')} title="{t('ui.use_ai_ocr')}: {t('ui.ai_ocr_upload_hint')} {t('ui.ai_ocr_hint')}" onclick={() => (consumerStatus.aiOcr = !consumerStatus.aiOcr)}><Icon name="stars" /></button>
+    {/if}
+
+    {#if !ui.mobile}
+      {#if tourButton}
+        <button class="d2-btn ghost icon" type="button" id="d2-tour-button" aria-label={t('m.tour.start')} title={t('m.tour.start')} onclick={() => dispatchEvent(new Event('pr:start-tour'))}><Icon name="signpost" size="1.1rem" /></button>
+      {/if}
+      <a class="d2-btn ghost icon" id="d2-docs" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" aria-label={t('common.documentation')} title={t('common.documentation')}><Icon name="question-circle" size="1.1rem" /></a>
     {/if}
 
     <div class="pop">
@@ -94,34 +98,6 @@
         </Menu>
       {/if}
     </div>
-
-    <div class="pop">
-      <button class="d2-btn ghost user" id="d2-user" aria-label={t('common.user_menu')} aria-expanded={userOpen} onclick={() => (userOpen = !userOpen)}>
-        <span class="avatar" aria-hidden="true">{(session.displayName || '?').slice(0, 1).toUpperCase()}</span>
-        {#if !ui.mobile && !ui.compact}<span class="name">{session.displayName}</span>{/if}
-        <Icon name="chevron-down" />
-      </button>
-      {#if userOpen}
-        <Menu onclose={() => (userOpen = false)} label={t('common.user_menu')}>
-          <div class="d2-menu-label">{t('common.logged_in', { INTERPOLATION: session.displayName })}</div>
-          <button class="d2-menu-item" id="d2-theme" onclick={() => ui.cycleTheme()}>
-            <Icon name={ui.theme === 'dark' ? 'moon' : ui.theme === 'light' ? 'sun' : 'circle-half'} />{t('common.appearance')}: {themeLabel}
-          </button>
-          <button class="d2-menu-item" id="d2-switch-classic" onclick={switchClassic}><Icon name="layout-three-columns" />{t('m.ui.switch_classic_interface')}</button>
-          <a class="d2-menu-item" href={router.href('settings/account')} onclick={() => (userOpen = false)}><Icon name="person-circle" />{t('frame.my_profile')}</a>
-          <a class="d2-menu-item" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" onclick={() => (userOpen = false)}><Icon name="question-circle" />{t('common.documentation')}</a>
-          <button class="d2-menu-item" onclick={() => { userOpen = false; ui.helpOpen = true }}><Icon name="keyboard" />{t('common.keyboard_shortcuts')}</button>
-          <button class="d2-menu-item" id="d2-start-tour" onclick={() => { userOpen = false; dispatchEvent(new Event('pr:start-tour')) }}><Icon name="signpost" />{t('m.tour.start')}</button>
-          <div class="d2-menu-sep"></div>
-          {#if session.can('change', 'uisettings')}
-            <a class="d2-menu-item" href={router.href('settings')} onclick={() => (userOpen = false)}><Icon name="gear" />{t('common.settings')}</a>
-          {/if}
-          {#if !localDesktop}
-            <a class="d2-menu-item" href={withPrefix('/accounts/logout/')} onclick={() => clearAccountStorage()}><Icon name="door-open" />{t('common.logout')}</a>
-          {/if}
-        </Menu>
-      {/if}
-    </div>
   </div>
 </header>
 
@@ -130,9 +106,8 @@
     display: flex;
     align-items: center;
     gap: var(--d2-s3);
-    padding: 0 var(--d2-s3);
-    background: var(--d2-surface);
-    border-bottom: 1px solid var(--d2-border);
+    padding: 0 var(--d2-s3) 0 0;
+    background: var(--d2-bg);
     min-width: 0;
     z-index: 20;
   }
@@ -140,7 +115,10 @@
     display: flex;
     align-items: center;
     gap: var(--d2-s2);
-    width: calc(var(--d2-nav-w) - var(--d2-s3) * 2);
+    /* as wide as the sidebar: the collapse button starts where sidebar and top bar meet */
+    width: calc(var(--d2-nav-w) - var(--d2-s3));
+    padding-left: var(--d2-s4);
+    overflow: hidden;
     flex: none;
     color: var(--d2-text);
     font-size: var(--d2-fs-lg);
@@ -149,14 +127,21 @@
     text-decoration: none;
   }
   :global(.compact) .brand {
-    width: auto;
+    justify-content: center;
+    width: calc(var(--d2-rail-w) - var(--d2-s3));
+    padding-left: var(--d2-s3);
+  }
+  :global(.mobile) .hdr {
+    padding-left: var(--d2-s3);
   }
   :global(.mobile) .brand {
     width: auto;
+    padding-left: 0;
   }
   .brand svg {
     width: 22px;
     height: 26px;
+    flex: none;
     color: var(--d2-accent);
   }
   .search {
@@ -170,7 +155,7 @@
     padding: 0 var(--d2-s3);
     border: 1px solid var(--d2-border);
     border-radius: var(--d2-r2);
-    background: var(--d2-surface-2);
+    background: var(--d2-surface);
     color: var(--d2-text-3);
     cursor: text;
     text-align: left;
@@ -207,26 +192,6 @@
     font-size: 10px;
     font-weight: 700;
     line-height: 16px;
-  }
-  .user {
-    padding: 0 var(--d2-s2);
-  }
-  .avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--d2-surface-3);
-    color: var(--d2-text);
-    font-weight: 700;
-    font-size: var(--d2-fs-sm);
-  }
-  .name {
-    max-width: 140px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .note {
     display: flex;

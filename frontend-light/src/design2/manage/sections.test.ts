@@ -80,6 +80,7 @@ describe('Einstellungen: Reiter', () => {
     expect(settingsTab('general')).toBe('documents')
     expect(settingsTab('notifications')).toBe('notifications')
     expect(settingsTab('account')).toBe('account')
+    expect(settingsTab('about')).toBe('about')
     expect(settingsTab('unbekannt')).toBe('display')
   })
 })

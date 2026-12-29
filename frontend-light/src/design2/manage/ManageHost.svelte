@@ -13,7 +13,7 @@
   import ModalHost from '../../components/common/confirm-dialog/ModalHost.svelte'
   import Icon from '../components/Icon.svelte'
   import { ui } from '../stores/ui.svelte'
-  import { allowedSections, fetchRolesMode, rolesModeOf, sectionFor, SECTION_ICON as I, visibleSections, type Area, type RolesMode, type SectionDef } from './sections'
+  import { allowedSections, fetchRolesMode, isAttributesRoute, rolesModeOf, sectionFor, SECTION_ICON as I, visibleSections, type Area, type RolesMode, type SectionDef } from './sections'
 
   type Mod = { default: Component<any> }
   type Loader = () => Promise<Mod>
@@ -100,8 +100,8 @@
 
   const admin = $derived(!!(session.data?.user?.is_superuser || session.data?.user?.is_staff))
   const viewer = $derived({ can: (p: string, a: 'view' | 'add' | 'delete') => session.can(a, p), admin, superuser: !!session.data?.user?.is_superuser, rolesMode })
-  /** in the navigation */
-  const visible = $derived(visibleSections(SECTIONS, viewer) as Sec[])
+  /** in the area list (the attribute lists are in the sidebar under "Attributes") */
+  const visible = $derived((visibleSections(SECTIONS, viewer) as Sec[]).filter((s) => !isAttributesRoute(s.path)))
   /** allowed as a route (e.g. roles also in classic mode) */
   const allowed = $derived(allowedSections(SECTIONS, viewer) as Sec[])
   const current = $derived(sectionFor(allowed, router.path) as Sec | undefined)
@@ -117,6 +117,7 @@
     const w = view
     if (w && !cache[w.host]) w.load().then((m) => (cache[w.host] = m.default))
   })
+  const inAttributes = $derived(isAttributesRoute(router.path))
   const areas = $derived(AREAS.filter((a) => visible.some((s) => s.area === a.k)))
   const configTabs = [
     { path: 'config', label: msg('m.manage.config_app') },
@@ -125,7 +126,8 @@
   const configActive = $derived(/^settings\/system(\/|$)/.test(router.path) ? 'settings/system' : 'config')
 </script>
 
-<div class="mh" class:mobile={ui.mobile}>
+<div class="mh" class:mobile={ui.mobile} class:single={inAttributes}>
+  {#if !inAttributes}
   <nav class="sub d2-scroll" aria-label={t('common.management')}>
     {#if ui.mobile}
       <label class="d2-sr" for="d2-manage-select">{t('common.management')}</label>
@@ -147,7 +149,8 @@
       {/each}
     {/if}
   </nav>
-  <div class="d2-scroll pane" class:d2-classic={!view?.native} id="d2-classic-pane">
+  {/if}
+  <div class="d2-scroll pane" class:d2-classic={!view?.native} class:notabs={!ui.rail && !ui.mobile && ui.attributesOpen} id="d2-classic-pane">
     {#if current?.path === 'config'}
       <div class="subtabs" role="tablist" aria-label={t('common.configuration')}>
         {#each configTabs as c (c.path)}
@@ -155,7 +158,7 @@
         {/each}
       </div>
     {/if}
-    {#if !visible.length && session.data}
+    {#if !visible.length && !current && session.data}
       <p class="d2-muted">{t('m.manage.no_sections')}</p>
     {:else if current && !view}
       <p class="d2-muted" id="d2-manage-unavailable">{t('m.manage.not_available_yet')}</p>
@@ -195,6 +198,14 @@
   .mh.mobile {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
+  }
+  .mh.single {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  /* The sidebar already shows the attribute lists: no second set of tabs */
+  .notabs :global(pngx-document-attributes > .nav-underline) {
+    display: none;
   }
   .sub {
     padding: var(--d2-s3) var(--d2-s2);

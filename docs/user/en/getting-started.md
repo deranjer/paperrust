@@ -33,7 +33,7 @@ design); if you want the familiar paperless-ngx look, choose the classic interfa
    - **Switched from paperless-ngx:** log in with your existing users and passwords.
    - **Desktop app connected to a server:** log in with your account on that server; accounts are
      managed by the server.
-2. The **tour** (user menu → *Start tour*) shows the most important places. Under *Settings* you
+2. The **tour** (signpost at the top) shows the most important places. Under *Settings* you
    choose language, date format and display.
 3. Create the main ordering objects ([terms](usage.md#terms-and-definitions)):
    - **correspondents** – who a document is from (bank, insurer, …),

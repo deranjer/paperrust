@@ -8,7 +8,7 @@
   import '../../styles/global.scss'
   import '../manage/classic.css'
   import type { Component } from 'svelte'
-  import { t, msg } from '../../lib/i18n'
+  import { t, msg, tRich } from '../../lib/i18n'
   import { router } from '../../router.svelte'
   import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
@@ -16,7 +16,7 @@
   import Icon from '../components/Icon.svelte'
   import { ui } from '../stores/ui.svelte'
   import { SYMBOL } from '../lib/icons'
-  import type { Density, ThemeMode } from '../lib/theme'
+  import { TOUR_BUTTON_KEY, tourButtonOf, type Density, type ThemeMode } from '../lib/theme'
   import { DESIGN_KEY, designOf } from '../../lib/design-switch'
   import { settingsTab, DOC_SUBTABS, type SettingsTab } from './tabs'
   import { foldersEnabled } from '../api/folders'
@@ -63,6 +63,18 @@
       savingFolders = false
     }
   }
+  // Tour button in the top bar (per user, on by default)
+  async function setTourButton(on: boolean) {
+    const { setSetting, storeSettings } = await import('../../stores/settingsSave.svelte')
+    setSetting(TOUR_BUTTON_KEY, on)
+    try {
+      await storeSettings()
+    } catch {
+      setSetting(TOUR_BUTTON_KEY, !on)
+      toastService.showError(t('m.settings.could_not_save'))
+    }
+  }
+  const LINKS: Record<string, string> = { START_LINK: 'https://github.com/paperless-ngx/paperless-ngx', START_LINK_1: 'https://www.gnu.org/licenses/gpl-3.0.html' }
   async function setDensity(d: Density) {
     try {
       await ui.setDensity(d)
@@ -110,6 +122,7 @@
     { k: 'notifications', path: 'settings/notifications', label: msg('common.notifications') },
     { k: 'account', path: 'settings/account', label: msg('common.account') },
     { k: 'ai', path: 'settings/ai', label: msg('m.ai_settings.tab') },
+    { k: 'about', path: 'settings/about', label: msg('m.settings.about') },
   ]
   const ACCOUNT_ITEMS = [msg('common.password'), msg('dialog.user.two_factor_authentication'), msg('m.settings.devices_tokens'), msg('common.email')]
   const classicPane = $derived(active === 'documents' || active === 'notifications')
@@ -163,6 +176,11 @@
           <p class="d2-muted">{t('m.folders.setting_hint')}</p>
           <label class="d2-check"><input type="checkbox" checked={foldersOn} disabled={!canSave || savingFolders} onchange={(e) => setFolders(e.currentTarget.checked)} id="d2-set-folders-on" />{t('m.folders.setting_switch')}</label>
         </section>
+        <section class="card" aria-labelledby="d2-set-tour">
+          <h2 id="d2-set-tour">{t('m.settings.tour_button_title')}</h2>
+          <p class="d2-muted">{t('m.settings.tour_button_hint')}</p>
+          <label class="d2-check"><input type="checkbox" checked={tourButtonOf(session.settings)} disabled={!canSave} onchange={(e) => setTourButton(e.currentTarget.checked)} id="d2-set-tour-on" />{t('m.settings.tour_button_switch')}</label>
+        </section>
         <section class="card" aria-labelledby="d2-set-lang">
           <h2><label id="d2-set-lang" for="d2-language">{t('common.language')}</label></h2>
           <select id="d2-language" class="d2-select lang" value={language} disabled={!canSave || savingLang || !languages.length} onchange={(e) => setLanguage(e.currentTarget.value)}>
@@ -190,6 +208,14 @@
     {:else if active === 'ai'}
       <div class="own">
         {#if AiSettings}{@const A = AiSettings}<A />{:else}<p class="d2-muted" aria-busy="true">{t('common.loading')}</p>{/if}
+      </div>
+    {:else if active === 'about'}
+      <div class="own">
+        <section class="card" aria-labelledby="d2-set-about">
+          <h2 id="d2-set-about">{t('m.settings.about')}</h2>
+          <p><a href="https://github.com/paperrust/paperrust" target="_blank" rel="noopener noreferrer">PaperRust v{session.get(SETTINGS_KEYS.VERSION)}</a></p>
+          <p class="d2-muted">{#each tRich('common.paperrust_based_paperless_ngx') as s}{#if s.tag}<a href={LINKS[s.tag]} target="_blank" rel="noopener noreferrer">{s.text}</a>{:else}{s.text}{/if}{/each}</p>
+        </section>
       </div>
     {:else if active === 'account'}
       <div class="own">

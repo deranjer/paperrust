@@ -35,3 +35,10 @@ export function densityOf(settings: Record<string, any> | null | undefined): Den
 export function applyDensity(d: Density, doc: Document = document) {
   doc.documentElement.setAttribute('data-density', d)
 }
+
+/** Tour button in the top bar: shown unless switched off (Settings → Appearance), per user */
+export const TOUR_BUTTON_KEY = 'paperrust:tour_button'
+export function tourButtonOf(settings: Record<string, any> | null | undefined): boolean {
+  const v = settings?.paperrust?.tour_button
+  return v !== false && v !== 'false'
+}

@@ -34,7 +34,7 @@ eigen (PaperRust-Design); wer die gewohnte Ansicht von paperless-ngx möchte, w�
    - **Umstieg von paperless-ngx:** mit den bisherigen Benutzern und Passwörtern anmelden.
    - **Desktop-App mit einem Server verbunden:** mit Ihrem Konto dieses Servers anmelden; Konten
      verwaltet der Server.
-2. Der **Rundgang** (Benutzermenü → *Rundgang starten*) zeigt die wichtigsten Stellen. Unter
+2. Der **Rundgang** (Wegweiser oben) zeigt die wichtigsten Stellen. Unter
    *Einstellungen* wählen Sie Sprache, Datumsformat und Darstellung.
 3. Die wichtigsten Ordnungsbegriffe anlegen ([Begriffe](usage.md#terms-and-definitions)):
    - **Korrespondenten** – von wem ein Dokument stammt (Bank, Versicherung …),

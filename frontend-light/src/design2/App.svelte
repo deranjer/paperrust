@@ -129,7 +129,7 @@
         go('assistant')
         break
       case 'go-manage':
-        go('attributes/tags')
+        go('savedviews')
         break
       case 'go-settings':
         go('settings')
@@ -177,7 +177,7 @@
 <svelte:window {onkeydown} />
 
 <a class="d2-skip" href="#d2-main">{t('m.app.skip_content')}</a>
-<div class="d2-app" class:mobile={ui.mobile} class:compact={ui.rail}>
+<div class="d2-app" class:mobile={ui.mobile} class:compact={ui.rail} style:--d2-nav-w="{ui.navWidth}px">
   <Header />
   <div class="d2-body">
     <Nav />
@@ -244,6 +244,14 @@
     outline: none;
     display: flex;
     flex-direction: column;
+    /* top bar and sidebar are one surface; the content lies on it as a sheet */
+    border-top: 1px solid var(--d2-border);
+    border-left: 1px solid var(--d2-border);
+    border-top-left-radius: var(--d2-r2);
+  }
+  .mobile .d2-main {
+    border-left: 0;
+    border-radius: 0;
   }
   .d2-main > :global(*) {
     flex: 1 1 auto;

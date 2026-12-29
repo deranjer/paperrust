@@ -61,7 +61,7 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
   Gewichte 400/500/600/700.
 - **Abstände:** 4-px-Raster `--d2-s1…s6` = 4/8/12/16/24/32. **Radien:** 6 (Bedienelemente), 10 (Karten/Panes),
   Pille (Chips).
-- **Maße:** Kopfleiste 52, Navigation 232 (Symbolleiste 64), Liste 380, Metadaten 340, Bedienelement 32,
+- **Maße:** Kopfleiste 52, Navigation 200, einstellbar 160–360 (Symbolleiste 64), Liste 380, Metadaten 340, Bedienelement 32,
   Mobile Reiterleiste 56 px.
 - **Bausteine (global, `styles/base.css`):** `.d2-btn` (`primary`, `ghost`, `danger`, `icon`, `sm`),
   `.d2-input/-select/-textarea`, `.d2-label`, `.d2-check`, `.d2-chip`, `.d2-badge`, `.d2-pane`,
@@ -76,13 +76,15 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 ## 3. Layout-Regeln „nichts scrollt als Ganzes“
 
 1. `html, body { height: 100%; overflow: hidden }`; Rahmen = Grid `52px | 1fr` (mobil `52px | 1fr | 56px`) in
-   `100dvh`. Kopfleiste und Navigation sind fest – Inhalte darunter verschieben sie nie.
+   `100dvh`. Kopfleiste und Navigation bilden eine gemeinsame Fläche (`--d2-bg`), der Inhalt liegt als Blatt
+   darauf; beide sind fest – Inhalte darunter verschieben sie nie.
 2. Jeder Bereich füllt `#d2-main` und teilt sich in **Panes** mit `min-height: 0`. Gescrollt wird nur in
    Elementen mit `.d2-scroll` (Dokumentliste, Metadaten-Reiter, Vorschau, Zeitstrahl-Bahnen, Gesprächsverlauf,
    klassischer Baustein in der Verwaltung). Kopfzeilen von Panes (`.d2-pane-head`) bleiben stehen.
 3. Menüs/Auswahllisten sind `position: fixed` am Auslöser (kein Abschneiden in scrollenden Panes), Dialoge
    erscheinen als Seitenblatt rechts (eigene und – per `classic.css` – die der klassischen Bausteine).
-4. Breakpoints: ≥ 1100 px Navigation mit Text; 768–1099 px Navigation als Symbolleiste; < 768 px Navigation als
+4. Breakpoints: ≥ 1100 px Navigation mit Text; 768–1099 px Navigation als Symbolleiste (vorübergehend
+   aufklappbar); < 768 px Navigation als
    Schublade + untere Reiterleiste, Arbeitsplatz zeigt **entweder** Liste **oder** Dokument (Zurück-Knopf),
    Dokument mit Reitern Vorschau/Details/Notizen/Verlauf/Inhalt. Das Dokument-Pane schaltet ab < 760 px
    eigener Breite auf Reiter um (Vorschau als Reiter).
@@ -93,7 +95,7 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 
 | # | Route (`/rs/app/m/…`) | Inhalt |
 |---|---|---|
-| 4.1 | Rahmen | Logo, Suchfeld = Befehlspalette (Ctrl+K), Hochladen (Fortschritt), Glocke (Meldungen), Benutzermenü (Hell/Dunkel/System, Umschalter, Tastenkürzel, Einstellungen, Abmelden); Navigation: Übersicht, Posteingang (Zähler), Alle Dokumente (Zähler), Assistent, gespeicherte Ansichten der Seitenleiste (Zähler), Schnellfilter (ohne Korrespondent/Typ/Tags, diesen Monat), unten Verwaltung, Einstellungen; Ablegen von Dateien überall |
+| 4.1 | Rahmen | Oben: Logo, Einklapp-Knopf an der Ecke zur Navigation, Suchfeld = Befehlspalette (Ctrl+K), Hochladen (Fortschritt), Rundgang (abschaltbar: `paperrust.tour_button`), Dokumentation, Glocke (Meldungen); Navigation: Übersicht, Posteingang (Zähler), Alle Dokumente (Zähler), Assistent, gespeicherte Ansichten der Seitenleiste (Zähler), Schnellfilter (ohne Korrespondent/Typ/Tags, diesen Monat), Attribute (aufklappbar: Tags, Korrespondenten, Dokumenttypen, Speicherpfade, Felder), Verwaltung, unten Benutzermenü (`UserMenu`: Profil, Hell/Dunkel/System, Tastenkürzel, Umschalter, Über PaperRust, Abmelden) und Einstellungen; Breite am Rand ziehbar, Breite/eingeklappt/Attribute je Browser gespeichert (`lib/navrail.ts`); Ablegen von Dateien überall |
 | 4.2 | `documents`, `inbox`, `view/:id` (+`/:doc`) | **Arbeitsplatz** (Konzept A): Liste mit Suche Titel & Inhalt, Filter-Chips Tags/Korrespondent/Typ/Speicherpfad (mehrfach, „nicht zugewiesen“), Zeitraum, Sortierung; URL-Parameter wie die klassische Liste (`text`, `tags__id__all`, `correspondent__id__in`, `…__isnull`, `created__date__gte`, `sort`, `reverse`); fortlaufendes Nachladen (50 je Seite); Auswahl (Kästchen, Shift/Strg-Klick, `x`, Ctrl+A = alle Treffer) und **Massenaktionen** (Tag hinzu/weg, Korrespondent, Typ, ZIP-Download, Löschen mit Bestätigung) über v1 `bulk_edit`/`bulk_download`. Regeln aus Ansichten/Schnellfiltern, die die Leiste nicht einzeln zeigt, erscheinen als „+n Regeln“ |
 | 4.3 | `documents/:id` | Dokument rechts: Vorschau (pdf.js-Baustein der Light-UI, nachgeladen; Bild; Text; sonst Vorschaubild) mit Seite/Zoom; **Metadaten inline mit Autosave**: Titel, Datum, ASN, Korrespondent, Typ, Speicherpfad, Tags, Custom Fields (Text/Zahl/Datum/Ja-Nein/Auswahl/URL/Betrag/Langtext anlegen, ändern, entfernen); nur die geänderten Felder, **über API v2 mit `If-Match`** (UUID/rev per `POST /documents/query` mit Datum + Titel und Vergleich der `legacy_id` ermittelt, Referenzen über die v2-Objektlisten in UUIDs übersetzt; `api/v2docs.ts`), sonst – v2 nicht erreichbar, Dokument nicht gefunden, Dokumentverknüpfungs-Feld – v1-PATCH; 412 → „Dieses Dokument wurde inzwischen anderswo geändert“ + „Neu laden“; Text 700 ms entprellt + beim Verlassen, Auswahlfelder sofort, höchstens eine Anfrage gleichzeitig, Status „Speichert…/Gespeichert/Nicht gespeichert – Erneut versuchen“ (`lib/autosave.ts`); Reiter Notizen (anlegen/löschen), Verlauf (Audit-Log), Inhalt; Kopf: Herunterladen, „in klassischer Oberfläche öffnen“, Löschen, Schließen. Schreibschutz bei fehlendem Recht |
 | 4.4 | `dashboard` | **Übersicht** (Konzept D): „Demnächst“ (`GET /timeline/upcoming?days=60&overdue_days=30`; Karten mit Resttagen/Überfällig, Art, Betrag, „Erledigt“, „7 Tage zurückstellen“ → `PUT /timeline/items/{id}/state`) und Jahres-Zeitstrahl (`GET /timeline?from&to`): Bahnen je Lebensbereich (+ „Sonstiges“), Monatsachse, Heute-Linie, Fristen als Raute, Laufzeiten/Garantien als Balken (`span`), Dokumentdaten als Punkt (zuschaltbar), Klick → Dokument; Jahr vor/zurück. Ohne Backend: Hinweis + „Demo ansehen“ |
