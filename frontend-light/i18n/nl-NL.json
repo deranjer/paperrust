@@ -1406,6 +1406,7 @@
   "m.app.move_in_list_focused": "Door de lijst bewegen (als die actief is)",
   "m.app.next_document": "Volgend document",
   "m.app.next_tab": "Volgend tabblad",
+  "m.app.load_failed": "Deze pagina kon niet worden geladen. Mogelijk is PaperRust bijgewerkt of is de verbinding verbroken. Laad opnieuw om door te gaan.",
   "m.app.page_not_available_in": "Deze pagina is niet beschikbaar in het PaperRust-ontwerp.",
   "m.app.previous_document": "Vorig document",
   "m.app.previous_tab": "Vorig tabblad",

@@ -1406,6 +1406,7 @@
   "m.app.move_in_list_focused": "Pohyb v seznamu (když je aktivní)",
   "m.app.next_document": "Další dokument",
   "m.app.next_tab": "Další karta",
+  "m.app.load_failed": "Tuto stránku se nepodařilo načíst. PaperRust mohl být aktualizován nebo se přerušilo spojení. Pokračujte opětovným načtením.",
   "m.app.page_not_available_in": "Tato stránka není v designu PaperRust k dispozici.",
   "m.app.previous_document": "Předchozí dokument",
   "m.app.previous_tab": "Předchozí karta",

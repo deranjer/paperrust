@@ -1,4 +1,4 @@
-<!-- Upload list at the bottom left: progress per file (upload 0–20 %, processing 20–100 %), result with link. -->
+<!-- Upload list, bottom right in the stack of App.svelte: progress per file (upload 0–20 %, processing 20–100 %), result with link. -->
 <script lang="ts">
   import { t } from '../../lib/i18n'
   import { router } from '../../router.svelte'
@@ -43,21 +43,16 @@
 
 <style>
   .tray {
-    position: fixed;
-    left: var(--d2-s4);
-    bottom: var(--d2-s4);
-    z-index: 70;
-    width: min(360px, calc(100vw - 32px));
+    flex: 0 1 auto;
+    min-height: 0;
     max-height: 50vh;
+    pointer-events: auto;
     display: flex;
     flex-direction: column;
     border: 1px solid var(--d2-border);
     border-radius: var(--d2-r2);
     background: var(--d2-surface);
     box-shadow: var(--d2-shadow-2);
-  }
-  :global(.mobile) ~ .tray {
-    bottom: calc(var(--d2-tabbar-h) + 8px);
   }
   .head {
     display: flex;

@@ -1406,6 +1406,7 @@
   "m.app.move_in_list_focused": "Flytta i listan (när den har fokus)",
   "m.app.next_document": "Nästa dokument",
   "m.app.next_tab": "Nästa flik",
+  "m.app.load_failed": "Sidan kunde inte läsas in. PaperRust kan ha uppdaterats eller så bröts anslutningen. Läs in igen för att fortsätta.",
   "m.app.page_not_available_in": "Den här sidan är inte tillgänglig i PaperRust-designen.",
   "m.app.previous_document": "Föregående dokument",
   "m.app.previous_tab": "Föregående flik",

@@ -1,4 +1,4 @@
-<!-- Short messages at the bottom right (shared toastService of the Light UI). -->
+<!-- Short messages, bottom right in the stack of App.svelte (shared toastService of the Light UI). -->
 <script lang="ts">
   import { t } from '../../lib/i18n'
   import { toastService, type Toast } from '../../stores/toasts.svelte'
@@ -36,18 +36,10 @@
 
 <style>
   .toasts {
-    position: fixed;
-    right: var(--d2-s4);
-    bottom: var(--d2-s4);
-    z-index: 80;
+    flex: none;
     display: flex;
     flex-direction: column;
     gap: var(--d2-s2);
-    width: min(380px, calc(100vw - 32px));
-    pointer-events: none;
-  }
-  :global(.mobile) ~ .toasts {
-    bottom: calc(var(--d2-tabbar-h) + 8px);
   }
   .toast {
     display: flex;

@@ -1406,6 +1406,7 @@
   "m.app.move_in_list_focused": "Mover na lista (quando em foco)",
   "m.app.next_document": "Próximo documento",
   "m.app.next_tab": "Próxima aba",
+  "m.app.load_failed": "Não foi possível carregar esta página. O PaperRust pode ter sido atualizado ou a conexão foi perdida. Recarregue para continuar.",
   "m.app.page_not_available_in": "Esta página não está disponível no design PaperRust.",
   "m.app.previous_document": "Documento anterior",
   "m.app.previous_tab": "Aba anterior",

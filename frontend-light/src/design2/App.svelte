@@ -68,7 +68,22 @@
     if (loaded[k] || !LAZY[k]) return
     // lazily loaded areas (classic components) need the full language file
     Promise.all([LAZY[k](), k === 'manage' || k === 'settings' || k === 'automation' ? fullLocale() : null]).then(([m]) => (loaded[k] = m.default))
+      .catch(() => (failed[k] = true))
   }
+  // A tab that was open during an update asks for files that no longer exist (also: connection lost). The browser
+  // does not ask for them again, only reloading the page helps. Not done unasked: uploads or input would be lost.
+  const failed = $state<Record<string, boolean>>({})
+  const reload = () => location.reload()
+  onMount(() => {
+    let last = 0
+    const on = () => {
+      if (current !== 'workspace' && !loaded[current]) return // message in place of the page
+      if (Date.now() - last > 1000) toastService.show({ content: t('m.app.load_failed'), level: 'error', delay: 30000, actionName: t('common.reload'), action: reload })
+      last = Date.now()
+    }
+    addEventListener('vite:preloadError', on)
+    return () => removeEventListener('vite:preloadError', on)
+  })
   $effect(() => {
     if (current !== 'workspace') load(current)
   })
@@ -193,6 +208,12 @@
       {:else if loaded[current]}
         {@const C = loaded[current]}
         <C />
+      {:else if failed[current]}
+        <div class="d2-empty" role="alert" id="d2-load-failed">
+          <Icon name="exclamation-triangle" size="2rem" />
+          <p>{t('m.app.load_failed')}</p>
+          <button class="d2-btn primary" onclick={reload}>{t('common.reload')}</button>
+        </div>
       {:else}
         <div class="d2-empty" aria-busy="true">{t('common.loading')}</div>
       {/if}
@@ -201,10 +222,13 @@
   {#if ui.mobile}<TabBar />{/if}
 </div>
 <DropZone />
-<Toasts />
-{#if loaded.tray && consumerStatus.consumerStatus.length}
-  {@const T = loaded.tray}<T />
-{/if}
+<!-- Notifications: one stack at the bottom right, messages above the upload list -->
+<div class="notices" class:mobile={ui.mobile}>
+  <Toasts />
+  {#if loaded.tray && consumerStatus.consumerStatus.length}
+    {@const T = loaded.tray}<T />
+  {/if}
+</div>
 {#if ui.paletteOpen && loaded.palette}
   {@const P = loaded.palette}<P />
 {/if}
@@ -256,6 +280,23 @@
   .d2-main > :global(*) {
     flex: 1 1 auto;
     min-height: 0;
+  }
+  .notices {
+    position: fixed;
+    right: var(--d2-s4);
+    bottom: var(--d2-s4);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--d2-s2);
+    width: min(380px, calc(100vw - 32px));
+    max-height: calc(100dvh - var(--d2-header-h) - 2 * var(--d2-s4));
+    pointer-events: none;
+  }
+  .notices.mobile {
+    bottom: calc(var(--d2-tabbar-h) + 8px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - var(--d2-header-h) - var(--d2-tabbar-h) - 24px);
   }
   .d2-skip {
     position: fixed;

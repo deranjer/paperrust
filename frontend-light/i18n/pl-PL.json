@@ -1406,6 +1406,7 @@
   "m.app.move_in_list_focused": "Poruszanie po liście (gdy aktywna)",
   "m.app.next_document": "Następny dokument",
   "m.app.next_tab": "Następna karta",
+  "m.app.load_failed": "Nie udało się wczytać tej strony. PaperRust mógł zostać zaktualizowany lub utracono połączenie. Wczytaj ponownie, aby kontynuować.",
   "m.app.page_not_available_in": "Ta strona nie jest dostępna w wyglądzie PaperRust.",
   "m.app.previous_document": "Poprzedni dokument",
   "m.app.previous_tab": "Poprzednia karta",
