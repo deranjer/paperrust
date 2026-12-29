@@ -1,5 +1,6 @@
-<!-- Title bar of a page: name, then a question mark (help) and/or a short subtitle, page-wide actions on the right,
-     a line below. Stays in place, only the content below it scrolls. Filters and paging of a list belong below the
+<!-- Title bar of a page: name, then its short text (with "Learn more") as long as that fits on the line, otherwise
+     the same text behind a question mark; page-wide actions on the right, a line below. Always one line high unless
+     the actions themselves need more. Stays in place, only the content below it scrolls. Filters and paging of a list belong below the
      bar. Actions: d2-btn sm, the one main action primary (docs/DESIGN2.md §2). -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
@@ -7,6 +8,7 @@
   import { docsUrl } from '../../lib/docs-url'
   import Icon from './Icon.svelte'
   import NewTab from './NewTab.svelte'
+  import { fitsBeside, isShort } from '../lib/page-bar-fit'
   let {
     title,
     subtitle = undefined,
@@ -18,7 +20,7 @@
   }: {
     title: string
     subtitle?: string
-    /** Help text (HTML from the language file) */
+    /** Text about the page (HTML from the language file). Shown like `subtitle`, which is plain text. */
     info?: string
     infoLink?: string
     loading?: boolean
@@ -28,6 +30,37 @@
   } = $props()
 
   const uid = $props.id()
+  let bar = $state<HTMLElement>()
+  let note = $state<HTMLElement>()
+  let roomy = $state(false)
+  const inline = $derived(roomy && isShort(info ?? subtitle ?? ''))
+
+  // Is there room for the text? It stays in the page (invisible, without size) so that it can be measured.
+  $effect(() => {
+    const el = bar
+    if (!el || !note) return
+    const text = note
+    const others = () => [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !('note' in c.dataset))
+    const measure = () => {
+      const cs = getComputedStyle(el)
+      const width = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      roomy = fitsBeside(width, text.offsetWidth, others().map((c) => c.offsetWidth), parseFloat(cs.columnGap) || 0)
+      if (inline) open = false
+    }
+    const sizes = new ResizeObserver(measure)
+    const watch = () => {
+      sizes.disconnect()
+      for (const x of [el, text, ...others()]) sizes.observe(x)
+    }
+    // actions or the loading sign come and go
+    const parts = new MutationObserver(watch)
+    parts.observe(el, { childList: true })
+    watch()
+    return () => {
+      sizes.disconnect()
+      parts.disconnect()
+    }
+  })
   let open = $state(false)
   let help = $state<HTMLElement>()
   let trigger = $state<HTMLButtonElement>()
@@ -53,21 +86,28 @@
   }
 </script>
 
-<header class="d2-pane-head d2-pagebar">
+{#snippet more()}
+  {#if infoLink}<a href={docsUrl(infoLink)} target="_blank" rel="noopener noreferrer">{t('common.read_more')}<NewTab /></a>{/if}
+{/snippet}
+{#snippet words()}{#if info}{@html info}{:else}{subtitle}{/if}{/snippet}
+
+<header class="d2-pane-head d2-pagebar" bind:this={bar}>
   <h1>{title}</h1>
-  {#if info}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <span class="help" bind:this={help} {onkeydown}>
-      <button type="button" class="d2-btn ghost sm icon" bind:this={trigger} title={t('common.whats')} aria-label={t('common.whats')} aria-expanded={open} aria-controls={open ? `${uid}-help` : undefined} onclick={() => (open = !open)}><Icon name="question-circle" /></button>
-      {#if open}
-        <div class="pop" id="{uid}-help" role="note">
-          <p>{@html info}</p>
-          {#if infoLink}<a href={docsUrl(infoLink)} target="_blank" rel="noopener noreferrer">{t('common.read_more')}<NewTab /></a>{/if}
-        </div>
-      {/if}
-    </span>
+  {#if info || subtitle}
+    <div class="sub" class:off={!inline} aria-hidden={!inline} data-note><span bind:this={note}>{@render words()} {@render more()}</span></div>
+    {#if !inline}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <span class="help" data-note bind:this={help} {onkeydown}>
+        <button type="button" class="d2-btn ghost sm icon" bind:this={trigger} title={t('common.whats')} aria-label={t('common.whats')} aria-expanded={open} aria-controls={open ? `${uid}-help` : undefined} onclick={() => (open = !open)}><Icon name="question-circle" /></button>
+        {#if open}
+          <div class="pop" id="{uid}-help" role="note">
+            <p>{@render words()}</p>
+            {@render more()}
+          </div>
+        {/if}
+      </span>
+    {/if}
   {/if}
-  {#if subtitle}<span class="sub" title={subtitle}>{subtitle}</span>{/if}
   {@render extra?.()}
   {#if loading}<span class="spin" role="status"><span class="d2-sr">{t('common.loading')}</span></span>{/if}
   {#if children}<div class="acts">{@render children()}</div>{/if}
@@ -111,13 +151,28 @@
     margin-top: var(--d2-s2);
   }
   .sub {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
+    flex: none;
     color: var(--d2-text-3);
     font-size: var(--d2-fs-sm);
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .sub a:hover {
+    color: var(--d2-text);
+  }
+  .sub span {
+    display: inline-block;
+  }
+  .sub a {
+    margin-left: var(--d2-s1);
+    color: inherit;
+  }
+  /* only there to be measured */
+  .sub.off {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
   .acts {
     display: flex;
@@ -139,14 +194,6 @@
   @keyframes spin {
     to {
       transform: rotate(360deg);
-    }
-  }
-  @media (max-width: 767.98px) {
-    /* subtitle in its own row below name and actions */
-    .sub {
-      order: 1;
-      flex-basis: 100%;
-      white-space: normal;
     }
   }
 </style>
