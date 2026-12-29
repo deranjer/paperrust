@@ -260,9 +260,11 @@
     gap: 2px;
     flex: none;
     padding: 0 var(--d2-s2);
-    border-bottom: 1px solid var(--d2-border);
+    /* line drawn inside, the active tab's underline covers it: anything below the row would make it scroll vertically */
+    box-shadow: inset 0 -1px var(--d2-border);
     background: var(--d2-surface);
     overflow-x: auto;
+    overflow-y: hidden;
   }
   [role='tab'] {
     position: relative;
@@ -284,7 +286,7 @@
     position: absolute;
     left: 8px;
     right: 8px;
-    bottom: -1px;
+    bottom: 0;
     height: 2px;
     background: var(--d2-accent);
   }
