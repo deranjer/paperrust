@@ -11,6 +11,7 @@
   import { listAllOf, patchOf } from '../../api/admin'
   import Icon from '../components/Icon.svelte'
   import Menu from '../components/Menu.svelte'
+  import PageBar from '../components/PageBar.svelte'
   import { onCommand } from '../lib/bus'
   import { loadRoles, resolveRoles, type Resolved } from '../api/roles'
   import { classify, userAccess, type RolesInfo } from './roles'
@@ -151,15 +152,14 @@
 
 <div class="ad-page" class:with-panel={!!sel}>
   <div class="ad-main">
-    <div class="ad-head">
-      <h1>{t('common.users_groups')}</h1>
-      {#if meSuper}<a class="d2-btn" href={router.href('roles')} onclick={(e) => { e.preventDefault(); router.navigate('roles') }}><Icon name="person-badge" />{t('m.admin.roles')}</a>{/if}
+    <PageBar title={t('common.users_groups')} info={t('admin.users.create_delete_edit_users')} infoLink="usage/#users-and-groups">
+      {#if meSuper}<a class="d2-btn ghost sm" href={router.href('roles')} onclick={(e) => { e.preventDefault(); router.navigate('roles') }}><Icon name="person-badge" />{t('m.admin.roles')}</a>{/if}
       {#if tab === 'users' && session.can('add', 'user')}
-        <button type="button" class="d2-btn primary" onclick={() => open('users', null)}><Icon name="plus-lg" />{t('m.admin.add_user')}</button>
+        <button type="button" class="d2-btn primary sm" onclick={() => open('users', null)}><Icon name="plus-lg" />{t('m.admin.add_user')}</button>
       {:else if tab === 'groups' && session.can('add', 'group')}
-        <button type="button" class="d2-btn primary" onclick={() => open('groups', null)}><Icon name="plus-lg" />{t('m.admin.add_group')}</button>
+        <button type="button" class="d2-btn primary sm" onclick={() => open('groups', null)}><Icon name="plus-lg" />{t('m.admin.add_group')}</button>
       {/if}
-    </div>
+    </PageBar>
     <div class="ad-tools">
       <div class="ad-tabs" role="tablist" aria-label={t('common.users_groups')}>
         {#if canViewUsers}<button type="button" role="tab" id="ad-tab-users" class="ad-tab" aria-selected={tab === 'users'} aria-controls="ad-list" tabindex={tab === 'users' ? 0 : -1} onclick={() => setTab('users')} onkeydown={tabKey}>{t('common.users')}</button>{/if}

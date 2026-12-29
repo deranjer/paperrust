@@ -12,6 +12,7 @@
   import { assistant as chat, type Msg } from './chat.svelte'
   import { idSelectionQuery } from '../lib/filters'
   import Icon from '../components/Icon.svelte'
+  import PageBar from '../components/PageBar.svelte'
 
   let q = $state(new URLSearchParams(router.query).get('q') ?? '')
   let scroller: HTMLDivElement
@@ -119,12 +120,10 @@
     </aside>
   {/if}
   <section class="chat" aria-label={t('common.assistant')}>
-    <header class="d2-pane-head">
-      <h1><Icon name="stars" /> {t('common.assistant')}</h1>
+    <PageBar title={t('common.assistant')}>
       {#if mockEnabled()}<span class="d2-chip demo">{t('common.demo_data')}</span>{/if}
-      <span class="grow"></span>
       {#if ui.mobile}<button class="d2-btn ghost sm" onclick={newChat}><Icon name="plus-lg" />{t('m.assistant.new')}</button>{/if}
-    </header>
+    </PageBar>
     <div class="msgs d2-scroll" bind:this={scroller} aria-live="polite" aria-busy={chat.busy} id="d2-chat-log">
       {#if chat.msgs.length === 0}
         <div class="intro">
@@ -284,14 +283,6 @@
   }
   .chat .d2-pane-head {
     background: var(--d2-surface);
-  }
-  .chat h1 {
-    display: flex;
-    align-items: center;
-    gap: var(--d2-s2);
-  }
-  .grow {
-    flex: 1;
   }
   .demo {
     background: var(--d2-warn-soft);

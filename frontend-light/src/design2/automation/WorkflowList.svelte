@@ -8,6 +8,7 @@
   import { session } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import Icon from '../components/Icon.svelte'
+  import PageBar from '../components/PageBar.svelte'
   import Menu from '../components/Menu.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
   import Gallery from './Gallery.svelte'
@@ -133,14 +134,12 @@
 </script>
 
 <div class="au-page">
-  <div class="au-head">
-    <h1>{t('common.workflows')}</h1>
+  <PageBar title={t('common.workflows')} info={t('m.auto.list_intro')} infoLink="usage/#workflows">
     {#if canAdd}
-      <button type="button" class="d2-btn primary" id="au-new" onclick={() => (galleryOpen = true)}><Icon name="plus-lg" />{t('m.auto.new_workflow')}</button>
+      <button type="button" class="d2-btn primary sm" id="au-new" onclick={() => (galleryOpen = true)}><Icon name="plus-lg" />{t('m.auto.new_workflow')}</button>
     {/if}
-  </div>
+  </PageBar>
   <div class="au-body d2-scroll au-cq">
-    <p class="au-lead">{t('m.auto.list_intro')}</p>
     {#if failed}
       <div class="au-banner danger" role="alert">{t('m.auto.load_failed')} <button type="button" class="d2-btn sm" onclick={load}>{t('m.auto.retry')}</button></div>
     {:else if items === null}

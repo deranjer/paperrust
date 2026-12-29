@@ -9,6 +9,7 @@
   import { toastService } from '../../stores/toasts.svelte'
   import Icon from '../components/Icon.svelte'
   import Menu from '../components/Menu.svelte'
+  import PageBar from '../components/PageBar.svelte'
   import { onCommand } from '../lib/bus'
   import { loadRoles, RolesError, setRoleMode } from '../api/roles'
   import { activeRoles, rolePerms, sortRoles, summarize, type Role, type RoleMode, type RolesInfo } from './roles'
@@ -77,11 +78,10 @@
 
 <div class="ad-page" class:with-panel={!!sel}>
   <div class="ad-main">
-    <div class="ad-head">
-      <h1>{t('m.admin.roles')}</h1>
-      <a class="d2-btn ghost" href={router.href('usersgroups')} onclick={(e) => { e.preventDefault(); router.navigate('usersgroups') }}><Icon name="people" />{t('common.users_groups')}</a>
-      {#if custom}<button type="button" class="d2-btn primary" onclick={() => open(null)}><Icon name="plus-lg" />{t('m.admin.add_role')}</button>{/if}
-    </div>
+    <PageBar title={t('m.admin.roles')}>
+      <a class="d2-btn ghost sm" href={router.href('usersgroups')} onclick={(e) => { e.preventDefault(); router.navigate('usersgroups') }}><Icon name="people" />{t('common.users_groups')}</a>
+      {#if custom}<button type="button" class="d2-btn primary sm" onclick={() => open(null)}><Icon name="plus-lg" />{t('m.admin.add_role')}</button>{/if}
+    </PageBar>
 
     <div class="d2-scroll ad-list">
       {#if !meSuper}

@@ -114,20 +114,6 @@
   min-height: 0;
   height: 100%;
 }
-.au-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--d2-s2);
-  padding: var(--d2-s3) var(--d2-s4);
-  border-bottom: 1px solid var(--d2-border);
-}
-.au-head h1 {
-  margin: 0 auto 0 0;
-  font-size: var(--d2-fs-xl);
-  font-weight: 600;
-  line-height: 1.25;
-}
 .au-body {
   flex: 1;
   min-height: 0;
@@ -391,13 +377,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--d2-s2);
-  padding: var(--d2-s2) var(--d2-s4);
+  padding: var(--d2-s2) var(--d2-s4) 7px; /* 48px with the line, like the title bar of the other pages */
   border-bottom: 1px solid var(--d2-border);
 }
 .au-name {
   flex: 1 1 220px;
   min-width: 0;
-  height: 36px;
+  height: var(--d2-control-h);
   padding: 0 var(--d2-s2);
   border: 1px solid transparent;
   border-radius: var(--d2-r1);

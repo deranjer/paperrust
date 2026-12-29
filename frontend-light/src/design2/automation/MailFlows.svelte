@@ -8,6 +8,7 @@
   import { toastService } from '../../stores/toasts.svelte'
   import { api } from '../../api/client'
   import Icon from '../components/Icon.svelte'
+  import PageBar from '../components/PageBar.svelte'
   import { listMailFlows, type MailFlowListItem } from './api'
   import { auto } from './store.svelte'
 
@@ -44,12 +45,10 @@
 </script>
 
 <div class="au-page">
-  <div class="au-head">
-    <h1>{t('m.auto.mail_title')}</h1>
-    {#if canAddRule}<a class="d2-btn primary" id="au-mail-new" href={router.href('automation/mail/new')}><Icon name="plus-lg" />{t('m.auto.mail.new_flow')}</a>{/if}
-  </div>
+  <PageBar title={t('m.auto.mail_title')} info={t('m.auto.mail.intro')} infoLink="usage/#incoming-mail">
+    {#if canAddRule}<a class="d2-btn primary sm" id="au-mail-new" href={router.href('automation/mail/new')}><Icon name="plus-lg" />{t('m.auto.mail.new_flow')}</a>{/if}
+  </PageBar>
   <div class="au-body d2-scroll">
-    <p class="au-lead">{t('m.auto.mail.intro')}</p>
     {#if failed}
       <div class="au-banner danger" role="alert">{t('m.auto.load_failed')} <button type="button" class="d2-btn sm" onclick={load}>{t('m.auto.retry')}</button></div>
     {/if}

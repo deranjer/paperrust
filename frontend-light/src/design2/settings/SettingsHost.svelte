@@ -7,13 +7,15 @@
   import 'bootstrap/dist/css/bootstrap.css'
   import '../../styles/global.scss'
   import '../manage/classic.css'
-  import type { Component } from 'svelte'
+  import { setContext, type Component } from 'svelte'
   import { t, msg, tRich } from '../../lib/i18n'
   import { router } from '../../router.svelte'
   import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import ModalHost from '../../components/common/confirm-dialog/ModalHost.svelte'
+  import { PAGE_BAR, PageBarSlot } from '../../lib/page-bar.svelte'
   import Icon from '../components/Icon.svelte'
+  import PageBar from '../components/PageBar.svelte'
   import { ui } from '../stores/ui.svelte'
   import { SYMBOL } from '../lib/icons'
   import { TOUR_BUTTON_KEY, tourButtonOf, type Density, type ThemeMode } from '../lib/theme'
@@ -125,10 +127,14 @@
     { k: 'about', path: 'settings/about', label: msg('m.settings.about') },
   ]
   const ACCOUNT_ITEMS = [msg('common.password'), msg('dialog.user.two_factor_authentication'), msg('m.settings.devices_tokens'), msg('common.email')]
+  // Actions of the classic component (tabs Documents and Notifications) are in the title bar
+  const bar = new PageBarSlot()
+  setContext(PAGE_BAR, bar)
   const classicPane = $derived(active === 'documents' || active === 'notifications')
 </script>
 
 <div class="sh">
+  <PageBar title={t('common.settings')} info={t('admin.settings.options_customize_appearance_notifications')} children={bar.content?.children} />
   <div class="tabsbar" role="tablist" aria-label={t('common.settings')}>
     {#each TABS as x (x.k)}
       <a role="tab" href={router.href(x.path)} aria-selected={active === x.k} class:on={active === x.k} id="d2-set-tab-{x.k}">{t(x.label)}</a>
@@ -253,7 +259,7 @@
     display: flex;
     gap: 2px;
     flex: none;
-    padding: 0 var(--d2-s4);
+    padding: 0 var(--d2-s2);
     border-bottom: 1px solid var(--d2-border);
     background: var(--d2-surface);
     overflow-x: auto;

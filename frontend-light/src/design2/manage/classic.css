@@ -37,6 +37,70 @@ html.d2 body {
 .d2-classic .sticky-top {
   position: static;
 }
+/* Title and actions of the classic components are in the bar of the shell (components/PageBar.svelte) */
+.d2-classic pngx-page-header {
+  display: none;
+}
+/* ... with the look of the shell's own actions: small, without frame, the main action filled */
+html.d2 .d2-pagebar .btn-toolbar {
+  align-items: center;
+  gap: var(--d2-s2);
+}
+/* !important: styles/base.scss colors .btn-outline-primary with !important */
+html.d2 .d2-pagebar .btn.btn-sm {
+  --bar-btn: var(--d2-text);
+  --bar-btn-bg: transparent;
+  --bar-btn-hover: var(--d2-surface-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  margin: 0 !important;
+  padding: 0 var(--d2-s2);
+  border-color: transparent !important;
+  border-radius: var(--d2-r1);
+  background-color: var(--bar-btn-bg) !important;
+  color: var(--bar-btn) !important;
+  font-size: var(--d2-fs-sm);
+  font-weight: 500;
+}
+html.d2 .d2-pagebar .btn.btn-sm:is(:hover, :active, .show):not(:disabled) {
+  background-color: var(--bar-btn-hover) !important;
+}
+html.d2 .d2-pagebar .btn.btn-sm:disabled {
+  opacity: 0.55;
+}
+html.d2 .d2-pagebar .btn.btn-sm[hidden] {
+  display: none;
+}
+html.d2 .d2-pagebar .btn.btn-sm.btn-outline-danger {
+  --bar-btn: var(--d2-danger);
+  --bar-btn-hover: var(--d2-danger-soft);
+}
+html.d2 .d2-pagebar .btn.btn-sm.pr-main-action {
+  --bar-btn: var(--d2-on-accent);
+  --bar-btn-bg: var(--d2-accent);
+  --bar-btn-hover: var(--d2-accent-hover);
+}
+html.d2 .d2-pagebar :is(.input-group-text, .form-control, .form-check-label) {
+  font-size: var(--d2-fs-sm);
+}
+html.d2 .d2-pagebar .input-group {
+  flex-wrap: nowrap;
+  width: auto;
+}
+@media (max-width: 575.98px) {
+  html.d2 .d2-pagebar .input-group:has(.form-check) {
+    flex-wrap: wrap;
+    gap: var(--d2-s2);
+  }
+}
+html.d2 .d2-pagebar .input-group-text {
+  background: none;
+}
+html.d2 .d2-pagebar .form-check {
+  margin: 0 !important;
+  white-space: nowrap;
+}
 /* Dialogs as side sheet on the right, full height */
 html.d2 .modal {
   overflow: hidden;

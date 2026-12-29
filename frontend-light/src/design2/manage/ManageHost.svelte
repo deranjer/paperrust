@@ -6,11 +6,13 @@
   import 'bootstrap/dist/css/bootstrap.css'
   import '../../styles/global.scss'
   import './classic.css'
-  import type { Component } from 'svelte'
+  import { setContext, type Component } from 'svelte'
   import { t, msg } from '../../lib/i18n'
   import { router } from '../../router.svelte'
   import { session } from '../../stores/settings.svelte'
   import ModalHost from '../../components/common/confirm-dialog/ModalHost.svelte'
+  import { PAGE_BAR, PageBarSlot } from '../../lib/page-bar.svelte'
+  import PageBar from '../components/PageBar.svelte'
   import { ui } from '../stores/ui.svelte'
   import { sections } from '../stores/sections.svelte'
   import { SECTION_DEFS } from '../lib/nav-sections'
@@ -69,6 +71,12 @@
     if (denied && visible.length) router.navigate((visible.find((s) => s.area !== 'attributes') ?? visible[0]).path, true)
   })
 
+  // Title bar: the classic components hand over title and actions (PageHeader). Own components bring their own bar;
+  // until a page is loaded its name from the sidebar stands there, so that nothing jumps.
+  const bar = new PageBarSlot()
+  setContext(PAGE_BAR, bar)
+  const title = $derived(current?.path === 'config' ? t('common.configuration') : bar.content?.title || (current ? t(current.label) : ''))
+
   const cache = $state<Record<string, Component<any>>>({})
   $effect(() => {
     const w = view
@@ -82,14 +90,17 @@
 </script>
 
 <div class="mh">
+  {#if current && !(view?.native && cache[view.host])}
+    <PageBar {title} subtitle={bar.content?.subTitle} info={bar.content?.info} infoLink={bar.content?.infoLink} loading={bar.content?.loading} children={bar.content?.children} />
+  {/if}
+  {#if current?.path === 'config'}
+    <div class="subtabs" role="tablist" aria-label={t('common.configuration')}>
+      {#each configTabs as c (c.path)}
+        <a role="tab" href={router.href(c.path)} aria-selected={configActive === c.path} class:on={configActive === c.path}>{t(c.label)}</a>
+      {/each}
+    </div>
+  {/if}
   <div class="d2-scroll pane" class:d2-classic={!view?.native} class:notabs={!ui.rail && !ui.mobile && ui.openGroups.attributes} id="d2-classic-pane">
-    {#if current?.path === 'config'}
-      <div class="subtabs" role="tablist" aria-label={t('common.configuration')}>
-        {#each configTabs as c (c.path)}
-          <a role="tab" href={router.href(c.path)} aria-selected={configActive === c.path} class:on={configActive === c.path}>{t(c.label)}</a>
-        {/each}
-      </div>
-    {/if}
     {#if !visible.length && !current && session.data}
       <p class="d2-muted">{t('m.manage.no_sections')}</p>
     {:else if current && !view}
@@ -122,9 +133,13 @@
 
 <style>
   .mh {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     min-height: 0;
+  }
+  .pane {
+    flex: 1;
   }
   /* The sidebar already shows the attribute lists: no second set of tabs */
   .notabs :global(pngx-document-attributes > .nav-underline) {
@@ -137,9 +152,10 @@
   .subtabs {
     display: flex;
     gap: 2px;
-    margin: calc(-1 * var(--d2-s4)) calc(-1 * var(--d2-s5)) var(--d2-s4);
-    padding: 0 var(--d2-s5);
+    flex: none;
+    padding: 0 var(--d2-s2);
     border-bottom: 1px solid var(--d2-border);
+    background: var(--d2-surface);
   }
   .subtabs a {
     position: relative;
