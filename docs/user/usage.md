@@ -49,7 +49,7 @@ Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
   Doppelklick dort stellt die Standardbreite wieder her.
   Was Sie nicht dürfen, wird nicht angezeigt.
 - **Oben:** der Knopf, der die Navigation auf Symbole einklappt, das Suchfeld (auch mit **Strg + K**, siehe [Globale Suche](#global-search)), der Knopf
-  **Hochladen**, die **Hintergrundaufgaben** (der Punkt blinkt blau, solange Aufgaben laufen oder warten, und ist grün, wenn keine ansteht; ein Klick zeigt, was läuft, was wartet
+  **Hochladen**, die **Hintergrundaufgaben** (ein Punkt blinkt blau, solange Aufgaben laufen oder warten, ein roter bleibt, bis Sie die fehlgeschlagenen Aufgaben ausblenden, kein Punkt heißt: alles in Ordnung; ein Klick zeigt, was läuft, was wartet
   und was zuletzt fertig wurde, alle stehen unter *Verwalten → Aufgaben*), der **Rundgang** (Wegweiser), die Dokumentation (Fragezeichen) und die
   Benachrichtigungen. Auf dem Handy stehen Rundgang und Dokumentation im Benutzermenü.
 - **Arbeitsplatz:** Liste, Vorschau und Angaben stehen nebeneinander. Nur die einzelnen Bereiche

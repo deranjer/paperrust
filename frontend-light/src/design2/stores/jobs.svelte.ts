@@ -1,23 +1,26 @@
-// Running, waiting and recently finished background jobs for the top bar. The server has no push channel for jobs
+// Running, waiting, failed and recently finished background jobs for the top bar. The server has no push channel for jobs
 // (the websocket only reports documents being consumed), so it is asked: often while something runs or the list is
 // open, rarely otherwise, not at all while the page is hidden.
 import { api } from '../../api/client'
 import type { Paged } from '../../api/v1'
-import { recentJobs, sortActive, type Job } from '../lib/jobs'
+import { buttonPips, groupFailed, recentJobs, sortActive, type Job } from '../lib/jobs'
 
 const BUSY_MS = 2000
 const IDLE_MS = 10000
+const FAILED = '/api/tasks/?acknowledged=false&status=failure&status=revoked&page=1&page_size='
 
 class JobsState {
   active = $state.raw<Job[]>([])
   recent = $state.raw<Job[]>([])
+  /** Failed or cancelled and not dismissed yet */
+  failures = $state.raw<ReturnType<typeof groupFailed>>([])
+  failureCount = $state(0)
   /** Time of the last answer: durations are counted from here */
   now = $state(Date.now())
   loaded = $state(false)
   failed = $state(false)
-  private answered = $state(false)
-  /** For the pip on the button: busy as long as something runs or waits, unknown without a current answer */
-  readonly status = $derived(!this.answered || this.failed ? 'unknown' : this.active.length ? 'running' : 'ok')
+  /** For the button */
+  readonly pips = $derived(buttonPips(this.active.length, this.failureCount, this.failed))
   private open = false
   private timer: ReturnType<typeof setTimeout> | undefined
   private running = false
@@ -49,21 +52,37 @@ class JobsState {
     else void this.refresh()
   }
 
+  /** Mark failed jobs as dismissed (they stay in the database); without ids: all of them */
+  async dismiss(ids?: number[]) {
+    if (!ids) {
+      // not `all: true`: that would also dismiss running jobs, whose failure would then go unnoticed.
+      // What was still running at the last answer has not been seen as failed yet and stays.
+      const unseen = new Set(this.active.map((j) => j.id))
+      const all = await api.get<Paged<Job>>(FAILED + '100000')
+      ids = all.results.map((j) => j.id).filter((id) => !unseen.has(id))
+    }
+    if (ids.length) await api.request('POST', '/api/tasks/acknowledge/', { tasks: ids })
+    this.poke()
+  }
+
   private async refresh() {
     clearTimeout(this.timer)
     this.running = true
     try {
-      const [active, done] = await Promise.all([
+      const [active, counts, bad, done] = await Promise.all([
         api.get<Job[]>('/api/tasks/active/'),
-        this.open ? api.get<Paged<Job>>('/api/tasks/?is_complete=true&page=1&page_size=50') : null,
+        api.taskStatusCounts(),
+        this.open ? api.get<Paged<Job>>(FAILED + '100') : null,
+        this.open ? api.get<Paged<Job>>('/api/tasks/?status=success&page=1&page_size=50') : null,
       ])
       this.active = sortActive(active)
-      if (done) {
+      this.failureCount = counts.needs_attention
+      if (bad && done) {
+        this.failures = groupFailed(bad.results)
         this.recent = recentJobs(done.results)
         this.loaded = true
       }
       this.failed = false
-      this.answered = true
     } catch {
       this.failed = true
     }

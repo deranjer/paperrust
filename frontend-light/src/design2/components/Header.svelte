@@ -29,11 +29,15 @@
   const tourButton = $derived(tourButtonOf(session.settings))
   const navLabel = $derived(ui.rail ? t('m.ui.expand_sidebar') : t('m.ui.collapse_sidebar'))
 
-  // Background jobs: status pip on the button, list loaded on first use
+  // Background jobs: status pips on the button, list loaded on first use
   const canJobs = $derived(session.can('view', 'paperlesstask'))
   let jobsOpen = $state(false)
   let JobsMenu = $state<Component<{ onclose: () => void }> | null>(null)
-  const jobsLabel = $derived(jobs.status === 'running' ? `${t('m.jobs.title')}: ${jobs.active.length}` : `${t('m.jobs.title')}: ${jobs.status === 'ok' ? t('m.jobs.none') : t('m.jobs.load_failed')}`)
+  const jobsLabel = $derived.by(() => {
+    if (jobs.failed) return `${t('m.jobs.title')}: ${t('m.jobs.load_failed')}`
+    const parts = [jobs.active.length ? `${t('admin.tasks.in_progress')}: ${jobs.active.length}` : '', jobs.failureCount ? `${t('dialog.share_bundle.status_failed')}: ${jobs.failureCount}` : ''].filter(Boolean)
+    return `${t('m.jobs.title')} – ${parts.join(', ') || t('m.jobs.none')}`
+  })
   $effect(() => {
     if (canJobs) return jobs.start()
   })
@@ -92,7 +96,7 @@
       <div class="pop">
         <button class="d2-btn ghost icon" type="button" id="d2-jobs" aria-haspopup="menu" aria-expanded={jobsOpen} aria-label={jobsLabel} title={jobsLabel} onclick={toggleJobs}>
           <Icon name={SYMBOL.tasks} size="1.125rem" />
-          <span class="pip"><Pip state={jobs.status} /></span>
+          {#if jobs.pips.length}<span class="pips">{#each jobs.pips as s (s)}<span class="pip"><Pip state={s} /></span>{/each}</span>{/if}
         </button>
         {#if jobsOpen && JobsMenu}<JobsMenu onclose={() => (jobsOpen = false)} />{/if}
       </div>
@@ -142,6 +146,10 @@
     background: var(--d2-bg);
     min-width: 0;
     z-index: 20;
+  }
+  /* an open menu lies above the notifications (App.svelte) */
+  .hdr:has(:global(.d2-menu)) {
+    z-index: 85;
   }
   .brand {
     display: flex;
@@ -225,11 +233,14 @@
     font-weight: 700;
     line-height: 16px;
   }
-  /* ring in the color of the bar sets the pip off from the icon */
-  .pip {
+  .pips {
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: -1px;
+    right: 1px;
+    display: flex;
+  }
+  /* ring in the color of the bar sets the pip off from the icon and from the other pip */
+  .pip {
     border: 2px solid var(--d2-bg);
     border-radius: 50%;
     background: var(--d2-bg);

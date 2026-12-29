@@ -1,7 +1,8 @@
 <!-- Status pip: running = blue and blinking, ok = green, failed = red, waiting = hollow, unknown = grey.
      Decoration only: whoever uses it says the state in words as well. -->
 <script lang="ts">
-  let { state }: { state: 'running' | 'ok' | 'failed' | 'waiting' | 'unknown' } = $props()
+  import type { PipState } from '../lib/jobs'
+  let { state }: { state: PipState } = $props()
 </script>
 
 <span class="pip {state}" data-pip={state} aria-hidden="true"></span>

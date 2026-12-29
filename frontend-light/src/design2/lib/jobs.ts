@@ -16,16 +16,30 @@ export function sortActive(list: Job[]): Job[] {
   return [...list].sort((a, b) => Number(isRunning(b)) - Number(isRunning(a)) || at(a) - at(b) || a.id - b.id)
 }
 
-/** The latest `n` finished jobs. Jobs of the timetable come every few minutes: only the latest of each kind, so they do not push the rest out */
+const kind = (j: Job) => (j.trigger_source === 'scheduled' ? j.task_type : `#${j.id}`)
+
+/** The latest `n` jobs that went well. Jobs of the timetable come every few minutes: only the latest of each kind, so they do not push the rest out */
 export function recentJobs(list: Job[], n = 5): Job[] {
   const seen = new Set<string>()
-  return list
-    .filter((j) => {
-      if (j.trigger_source !== 'scheduled') return true
-      const key = `${j.task_type}:${isFailed(j)}`
-      return !seen.has(key) && !!seen.add(key)
-    })
-    .slice(0, n)
+  return list.filter((j) => !seen.has(kind(j)) && !!seen.add(kind(j))).slice(0, n)
+}
+
+/** Failed jobs, latest first; one of the timetable that keeps failing is one entry (latest job, ids of all) */
+export function groupFailed(list: Job[]): { job: Job; ids: number[] }[] {
+  const groups = new Map<string, { job: Job; ids: number[] }>()
+  for (const job of list) {
+    const g = groups.get(kind(job))
+    if (g) g.ids.push(job.id)
+    else groups.set(kind(job), { job, ids: [job.id] })
+  }
+  return [...groups.values()]
+}
+
+export type PipState = 'running' | 'ok' | 'failed' | 'waiting' | 'unknown'
+/** Pips on the jobs button: none when all is well, running and failed side by side */
+export function buttonPips(active: number, failed: number, unreachable: boolean): PipState[] {
+  if (unreachable) return ['unknown']
+  return [...(active ? (['running'] as const) : []), ...(failed ? (['failed'] as const) : [])]
 }
 
 /** Milliseconds as one rounded unit ("12 sec", "3 min", "2 hr") in the UI language */

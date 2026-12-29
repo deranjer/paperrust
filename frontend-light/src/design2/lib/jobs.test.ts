@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { duration, recentJobs, sortActive, type Job } from './jobs'
+import { buttonPips, duration, groupFailed, recentJobs, sortActive, type Job } from './jobs'
 
 const job = (id: number, o: Partial<Job> = {}): Job => ({ id, task_type: 'consume_file', task_type_display: '', trigger_source: 'web_ui', trigger_source_display: '', status: 'success', ...o })
 
@@ -13,14 +13,28 @@ it('sortActive: running before waiting, each oldest first', () => {
   expect(sortActive(l).map((j) => j.id)).toEqual([1, 2, 3, 4])
 })
 
+const scheduled = (id: number, status = 'success') => job(id, { task_type: 'mail_fetch', trigger_source: 'scheduled', status })
+
 describe('recentJobs', () => {
-  it('keeps only the latest scheduled job of a kind, but a failed one besides', () => {
-    const s = (id: number, status = 'success') => job(id, { task_type: 'mail_fetch', trigger_source: 'scheduled', status })
-    expect(recentJobs([s(9), s(8), s(7, 'failure'), job(6), job(5), s(4, 'failure')]).map((j) => j.id)).toEqual([9, 7, 6, 5])
+  it('keeps only the latest scheduled job of a kind', () => {
+    expect(recentJobs([scheduled(9), scheduled(8), job(6), job(5)]).map((j) => j.id)).toEqual([9, 6, 5])
   })
   it('limits the number', () => {
     expect(recentJobs([job(1), job(2), job(3)], 2).map((j) => j.id)).toEqual([1, 2])
   })
+})
+
+it('groupFailed: a scheduled job that keeps failing is one entry with all ids', () => {
+  const l = [scheduled(9, 'failure'), job(8, { status: 'failure' }), scheduled(7, 'failure'), job(6, { status: 'revoked' })]
+  expect(groupFailed(l).map((g) => [g.job.id, g.ids])).toEqual([[9, [9, 7]], [8, [8]], [6, [6]]])
+})
+
+it('buttonPips: nothing when all is well, both side by side', () => {
+  expect(buttonPips(0, 0, false)).toEqual([])
+  expect(buttonPips(2, 0, false)).toEqual(['running'])
+  expect(buttonPips(0, 3, false)).toEqual(['failed'])
+  expect(buttonPips(1, 1, false)).toEqual(['running', 'failed'])
+  expect(buttonPips(1, 1, true)).toEqual(['unknown'])
 })
 
 it('duration uses one unit and never goes negative', () => {
