@@ -94,14 +94,15 @@ hatte, sieht nach dem Umstieg Englisch, bis er neu wählt.
 
 Die **Startseite** (in der englischen Oberfläche „Dashboard“) erscheint nach der Anmeldung.
 
-Im **PaperRust-Design** besteht sie aus Bausteinen. Bei einem neuen Konto sind vier davon schon
+Im **PaperRust-Design** besteht sie aus Bausteinen. Bei einem neuen Konto sind fünf davon schon
 eingeschaltet: **Posteingang** (neueste Dokumente im Posteingang), **Fristen und Termine**, **Zuletzt
-hinzugefügt** und **Gespeicherte Ansichten**. Diese Inhalte liefert PaperRust selbst – Sie haben dafür
+hinzugefügt**, **Gespeicherte Ansichten** und **Dokumente nach Dateityp**. Diese Inhalte liefert PaperRust selbst – Sie haben dafür
 keine Ansicht gespeichert. Der Baustein „Gespeicherte Ansichten“ zeigt nur
 [gespeicherte Ansichten](#saved-views), die Sie für die Startseite markiert haben, und bleibt bis
 dahin leer. Ist die KI eingeschaltet, kommen „Frage ans Archiv“ und die KI-Vorschläge dazu. Weitere
-Bausteine (Jahresleiste, Statistik, Hochladen), die Reihenfolge und das Ausblenden stellen Sie unter
-*Einstellungen → Darstellung → Startseite anpassen* ein.
+Bausteine (Jahresleiste, Statistik, Hochladen), die Reihenfolge und das Ausblenden stellen Sie auf der Startseite mit
+**Startseite anpassen** ein: Unten öffnet sich eine Leiste zum Ein- und Ausschalten, und die Bausteine ziehen
+Sie direkt an ihren Platz. Bei „Dokumente nach Dateityp“ wählen Sie dabei auch zwischen Balken und Ring. Dasselbe geht unter *Einstellungen → Darstellung → Startseite anpassen*.
 
 In der **klassischen Oberfläche** füllen Sie die Startseite mit gespeicherten Ansichten, die Sie als
 Kachel einblenden – etwa „Im Posteingang“ oder „Noch zu erledigen“.
