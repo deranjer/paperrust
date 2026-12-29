@@ -68,7 +68,7 @@
   /** Route belongs here, but is not allowed → first allowed page */
   const denied = $derived(!current && sections.rolesKnown && !!session.data && sectionFor(SECTION_DEFS, router.path) !== undefined)
   $effect(() => {
-    if (denied && visible.length) router.navigate((visible.find((s) => s.area !== 'attributes') ?? visible[0]).path, true)
+    if (denied && visible.length) router.navigate((visible.find((s) => s.area === 'order' || s.area === 'system') ?? visible[0]).path, true)
   })
 
   // Title bar: the classic components hand over title and actions (PageHeader). Own components bring their own bar;

@@ -1,4 +1,4 @@
-<!-- Manage → System → Roles (docs/DESIGN2-ENTWIRREN.md §1): role mode classic/custom and – in custom
+<!-- System → Roles (docs/DESIGN2-ENTWIRREN.md §1): role mode classic/custom and – in custom
      mode – create, copy, edit, delete own roles. Administrators (superusers) only. -->
 <script lang="ts">
   import './admin.css'

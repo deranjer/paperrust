@@ -41,7 +41,7 @@ Sie fest, ob die neuen Rechte die bisherigen ersetzen oder zu ihnen hinzukommen.
 
 ## Benutzer und Gruppen
 
-Benutzer und Gruppen verwalten Sie im PaperRust-Design unter *Verwalten → Benutzer und Gruppen*, in
+Benutzer und Gruppen verwalten Sie im PaperRust-Design unter *System → Benutzer und Gruppen*, in
 der klassischen Oberfläche unter *Einstellungen → Benutzer und Gruppen*. Dafür braucht man selbst die globalen Rechte „User“ bzw. „Group“.
 
 - Ein Benutzer bekommt alle Rechte seiner Gruppen dazu. Die Oberfläche zeigt, welche Rechte aus
@@ -67,7 +67,7 @@ Statt jedes Recht einzeln anzuhaken, geben Sie einem Benutzer oder einer Gruppe 
   *Löschen*. Wer hier etwas ändert, hat danach die Rolle „Individuell“; „Zurück zu Rolle …“ stellt
   die Rolle wieder her.
 - **Eigene Rollen:** Ein Administrator kann den Rollenmodus von „klassisch“ auf „benutzerdefiniert“
-  umstellen (Link in der Benutzerverwaltung). Dann erscheint *Verwalten → Rollen*, wo er eigene Rollen
+  umstellen (Link in der Benutzerverwaltung). Dann erscheint *System → Rollen*, wo er eigene Rollen
   anlegt; die vier Rollen dienen als Vorlage, „Administrator“ bleibt fest.
 - Gespeichert werden weiterhin die normalen Rechte wie bei paperless-ngx. Benutzer aus paperless-ngx
   erscheinen mit „Individuell“, wenn ihre Rechte zu keiner Rolle genau passen; geändert wird dabei

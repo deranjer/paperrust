@@ -39,18 +39,19 @@ Sie öffnen PaperRust im Browser unter `/rs/app/` (die Startadresse `/` leitet d
 Ohne eigene Wahl öffnet sich das **PaperRust-Design** (Adresse `/rs/app/m/`):
 
 - **Links die Navigation:** **Startseite**, **Posteingang** (neue, noch nicht bearbeitete Dokumente),
-  **Alle Dokumente**, **Ordner** (nur bei eingeschalteter [Ordneransicht](folders.md)), Ihre gespeicherten Ansichten, **Automatik** (Workflows, E-Mail-Abruf,
-  KI-Vorschläge – siehe [Automatik](automatik.md)), **Attribute** (klappt auf: Tags,
-  Korrespondenten, Dokumenttypen, Speicherpfade, benutzerdefinierte Felder). Ganz unten stehen **Verwalten**
-  (gespeicherte Ansichten, Benutzer und Gruppen, Konfiguration, Aufgaben, Protokolle, Papierkorb,
-  Scannen, Schutz, Freigabelinks usw.), darunter das Benutzermenü (Mein Profil, Hell/Dunkel,
+  **Alle Dokumente**, **Ordner** (nur bei eingeschalteter [Ordneransicht](folders.md)), Ihre gespeicherten Ansichten. Darunter vier Gruppen, ein Klick klappt sie auf: **Automatik** (Workflows, E-Mail-Abruf,
+  KI-Vorschläge – siehe [Automatik](automatik.md)), **Attribute** (Tags,
+  Korrespondenten, Dokumenttypen, Speicherpfade, benutzerdefinierte Felder), **Ordnen** (gespeicherte
+  Ansichten, Freigabelinks, ASN-Etiketten, Scannen, Papierkorb) und **System** (Benutzer und Gruppen,
+  E-Mail-Konten, Scanner, Schutz, Datei-Aufgaben, Protokolle, Konfiguration). Ist die Navigation auf
+  Symbole eingeklappt, öffnet sich eine Gruppe als Menü. Ganz unten stehen das Benutzermenü (Mein Profil, Hell/Dunkel,
   Tastenkürzel, Zur klassischen Oberfläche wechseln, Über PaperRust, Abmelden) und daneben die
   **Einstellungen** (Zahnrad). Am rechten Rand ziehen Sie die Leiste breiter oder schmaler, ein
   Doppelklick dort stellt die Standardbreite wieder her.
   Was Sie nicht dürfen, wird nicht angezeigt.
 - **Oben:** der Knopf, der die Navigation auf Symbole einklappt, das Suchfeld (auch mit **Strg + K**, siehe [Globale Suche](#global-search)), der Knopf
   **Hochladen**, die **Hintergrundaufgaben** (ein Punkt blinkt blau, solange Aufgaben laufen oder warten, ein roter bleibt, bis Sie die fehlgeschlagenen Aufgaben ausblenden, kein Punkt heißt: alles in Ordnung; ein Klick zeigt, was läuft, was wartet
-  und was zuletzt fertig wurde, alle stehen unter *Verwalten → Aufgaben*), der **Rundgang** (Wegweiser), die Dokumentation (Fragezeichen) und die
+  und was zuletzt fertig wurde, alle stehen unter *System → Datei-Aufgaben*), der **Rundgang** (Wegweiser), die Dokumentation (Fragezeichen) und die
   Benachrichtigungen. Auf dem Handy stehen Rundgang und Dokumentation im Benutzermenü.
 - **Arbeitsplatz:** Liste, Vorschau und Angaben stehen nebeneinander. Nur die einzelnen Bereiche
   rollen, Kopfleiste und Navigation bleiben stehen. Auf dem Handy wird daraus eine Leiste unten.
@@ -186,13 +187,13 @@ Dabei gilt:
 
 ### Verwaltungslisten
 
-Unter **Verwalten** pflegen Sie Tags, Korrespondenten, Dokumenttypen, Speicherpfade und
-benutzerdefinierte Felder (Bereich **Attribute**), außerdem gespeicherte Ansichten, Freigabelinks
-und E-Mail-Konten. In jeder Liste können Sie Einträge anlegen, ändern, löschen und ihre Rechte
-festlegen. Benutzer und Gruppen, Konfiguration (Anwendung und Server), Aufgaben, Protokolle und Papierkorb
-liegen im selben Bereich, sichtbar je nach Ihren Rechten. Workflows und Mail-Regeln stehen im
-PaperRust-Design im Bereich [Automatik](automatik.md), in der klassischen Oberfläche unter
-*Verwalten*.
+Die Navigation des PaperRust-Designs hat für jede Art von Liste eine Gruppe. Unter **Attribute** pflegen
+Sie Tags, Korrespondenten, Dokumenttypen, Speicherpfade und benutzerdefinierte Felder, unter **Ordnen**
+gespeicherte Ansichten, Freigabelinks und den Papierkorb. In jeder Liste können Sie Einträge anlegen,
+ändern, löschen und ihre Rechte festlegen. E-Mail-Konten, Benutzer und Gruppen, Konfiguration (Anwendung
+und Server), Datei-Aufgaben und Protokolle stehen unter **System**, sichtbar je nach Ihren Rechten.
+Workflows und Mail-Regeln stehen unter [Automatik](automatik.md). In der klassischen Oberfläche stehen
+Workflows und Mail-Regeln unter *Verwalten*.
 
 <a id="nested-tags"></a>
 
@@ -327,7 +328,7 @@ anzumelden**. Er sieht so aus: `{paperrust-url}/share/{zufälliger-code}`.
   erstellen“. PaperRust packt im Hintergrund ein ZIP-Archiv und gibt Ihnen einen einzigen Link. Den
   Stand (ausstehend, in Arbeit, bereit, fehlgeschlagen) sehen Sie unter „Freigabelinks für mehrere
   Dokumente verwalten“; dort können Sie fehlgeschlagene Pakete neu erstellen oder Links löschen.
-- Alle Links verwalten Sie außerdem unter *Verwalten → Freigabelinks*.
+- Alle Links verwalten Sie außerdem unter *Ordnen → Freigabelinks*.
 - Ist ein Link abgelaufen oder gelöscht, landet der Besucher auf der Anmeldeseite.
 
 > [!TIP]
@@ -402,7 +403,7 @@ Abläufe stehen dort unter „System“. Abschalten lässt sich das mit
 
 ## Papierkorb
 
-Gelöschte Dokumente landen erst im **Papierkorb** (unter *Verwalten → Papierkorb*). Dort bleiben
+Gelöschte Dokumente landen erst im **Papierkorb** (unter *Ordnen → Papierkorb*). Dort bleiben
 Datei und alle Angaben vollständig erhalten, und Sie können das Dokument jederzeit zurückholen.
 
 Endgültig weg ist ein Dokument erst, wenn Sie es im Papierkorb löschen oder die Frist abläuft. Die
@@ -452,7 +453,7 @@ sichern Sie das über *Ansichten → Speichern als…*. Eine gespeicherte Ansich
 - hat eine eigene Seitengröße und Anzeige (Tabelle, kleine oder große Karten),
 - lässt sich über Rechte mit anderen Benutzern teilen.
 
-Ändern und sortieren unter *Verwalten → Gespeicherte Ansichten*. Über die API: `/api/saved_views/`.
+Ändern und sortieren unter *Ordnen → Gespeicherte Ansichten*. Über die API: `/api/saved_views/`.
 
 <a id="searching"></a><a id="suche"></a><a id="basic-usage_searching"></a>
 
@@ -774,7 +775,7 @@ durchsuchbares PDF). Geprüft ist das mit nachgestellten Antworten, noch nicht g
 Azure-Dienst.
 
 Einrichten über die [Einstellungen zu Remote-OCR](configuration.md#PAPERRUST_REMOTE_OCR_ENGINE), als
-Umgebungsvariable oder unter *Verwalten → Konfiguration*.
+Umgebungsvariable oder unter *System → Konfiguration*.
 
 Zwei Betriebsarten ([`PAPERRUST_REMOTE_OCR_MODE`](configuration.md#PAPERRUST_REMOTE_OCR_MODE)):
 

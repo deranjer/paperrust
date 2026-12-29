@@ -48,7 +48,7 @@ PaperRust sucht jeden Wert in dieser Reihenfolge und nimmt den ersten Treffer:
 4. Eingebauter Standardwert.
 
 Eine Ausnahme gibt es: Die Optionen der Seite *Einstellungen → Konfiguration* (im PaperRust-Design
-*Verwalten → Konfiguration → Anwendung*; OCR, Barcodes, KI,
+*System → Konfiguration → Anwendung*; OCR, Barcodes, KI,
 Titel und Logo; Tabelle `paperless_applicationconfiguration`) gehen der Umgebung vor, sobald sie in
 der Datenbank einen Wert haben. Das verhält sich genauso wie bei paperless-ngx.
 
@@ -56,7 +56,7 @@ der Datenbank einen Wert haben. Das verhält sich genauso wie bei paperless-ngx.
 
 ## Einstellungen in der Oberfläche
 
-Unter **Einstellungen → System** (`/rs/app/settings/system`; im PaperRust-Design *Verwalten →
+Unter **Einstellungen → System** (`/rs/app/settings/system`; im PaperRust-Design *System →
 Konfiguration → Server*) stellt man systemweite Dinge ein:
 E-Mail-Versand, Anmeldung und SSO, Zeitpläne, Einlesen, OCR, KI, Protokolle, Zeitzone und vieles
 mehr. Den Reiter sehen Superuser. Wer nur das Recht für die Seite *Konfiguration* hat, sieht nur

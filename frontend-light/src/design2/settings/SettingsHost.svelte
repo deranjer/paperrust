@@ -1,7 +1,7 @@
 <!-- Settings in the PaperRust design (docs/DESIGN2-ENTWIRREN.md §6): four tabs
      Appearance (own: design, light/dark, density, language, customize home page) · Documents (classic
      settings component: display/editing, default permissions, general) · Notifications (classic) ·
-     Account (profile dialog: password, two-factor, token, email). Technical things are under Manage → System →
+     Account (profile dialog: password, two-factor, token, email). Technical things are under System →
      Configuration (route settings/system is displayed there). -->
 <script lang="ts">
   import 'bootstrap/dist/css/bootstrap.css'
@@ -26,7 +26,7 @@
 
   const sec = $derived(router.path.split('/')[1] ?? '')
   const active = $derived<SettingsTab>(settingsTab(sec))
-  // Route settings/system[/group] is shown by App.svelte in Manage → System → Configuration (Server)
+  // Route settings/system[/group] is shown by App.svelte in System → Configuration (Server)
 
   let Classic = $state<Component<any> | null>(null)
   // "Customize home page" (design2/home/HomeCustomize.svelte), loaded lazily only in the Appearance tab

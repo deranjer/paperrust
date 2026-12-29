@@ -50,7 +50,7 @@ design); if you want the familiar paperless-ngx look, choose the classic interfa
 
 - **Upload** by dragging into the UI,
 - **consumption directory**: put files into `PAPERRUST_CONSUMPTION_DIR` (e.g. as the scanner target),
-- **e-mail**: accounts under *Manage → Mail*, rules under *Automation → Mail fetching* ([Mail](mail.md)),
+- **e-mail**: accounts under *System → Mail*, rules under *Automation → Mail fetching* ([Mail](mail.md)),
 - **API / apps**: `POST /api/documents/post_document/` ([API](api.md#file-uploads)).
 
 Progress appears at the top right; finished documents show up in the list with the inbox tag.

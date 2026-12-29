@@ -18,7 +18,7 @@ stays in place; AI only comes on top. Background and design (German): [docs/AI.m
 
 The easiest way is the interface: in the PaperRust design under *Settings → AI* (with
 **Test connection**, see [below](#ai-settings)), in the classic interface under
-*Settings → Configuration → AI* (in the PaperRust design also *Manage → Configuration → Application*).
+*Settings → Configuration → AI* (in the PaperRust design also *System → Configuration → Application*).
 Or use environment variables. A value set in the interface takes precedence over the environment
 variable.
 

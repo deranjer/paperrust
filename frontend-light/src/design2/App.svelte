@@ -18,6 +18,8 @@
   import { dispatch } from './lib/bus'
   import { findDocumentIdsByAsn, asnTarget } from '../components/document-asn/document-asn'
   import { tour } from './tour/state.svelte'
+  import { SECTION_DEFS } from './lib/nav-sections'
+  import { sectionFor } from './manage/sections'
 
   type Loader = () => Promise<{ default: Component<any> }>
   const LAZY: Record<string, Loader> = {
@@ -46,8 +48,8 @@
     return 'unknown'
   }
   const current = $derived(area(router.path))
-  // Former paths into the "Automation" area (docs/WORKFLOWS-NEU.md, topic 10 B): Manage → Workflows and the
-  // AI review list redirect; Manage → Email (accounts) stays reachable.
+  // Former paths into the "Automation" area (docs/WORKFLOWS-NEU.md, topic 10 B): Workflows and the
+  // AI review list redirect; System → Mail (accounts) stays reachable.
   $effect(() => {
     const p = router.path
     if (p === 'workflows') router.navigate('automation/workflows', true)
@@ -106,7 +108,7 @@
 
   // Title of the page
   $effect(() => {
-    const names: Record<string, string> = { overview: t('common.dashboard'), workspace: t('common.documents_2'), assistant: t('common.assistant'), automation: t('m.auto.title'), manage: t('common.management'), settings: t('common.settings') }
+    const names: Record<string, string> = { overview: t('common.dashboard'), workspace: t('common.documents_2'), assistant: t('common.assistant'), automation: t('m.auto.title'), manage: t(sectionFor(SECTION_DEFS, router.path)?.label ?? 'common.management'), settings: t('common.settings') }
     document.title = `${names[current] ?? 'PaperRust'} – PaperRust`
   })
 

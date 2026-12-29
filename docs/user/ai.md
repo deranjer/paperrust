@@ -20,7 +20,7 @@ Hintergrund und Entwurf: [docs/AI.md](../AI.md).
 
 Am einfachsten in der Oberfläche: im PaperRust-Design unter *Einstellungen → KI* (mit
 **Verbindung testen**, siehe [unten](#ai-settings)), in der klassischen Oberfläche unter
-*Einstellungen → Konfiguration → KI* (im PaperRust-Design auch *Verwalten → Konfiguration → Anwendung*). Oder über Umgebungsvariablen. Ein Wert, der in der Oberfläche
+*Einstellungen → Konfiguration → KI* (im PaperRust-Design auch *System → Konfiguration → Anwendung*). Oder über Umgebungsvariablen. Ein Wert, der in der Oberfläche
 gesetzt ist, hat Vorrang vor der Umgebungsvariable.
 
 ```sh
