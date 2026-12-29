@@ -1,5 +1,5 @@
 <!-- User menu at the bottom of the sidebar: avatar with name (icon bar: avatar only). On the phone, where the top
-     bar has no room for them, it also holds documentation and tour; the tour also if its button is hidden. -->
+     bar has no room for them, it also holds light/dark, documentation and tour; the tour also if its button is hidden. -->
 <script lang="ts">
   import { withPrefix } from '../../lib/script-prefix'
   import { clearAccountStorage } from '../../stores/account-storage'
@@ -10,12 +10,12 @@
   import { ui } from '../stores/ui.svelte'
   import { tourButtonOf } from '../lib/theme'
   import Icon from './Icon.svelte'
+  import NewTab from './NewTab.svelte'
   import Menu from './Menu.svelte'
 
   let open = $state(false)
   // Desktop app, local window: no "Log out" (automatic login, docs/DESKTOP.md §25)
   const localDesktop = isLocalDesktopWindow()
-  const themeLabel = $derived(ui.theme === 'light' ? t('common.light') : ui.theme === 'dark' ? t('common.dark') : t('common.system'))
   const tourHere = $derived(ui.mobile || !tourButtonOf(session.settings))
 
   async function switchClassic() {
@@ -33,12 +33,12 @@
     <Menu onclose={() => (open = false)} label={t('common.user_menu')} align="left">
       <div class="d2-menu-label">{t('common.logged_in', { INTERPOLATION: session.displayName })}</div>
       <a class="d2-menu-item" href={router.href('settings/account')} onclick={() => (open = false)}><Icon name="person-circle" />{t('frame.my_profile')}</a>
-      <button class="d2-menu-item" id="d2-theme" onclick={() => ui.cycleTheme()}>
-        <Icon name={ui.theme === 'dark' ? 'moon' : ui.theme === 'light' ? 'sun' : 'circle-half'} />{t('common.appearance')}: {themeLabel}
-      </button>
+      {#if ui.mobile}
+        <button class="d2-menu-item" id="d2-theme" onclick={() => ui.cycleTheme()}><Icon name={ui.themeIcon} />{ui.themeLabel}</button>
+      {/if}
       <button class="d2-menu-item" onclick={() => { open = false; ui.helpOpen = true }}><Icon name="keyboard" />{t('common.keyboard_shortcuts')}</button>
       {#if ui.mobile}
-        <a class="d2-menu-item" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" onclick={() => (open = false)}><Icon name="question-circle" />{t('common.documentation')}</a>
+        <a class="d2-menu-item" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" onclick={() => (open = false)}><Icon name="question-circle" />{t('common.documentation')}<NewTab /></a>
       {/if}
       {#if tourHere}
         <button class="d2-menu-item" id="d2-start-tour" onclick={() => { open = false; ui.navOpen = false; dispatchEvent(new Event('pr:start-tour')) }}><Icon name="signpost" />{t('m.tour.start')}</button>
@@ -75,7 +75,7 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: var(--d2-surface-3);
+    background: var(--d2-frame-hover);
     color: var(--d2-text);
     font-weight: 700;
     font-size: var(--d2-fs-sm);

@@ -108,7 +108,7 @@
   <header class="d2-pane-head head">
     <h1>{t('common.dashboard')}</h1>
     <span class="grow"></span>
-    <button class="d2-btn ghost sm" id="d2-home-customize" aria-expanded={customizing} onclick={() => (customizing = !customizing)}><Icon name="pencil" />{t('m.home.customize')}</button>
+    <button class="d2-btn sm" id="d2-home-customize" aria-expanded={customizing} onclick={() => (customizing = !customizing)}><Icon name="pencil" />{t('m.home.customize')}</button>
   </header>
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->

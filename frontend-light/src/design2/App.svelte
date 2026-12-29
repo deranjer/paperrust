@@ -272,8 +272,8 @@
     display: flex;
     flex-direction: column;
     /* top bar and sidebar are one surface; the content lies on it as a sheet */
-    border-top: 1px solid var(--d2-border);
-    border-left: 1px solid var(--d2-border);
+    border-top: 1px solid var(--d2-frame-border);
+    border-left: 1px solid var(--d2-frame-border);
     border-top-left-radius: var(--d2-r2);
   }
   .mobile .d2-main {

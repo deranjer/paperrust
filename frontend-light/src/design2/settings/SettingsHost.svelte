@@ -15,6 +15,7 @@
   import ModalHost from '../../components/common/confirm-dialog/ModalHost.svelte'
   import { PAGE_BAR, PageBarSlot } from '../../lib/page-bar.svelte'
   import Icon from '../components/Icon.svelte'
+  import NewTab from '../components/NewTab.svelte'
   import PageBar from '../components/PageBar.svelte'
   import { ui } from '../stores/ui.svelte'
   import { SYMBOL } from '../lib/icons'
@@ -211,8 +212,8 @@
       <div class="own">
         <section class="card" aria-labelledby="d2-set-about">
           <h2 id="d2-set-about">{t('m.settings.about')}</h2>
-          <p><a href="https://github.com/paperrust/paperrust" target="_blank" rel="noopener noreferrer">PaperRust v{session.get(SETTINGS_KEYS.VERSION)}</a></p>
-          <p class="d2-muted">{#each tRich('common.paperrust_based_paperless_ngx') as s}{#if s.tag}<a href={LINKS[s.tag]} target="_blank" rel="noopener noreferrer">{s.text}</a>{:else}{s.text}{/if}{/each}</p>
+          <p><a href="https://github.com/paperrust/paperrust" target="_blank" rel="noopener noreferrer">PaperRust v{session.get(SETTINGS_KEYS.VERSION)}<NewTab /></a></p>
+          <p class="d2-muted">{#each tRich('common.paperrust_based_paperless_ngx') as s}{#if s.tag}<a href={LINKS[s.tag]} target="_blank" rel="noopener noreferrer">{s.text}<NewTab /></a>{:else}{s.text}{/if}{/each}</p>
         </section>
       </div>
     {:else if active === 'account'}

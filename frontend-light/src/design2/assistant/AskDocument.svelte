@@ -143,7 +143,7 @@
           <textarea id="d2-ask-doc-q" class="d2-input" bind:this={input} bind:value={q} rows="2" maxlength="2000" placeholder={t('m.assistant.ask_document_placeholder')} onkeydown={onkey}></textarea>
           <div class="row">
             {#if conversation}
-              <a class="d2-btn ghost sm" href={router.href('assistant')}><Icon name="stars" />{t('common.assistant')}</a>
+              <a class="d2-btn sm" href={router.href('assistant')}><Icon name="stars" />{t('common.assistant')}</a>
             {/if}
             <span class="grow"></span>
             {#if busy}

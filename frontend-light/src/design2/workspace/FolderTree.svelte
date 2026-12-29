@@ -91,7 +91,7 @@
     {#if folders.canOrganize}
       <button class="d2-btn ghost sm icon" onclick={startNew} title={sel ? t('m.folders.new_subfolder') : t('m.folders.new_folder')} aria-label={sel ? t('m.folders.new_subfolder') : t('m.folders.new_folder')} id="d2-folder-new"><Icon name="folder-plus" /></button>
       <button class="d2-btn ghost sm icon" onclick={startRename} disabled={!sel?.user_can_change} title={t('m.folders.rename')} aria-label={t('m.folders.rename')} id="d2-folder-rename"><Icon name="pencil" /></button>
-      <button class="d2-btn ghost sm icon" onclick={() => ((contents = 'parent'), (confirmDelete = true))} disabled={!sel?.user_can_delete} title={t('m.folders.delete')} aria-label={t('m.folders.delete')} id="d2-folder-delete"><Icon name="trash" /></button>
+      <button class="d2-btn ghost sm icon danger" onclick={() => ((contents = 'parent'), (confirmDelete = true))} disabled={!sel?.user_can_delete} title={t('m.folders.delete')} aria-label={t('m.folders.delete')} id="d2-folder-delete"><Icon name="trash" /></button>
     {/if}
   </div>
   {#if editing}
@@ -99,7 +99,7 @@
       <input class="d2-input" bind:this={nameInput} bind:value={name} maxlength="128" aria-label={t('m.folders.name')} placeholder={editing === 'new' ? (sel ? t('m.folders.new_subfolder') : t('m.folders.new_folder')) : t('m.folders.name')} id="d2-folder-name"
         onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (editing = null))} />
       <button class="d2-btn primary sm" type="submit" disabled={busy || !name.trim()}>{t('common.save')}</button>
-      <button class="d2-btn ghost sm" type="button" onclick={() => (editing = null)}>{t('common.cancel')}</button>
+      <button class="d2-btn sm" type="button" onclick={() => (editing = null)}>{t('common.cancel')}</button>
     </form>
   {/if}
   <ul class="d2-scroll" role="tree">
@@ -146,7 +146,7 @@
     </fieldset>
     {#snippet footer()}
       <button class="d2-btn" onclick={() => (confirmDelete = false)}>{t('common.cancel')}</button>
-      <button class="d2-btn primary" id="d2-folder-delete-confirm" disabled={busy} onclick={remove}>{t('common.delete')}</button>
+      <button class="d2-btn danger primary" id="d2-folder-delete-confirm" disabled={busy} onclick={remove}><Icon name="trash" />{t('common.delete')}</button>
     {/snippet}
   </SideSheet>
 {/if}

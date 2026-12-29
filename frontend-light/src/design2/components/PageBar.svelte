@@ -1,11 +1,12 @@
 <!-- Title bar of a page: name, then a question mark (help) and/or a short subtitle, page-wide actions on the right,
      a line below. Stays in place, only the content below it scrolls. Filters and paging of a list belong below the
-     bar. Actions: d2-btn sm (ghost, the main action primary). -->
+     bar. Actions: d2-btn sm, the one main action primary (docs/DESIGN2.md §2). -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { t } from '../../lib/i18n'
   import { docsUrl } from '../../lib/docs-url'
   import Icon from './Icon.svelte'
+  import NewTab from './NewTab.svelte'
   let {
     title,
     subtitle = undefined,
@@ -61,7 +62,7 @@
       {#if open}
         <div class="pop" id="{uid}-help" role="note">
           <p>{@html info}</p>
-          {#if infoLink}<a href={docsUrl(infoLink)} target="_blank" rel="noopener noreferrer">{t('common.read_more')}</a>{/if}
+          {#if infoLink}<a href={docsUrl(infoLink)} target="_blank" rel="noopener noreferrer">{t('common.read_more')}<NewTab /></a>{/if}
         </div>
       {/if}
     </span>

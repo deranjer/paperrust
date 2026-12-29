@@ -46,7 +46,7 @@
 
 <div class="au-page">
   <PageBar title={t('m.auto.mail_title')} info={t('m.auto.mail.intro')} infoLink="usage/#incoming-mail">
-    {#if canAddRule}<a class="d2-btn primary sm" id="au-mail-new" href={router.href('automation/mail/new')}><Icon name="plus-lg" />{t('m.auto.mail.new_flow')}</a>{/if}
+    {#if canAddRule}<a class="d2-btn primary sm" id="au-mail-new" href={router.href('automation/mail/new')}><Icon name="plus-circle" />{t('m.auto.mail.new_flow')}</a>{/if}
   </PageBar>
   <div class="au-body d2-scroll">
     {#if failed}
@@ -63,7 +63,7 @@
             <b>{a.name}</b>
             <span>{a.username ?? ''}{a.imap_server ? ` · ${a.imap_server}` : ''}</span>
             {#if session.can('change', 'mailaccount')}
-              <div class="au-mt2"><button type="button" class="d2-btn sm" disabled={fetching === a.id} onclick={() => fetchNow(a.id, a.name)}><Icon name="arrow-clockwise" />{t('manage.mail.process_mail')}</button></div>
+              <div class="au-mt2"><button type="button" class="d2-btn sm" disabled={fetching === a.id} onclick={() => fetchNow(a.id, a.name)}><Icon name="play" />{t('manage.mail.process_mail')}</button></div>
             {/if}
           </div>
         {/each}
@@ -75,7 +75,7 @@
     {#if flows === null && !failed}
       <p class="d2-muted" aria-busy="true">{t('common.loading')}</p>
     {:else if flows && !flows.length}
-      <div class="au-empty"><p>{t('m.auto.mail.no_flows')}</p>{#if canAddRule}<a class="d2-btn primary" href={router.href('automation/mail/new')}><Icon name="plus-lg" />{t('m.auto.mail.new_flow')}</a>{/if}</div>
+      <div class="au-empty"><p>{t('m.auto.mail.no_flows')}</p>{#if canAddRule}<a class="d2-btn" href={router.href('automation/mail/new')}><Icon name="plus-circle" />{t('m.auto.mail.new_flow')}</a>{/if}</div>
     {:else if flows}
       <ul class="au-list" id="au-mail-flows">
         {#each flows as f (f.mail_rule.id)}

@@ -136,8 +136,8 @@
       <ul class="errs" role="alert">{#each errors as e (e)}<li>{errorText(e)}</li>{/each}</ul>
     {/if}
     <div class="row">
-      <button class="d2-btn primary sm" disabled={busy || !changed} onclick={save}><Icon name="check-lg" />{t('m.ai_settings.prompt_save')}</button>
-      <button class="d2-btn ghost sm" disabled={busy || (!cur.custom && !changed)} onclick={reset}><Icon name="arrow-counterclockwise" />{t('m.ai_settings.prompt_reset')}</button>
+      <button class="d2-btn primary sm" disabled={busy || !changed} onclick={save}>{t('m.ai_settings.prompt_save')}</button>
+      <button class="d2-btn sm" disabled={busy || (!cur.custom && !changed)} onclick={reset}><Icon name="arrow-counterclockwise" />{t('m.ai_settings.prompt_reset')}</button>
       {#if cur.custom}<span class="d2-muted small">{t('m.ai_settings.prompt_custom')}</span>{:else}<span class="d2-muted small">{t('m.ai_settings.prompt_builtin')}</span>{/if}
     </div>
     <div class="test">
@@ -149,7 +149,7 @@
         {/if}
         <button class="d2-btn sm" disabled={busy || (needsDoc && !docId)} onclick={() => test(false)}><Icon name="card-text" />{t('m.ai_settings.show_prompt')}</button>
         {#if needsDoc}
-          <button class="d2-btn sm" disabled={busy || !docId} onclick={() => test(true)}><Icon name="stars" />{t('m.ai_settings.run_prompt')}</button>
+          <button class="d2-btn sm" disabled={busy || !docId} onclick={() => test(true)}><Icon name="play" />{t('m.ai_settings.run_prompt')}</button>
         {/if}
       </div>
       {#if preview}

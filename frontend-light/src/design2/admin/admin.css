@@ -344,11 +344,6 @@
 .ad-confirm .ad-line {
   justify-content: flex-end;
 }
-.d2-btn.ad-danger-solid {
-  border-color: var(--d2-danger);
-  background: var(--d2-danger);
-  color: var(--d2-surface);
-}
 .ad-toggle {
   position: relative;
   flex: none;

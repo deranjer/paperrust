@@ -182,7 +182,7 @@
           <div class="row">
             <input class="d2-input" id="d2-ai-model" list="d2-ai-models" bind:value={form.model} placeholder={form.backend === 'ollama' ? 'llama3.1' : 'gpt-4o-mini'} disabled={!!lock('model')} />
             <datalist id="d2-ai-models">{#each check?.models ?? [] as m (m)}<option value={m}></option>{/each}</datalist>
-            <button class="d2-btn" onclick={testConnection} disabled={checking} id="d2-ai-test"><Icon name="arrow-repeat" />{t('m.ai_settings.test')}</button>
+            <button class="d2-btn" onclick={testConnection} disabled={checking} id="d2-ai-test"><Icon name="play" />{t('m.ai_settings.test')}</button>
           </div>
         </div>
         {#if check}
@@ -226,7 +226,7 @@
             </span>
             {#if index.state === 'error' && index.error}<span class="d2-muted small">{index.error}</span>{/if}
             <div class="row">
-              <button class="d2-btn" onclick={updateIndex} disabled={indexing || index.state === 'disabled'} id="d2-ai-index-run"><Icon name="arrow-repeat" />{t('m.ai_settings.index_update')}</button>
+              <button class="d2-btn" onclick={updateIndex} disabled={indexing || index.state === 'disabled'} id="d2-ai-index-run"><Icon name="play" />{t('m.ai_settings.index_update')}</button>
               <span class="d2-muted small">{t('m.ai_settings.index_update_hint')}</span>
             </div>
           </div>
@@ -376,7 +376,7 @@
       </details>
 
       <div class="savebar">
-        <button class="d2-btn primary" disabled={!dirty || saving} onclick={save} id="d2-ai-save"><Icon name="check-lg" />{t('common.save')}</button>
+        <button class="d2-btn primary" disabled={!dirty || saving} onclick={save} id="d2-ai-save">{t('common.save')}</button>
         {#if dirty}<span class="d2-muted small">{t('m.ai_settings.unsaved')}</span>{/if}
       </div>
 
@@ -393,7 +393,7 @@
       </details>
     {:else}
       <div class="savebar">
-        <button class="d2-btn primary" disabled={!dirty || saving} onclick={save} id="d2-ai-save"><Icon name="check-lg" />{t('common.save')}</button>
+        <button class="d2-btn primary" disabled={!dirty || saving} onclick={save} id="d2-ai-save">{t('common.save')}</button>
       </div>
     {/if}
   {/if}

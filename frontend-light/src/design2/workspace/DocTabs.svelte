@@ -82,7 +82,7 @@
     {/each}
   </ul>
   {#if docTabs.tabs.length > 1}
-    <button type="button" class="d2-btn ghost sm" id="d2-doctabs-close-all" onclick={closeAll}>{t('frame.close_all')}</button>
+    <button type="button" class="d2-btn sm" id="d2-doctabs-close-all" onclick={closeAll}>{t('frame.close_all')}</button>
   {/if}
   {#if menu && menuTab}
     {@const id = menuTab.id}

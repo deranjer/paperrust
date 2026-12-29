@@ -79,8 +79,8 @@
             <button class="ttl" onclick={() => open(i)} title={i.title}>{i.title}</button>
             <div class="meta"><span>{kindLabel(i.kind)}</span>{#if i.amount}<span>{i.amount}</span>{/if}</div>
             <div class="acts">
-              <button class="d2-btn sm" onclick={() => mark(i, { done: true })} aria-label={t('m.timeline.mark_done', { PH: i.title })}><Icon name="check2" />{t('common.done')}</button>
-              <button class="d2-btn ghost sm" onclick={() => mark(i, { snooze_days: 7 })} aria-label={t('m.timeline.snooze_7_days', { PH: i.title })}><Icon name="hourglass-split" />7 {t('m.timeline.days')}</button>
+              <button class="d2-btn sm" onclick={() => mark(i, { done: true })} aria-label={t('m.timeline.mark_done', { PH: i.title })}>{t('common.done')}</button>
+              <button class="d2-btn sm" onclick={() => mark(i, { snooze_days: 7 })} aria-label={t('m.timeline.snooze_7_days', { PH: i.title })}><Icon name="hourglass-split" />7 {t('m.timeline.days')}</button>
             </div>
           </li>
         {:else}

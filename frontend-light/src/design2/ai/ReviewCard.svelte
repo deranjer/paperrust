@@ -144,13 +144,13 @@
       <footer class="ft">
         {#if reviewIsOpen(review) && open.length}
           {#if sureOpen.length && sureOpen.length < open.length}
-            <button class="d2-btn primary sm" disabled={busy} onclick={() => take(sureOpen)}><Icon name="check2" />{t('m.ai.apply_sure', { PH: sureOpen.length })}</button>
+            <button class="d2-btn primary sm" disabled={busy} onclick={() => take(sureOpen)}>{t('m.ai.apply_sure', { PH: sureOpen.length })}</button>
           {/if}
-          <button class="d2-btn sm" class:primary={!sureOpen.length || sureOpen.length === open.length} disabled={busy} onclick={() => take(open)}><Icon name="check-lg" />{t('m.ai.apply_all')}</button>
-          <button class="d2-btn ghost sm" disabled={busy} onclick={rejectAll}><Icon name="x-lg" />{t('m.ai.dismiss_all')}</button>
+          <button class="d2-btn sm" class:primary={!sureOpen.length || sureOpen.length === open.length} disabled={busy} onclick={() => take(open)}>{t('m.ai.apply_all')}</button>
+          <button class="d2-btn sm" disabled={busy} onclick={rejectAll}>{t('m.ai.dismiss_all')}</button>
         {/if}
         {#if canUndo(review)}
-          <button class="d2-btn ghost sm" disabled={busy} onclick={undo}><Icon name="arrow-counterclockwise" />{t('m.ai.undo')}</button>
+          <button class="d2-btn sm" disabled={busy} onclick={undo}><Icon name="arrow-counterclockwise" />{t('m.ai.undo')}</button>
         {/if}
       </footer>
     {/if}

@@ -29,7 +29,7 @@
         {#if p.error}<p class="err">{typeof p.error === 'string' ? p.error : (p.error?.message ?? JSON.stringify(p.error?.body ?? p.error)).slice(0, 300)}</p>{/if}
         {#if p.action && p.actionName}<button class="d2-btn sm" onclick={() => { p.action?.(); close(p) }}>{p.actionName}</button>{/if}
       </div>
-      <button class="d2-btn ghost sm icon" aria-label={t('common.close')} onclick={() => close(p)}><Icon name="x-lg" /></button>
+      <button class="d2-btn ghost sm icon" aria-label={t('common.close')} title={t('common.close')} onclick={() => close(p)}><Icon name="x-lg" /></button>
     </div>
   {/each}
 </div>

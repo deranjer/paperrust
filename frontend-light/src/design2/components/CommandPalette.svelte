@@ -49,7 +49,7 @@
     { id: 'go-wf', group: t('m.ui.go'), label: t('common.workflows'), keywords: 'automatik automation workflow regeln', icon: 'diagram-3', run: nav('automation/workflows') },
     { id: 'go-mailflows', group: t('m.ui.go'), label: t('m.auto.mail_title'), keywords: 'automatik automation mail e-mail regel abruf imap', icon: 'envelope', run: nav('automation/mail') },
     ...(aiOnNav && session.can('view', 'document') ? [{ id: 'go-review', group: t('m.ui.go'), label: t('m.ai.review_title'), keywords: 'ki ai vorschläge prüfen review', icon: 'stars', run: nav('automation/review') }] : []),
-    ...(session.can('add', 'workflow') ? [{ id: 'new-wf', group: t('common.actions'), label: t('m.auto.new_workflow'), keywords: 'automatik automation workflow anlegen erstellen vorlage', icon: 'plus-lg', run: nav('automation/workflows?new=1') }] : []),
+    ...(session.can('add', 'workflow') ? [{ id: 'new-wf', group: t('common.actions'), label: t('m.auto.new_workflow'), keywords: 'automatik automation workflow anlegen erstellen vorlage', icon: 'plus-circle', run: nav('automation/workflows?new=1') }] : []),
     { id: 'go-mail', group: t('m.ui.go'), label: t('common.mail'), icon: 'envelope', run: nav('mail') },
     { id: 'go-trash', group: t('m.ui.go'), label: t('common.trash'), icon: 'trash', run: nav('trash') },
     { id: 'go-settings', group: t('m.ui.go'), label: t('m.settings.title'), icon: 'gear', hint: 'g s', run: nav('settings') },

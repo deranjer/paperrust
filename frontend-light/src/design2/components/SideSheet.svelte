@@ -52,7 +52,7 @@
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby={id} tabindex="-1" bind:this={el} {onkeydown} style:width>
   <div class="head">
     <h2 {id}>{title}</h2>
-    <button class="d2-btn ghost icon close" aria-label={t('common.close')} onclick={onclose}><Icon name="x-lg" /></button>
+    <button class="d2-btn ghost icon close" aria-label={t('common.close')} title={t('common.close')} onclick={onclose}><Icon name="x-lg" /></button>
   </div>
   <div class="body d2-scroll">{@render children()}</div>
   {#if footer}<div class="foot">{@render footer()}</div>{/if}

@@ -112,7 +112,7 @@
   {/snippet}
   <PageBar title={t('m.ai.review_title')} info={t('m.ai.review_intro')} extra={tabs}>
     {#if tab === 'open' && canEdit && sureTotal > 0}
-      <button class="d2-btn primary sm" disabled={bulkBusy} onclick={applyAllSure} id="d2-ai-apply-all-sure"><Icon name="check2" />{t('m.ai.apply_all_sure', { PH: sureTotal })}</button>
+      <button class="d2-btn primary sm" disabled={bulkBusy} onclick={applyAllSure} id="d2-ai-apply-all-sure">{t('m.ai.apply_all_sure', { PH: sureTotal })}</button>
     {/if}
     <button class="d2-btn ghost sm icon" onclick={() => load()} title={t('m.ai.reload')} aria-label={t('m.ai.reload')}><Icon name="arrow-clockwise" /></button>
   </PageBar>

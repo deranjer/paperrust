@@ -4,6 +4,11 @@
 :root {
   /* Colors – light */
   --d2-bg: #f6f5f3;
+  /* Sidebar and top bar (one surface), its hover and its lines */
+  --d2-frame: #e9e4dd;
+  --d2-frame-hover: #ddd6cc;
+  --d2-frame-border: #d3cbc0;
+  --d2-frame-text-3: #625c55;
   --d2-surface: #ffffff;
   --d2-surface-2: #f1efec;
   --d2-surface-3: #e8e5e1;
@@ -89,6 +94,10 @@
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] {
     --d2-bg: #141311;
+    --d2-frame: #0a0908;
+    --d2-frame-hover: #22201d;
+    --d2-frame-border: #2b2825;
+    --d2-frame-text-3: #a39c93;
     --d2-surface: #1c1b19;
     --d2-surface-2: #252320;
     --d2-surface-3: #302d29;
@@ -124,6 +133,10 @@
 
 :root[data-theme='dark'] {
   --d2-bg: #141311;
+  --d2-frame: #0a0908;
+  --d2-frame-hover: #22201d;
+  --d2-frame-border: #2b2825;
+  --d2-frame-text-3: #a39c93;
   --d2-surface: #1c1b19;
   --d2-surface-2: #252320;
   --d2-surface-3: #302d29;

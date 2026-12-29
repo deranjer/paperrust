@@ -110,7 +110,7 @@
     <aside class="side" aria-label={t('m.assistant.conversations')}>
       <div class="d2-pane-head"><h2>{t('m.assistant.conversations')}</h2></div>
       <div class="d2-scroll list">
-        <button class="d2-btn primary new" onclick={newChat}><Icon name="plus-lg" />{t('m.assistant.new_conversation')}</button>
+        <button class="d2-btn primary new" onclick={newChat}><Icon name="plus-circle" />{t('m.assistant.new_conversation')}</button>
         {#each chat.convs as c (c.uuid)}
           <button class="conv" class:on={c.uuid === chat.conversation} title={c.title} onclick={() => openConversation(c.uuid)}><Icon name="chat-left-text" /><span>{c.title}</span></button>
         {:else}
@@ -122,7 +122,7 @@
   <section class="chat" aria-label={t('common.assistant')}>
     <PageBar title={t('common.assistant')}>
       {#if mockEnabled()}<span class="d2-chip demo">{t('common.demo_data')}</span>{/if}
-      {#if ui.mobile}<button class="d2-btn ghost sm" onclick={newChat}><Icon name="plus-lg" />{t('m.assistant.new')}</button>{/if}
+      {#if ui.mobile}<button class="d2-btn sm" onclick={newChat}><Icon name="plus-circle" />{t('m.assistant.new')}</button>{/if}
     </PageBar>
     <div class="msgs d2-scroll" bind:this={scroller} aria-live="polite" aria-busy={chat.busy} id="d2-chat-log">
       {#if chat.msgs.length === 0}

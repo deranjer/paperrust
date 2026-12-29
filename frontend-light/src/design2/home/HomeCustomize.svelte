@@ -95,7 +95,7 @@
     {/each}
   </ul>
   <div class="foot">
-    <button class="d2-btn sm" onclick={() => save(null)} id="{idPrefix}-reset"><Icon name="arrow-clockwise" />{t('m.home.restore_default')}</button>
+    <button class="d2-btn sm" onclick={() => save(null)} id="{idPrefix}-reset"><Icon name="arrow-counterclockwise" />{t('m.home.restore_default')}</button>
     <span class="d2-muted st" role="status" aria-live="polite">{status}</span>
   </div>
 </div>

@@ -166,7 +166,7 @@
 
 <section class="detail" bind:clientWidth={width} aria-label={t('m.workspace.document')} id="d2-detail">
   <header class="d2-pane-head">
-    {#if ui.mobile}<button class="d2-btn ghost icon" aria-label={t('m.workspace.back_list')} onclick={() => ws.open(null)}><Icon name="arrow-left" /></button>{/if}
+    {#if ui.mobile}<button class="d2-btn ghost icon" aria-label={t('m.workspace.back_list')} title={t('m.workspace.back_list')} onclick={() => ws.open(null)}><Icon name="arrow-left" /></button>{/if}
     <h2 title={doc?.title}>{doc?.title ?? (error ? t('common.error') : t('common.loading'))}</h2>
     {#if doc}
       <span class="grow"></span>
@@ -174,7 +174,7 @@
         <button class="d2-btn ghost sm icon" aria-label={t('common.run_workflow_2')} title={t('common.run_workflow_2')} onclick={() => (runSheet = true)} disabled={!canRunWorkflow} id="d2-doc-run-workflow"><Icon name={SYMBOL.workflow} /></button>
       {/if}
       {#if inboxTagIds.length && doc.user_can_change !== false}
-        <button class="d2-btn sm" onclick={markDone} id="d2-doc-done" title={t('m.workspace.remove_from_inbox_hint')}><Icon name="check-circle" />{t('m.workspace.done_inbox')}</button>
+        <button class="d2-btn sm" onclick={markDone} id="d2-doc-done" title={t('m.workspace.remove_from_inbox_hint')}>{t('m.workspace.done_inbox')}</button>
       {/if}
       <span class="menuwrap">
         <button class="d2-btn ghost sm icon" aria-label={t('common.actions')} title={t('common.actions')} aria-haspopup="menu" aria-expanded={actionsOpen} onclick={() => (actionsOpen = !actionsOpen)} id="d2-doc-actions"><Icon name="three-dots" /></button>
@@ -270,7 +270,7 @@
     <p>{t('m.workspace.move_trash', { PH: doc?.title ?? '' })}</p>
     {#snippet footer()}
       <button class="d2-btn" onclick={() => (confirmDelete = false)}>{t('common.cancel')}</button>
-      <button class="d2-btn primary" onclick={del} id="d2-doc-delete-confirm">{t('common.delete')}</button>
+      <button class="d2-btn danger primary" onclick={del} id="d2-doc-delete-confirm"><Icon name="trash" />{t('common.delete')}</button>
     {/snippet}
   </SideSheet>
 {/if}

@@ -26,6 +26,12 @@ export const ratio = (a, b) => {
 /** [foreground, background, minimum value] */
 const PAIRS = [
   ['d2-text', 'd2-bg', 4.5],
+  ['d2-text', 'd2-frame', 4.5],
+  ['d2-text', 'd2-frame-hover', 4.5],
+  ['d2-text-2', 'd2-frame', 4.5],
+  ['d2-text-2', 'd2-frame-hover', 4.5],
+  ['d2-frame-text-3', 'd2-frame', 4.5],
+  ['d2-frame-text-3', 'd2-frame-hover', 4.5],
   ['d2-text', 'd2-surface', 4.5],
   ['d2-text', 'd2-surface-3', 4.5],
   ['d2-text-2', 'd2-surface', 4.5],

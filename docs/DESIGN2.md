@@ -47,7 +47,8 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 
 | Token | Hell | Dunkel | Einsatz |
 |---|---|---|---|
-| `--d2-bg` | `#F6F5F3` | `#141311` | Fläche hinter Panes, Navigation |
+| `--d2-bg` | `#F6F5F3` | `#141311` | Fläche hinter Panes |
+| `--d2-frame` (+`-hover`, `-border`, `-text-3`) | `#E9E4DD` | `#0A0908` | Navigation und Kopfleiste, eine gemeinsame Fläche, dunkler als die Seite |
 | `--d2-surface` / `-2` / `-3` | `#FFF` / `#F1EFEC` / `#E8E5E1` | `#1C1B19` / `#252320` / `#302D29` | Panes, Hover, Auswahl/Chips |
 | `--d2-border` / `-strong` | `#DEDAD5` / `#B9B3AB` | `#36332E` / `#5A554E` | Trennlinien / Eingabefelder |
 | `--d2-text` / `-2` / `-3` | `#1E1C1A` / `#57524C` / `#6B655E` | `#F2EFEB` / `#C9C3BB` / `#A39C93` | Text, sekundär, gedämpft (alle ≥ 4,5:1) |
@@ -63,7 +64,7 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
   Pille (Chips).
 - **Maße:** Kopfleiste 52, Navigation 200, einstellbar 160–360 (Symbolleiste 64), Liste 380, Metadaten 340, Bedienelement 32,
   Mobile Reiterleiste 56 px.
-- **Bausteine (global, `styles/base.css`):** `.d2-btn` (`primary`, `ghost`, `danger`, `icon`, `sm`),
+- **Bausteine (global, `styles/base.css`):** `.d2-btn` (`primary`, `ghost`, `danger`, `on`, `icon`, `sm`; Regeln siehe „Knöpfe“),
   `.d2-input/-select/-textarea`, `.d2-label`, `.d2-check`, `.d2-chip`, `.d2-badge`, `.d2-pane`,
   `.d2-pane-head`, `.d2-menu(-item/-sep/-label)`, `.d2-kbd`, `.d2-empty`, `.d2-scroll`, `.d2-sr`.
   Komponenten: `Menu` (fest positioniert am Auslöser, Esc/Klick außen, Pfeiltasten), `SideSheet`
@@ -72,6 +73,37 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 - **Barrierefreiheit:** echte Knöpfe/Links/Labels, sichtbarer Fokus (2 px Rost), `role`/`aria-*` für Listbox,
   Reiter, Dialoge, Live-Regionen (Speicherstatus, Meldungen), „Zum Inhalt springen“, `prefers-reduced-motion`.
   Kontrast ≥ 4,5:1 für allen Text (Tokens per Vitest, gerenderte Shell-Texte hell+dunkel per Playwright).
+
+### Knöpfe
+
+Geprüft von `frontend-light/tools/design2-buttons.test.mjs`, soweit es sich am Quelltext ablesen lässt.
+
+**Farbe**
+
+| Aussehen | Klasse | Wofür |
+|---|---|---|
+| gefüllt | `primary` | die eine Hauptaktion einer Seite, einer Karte oder eines Dialogs (Feld hinzufügen, Speichern). Nie zwei im selben Bereich. Ausnahme: „Hochladen“ in der Kopfleiste, weil es immer da ist |
+| umrandet | – | jede andere Aktion mit Text, auch in Kopfzeilen, Werkzeugleisten und Listenzeilen (dort `sm`) |
+| ohne Rahmen | `ghost` | nur Knöpfe ohne Text, dazu Menüeinträge, Reiter und echte Links |
+| rot | `danger` | nur Löschen: roter Text, erst die letzte Bestätigung ist rot gefüllt (`danger primary`) |
+| gewählt | `on`, `aria-pressed` | Umschalter: helle Akzentfläche wie der gewählte Eintrag der Navigation, nicht gefüllt |
+
+**Symbol**
+
+- Links vor dem Text bei Aktionen, die etwas anlegen, hochladen, starten oder löschen. Gleiche Aktion, gleiches Symbol:
+  anlegen `plus-circle`, hochladen `cloud-arrow-up`, starten/testen `play`, anhalten `x-circle`, löschen `trash`,
+  herunterladen `download`, senden `send`, bearbeiten `pencil`, neu laden `arrow-clockwise`, zurücksetzen/rückgängig
+  `arrow-counterclockwise`, filtern `funnel`.
+- Kein Symbol bei Speichern, Abbrechen, Schließen, Fertig, Anwenden: das Wort genügt.
+- Nur Symbol, wo es eng ist (Kopfleiste, Reiter, Listenzeilen), immer mit `title` und `aria-label`.
+- Größe 16 px unabhängig von der Schrift, `plus-circle` 17 px, damit die Linien auf ganzen Pixeln liegen.
+
+**Links nach außen** (neuer Tab) sind Links in `--d2-link` mit dem kleinen Pfeil `NewTab`, der Text dazu ist für Screenreader.
+
+**Seiten der klassischen Oberfläche** bekommen dasselbe Aussehen in `manage/classic.css`. Wo die Bootstrap-Klasse nicht
+reicht, trägt das Element eine Klasse, die nur hier wirkt: `pr-main-action` (gefüllt), `pr-neutral` (umrandet),
+`pr-action` (Textlink, der eine Aktion ist), `pr-delete`, `pr-empty` (Leerzustand statt Hinweiskasten). Symbole, die nur
+dieses Design zeigt, setzt `components/common/d2/D2Icon.svelte`. Die klassische Oberfläche ändert sich dadurch nicht.
 
 ## 3. Layout-Regeln „nichts scrollt als Ganzes“
 
@@ -95,7 +127,7 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
 
 | # | Route (`/rs/app/m/…`) | Inhalt |
 |---|---|---|
-| 4.1 | Rahmen | Oben: Logo, Einklapp-Knopf an der Ecke zur Navigation, Suchfeld = Befehlspalette (Ctrl+K), Hochladen (Fortschritt), Hintergrundaufgaben (`JobsMenu`: laufende und wartende aus `GET /api/tasks/active/`, darunter die fehlgeschlagenen, bis sie ausgeblendet werden (einzeln oder alle, `POST /api/tasks/acknowledge/`; Öffnen der Liste blendet nichts aus), und die letzten fünf erfolgreichen, von zeitgesteuerten je Art nur ein Eintrag; Statuspunkte am Knopf (`Pip`): keiner, wenn alles in Ordnung ist, blau blinkend, solange etwas läuft oder wartet, rot bei fehlgeschlagenen, beide nebeneinander, grau ohne Antwort des Servers; Abfrage alle 2 s, solange etwas läuft oder die Liste offen ist, sonst alle 10 s, bei verborgener Seite gar nicht; nur mit Recht „Aufgaben ansehen“), Rundgang (abschaltbar: `paperrust.tour_button`), Dokumentation, Glocke (Meldungen); Navigation: Übersicht, Posteingang (Zähler), Alle Dokumente (Zähler), Assistent, gespeicherte Ansichten der Seitenleiste (Zähler), Schnellfilter (ohne Korrespondent/Typ/Tags, diesen Monat), aufklappbare Gruppen Automatik, Attribute, Ordnen und System (`lib/nav-sections.ts`, Sichtbarkeit nach Rechten in `manage/sections.ts`; in der Symbolleiste als Menü), unten Benutzermenü (`UserMenu`: Profil, Hell/Dunkel/System, Tastenkürzel, Umschalter, Über PaperRust, Abmelden) und Einstellungen; Breite am Rand ziehbar, Breite/eingeklappt/offene Gruppen je Browser gespeichert (`lib/navrail.ts`); Ablegen von Dateien überall |
+| 4.1 | Rahmen | Oben: Logo, Einklapp-Knopf an der Ecke zur Navigation, Suchfeld = Befehlspalette (Ctrl+K), Hochladen (Fortschritt), Hintergrundaufgaben (`JobsMenu`: laufende und wartende aus `GET /api/tasks/active/`, darunter die fehlgeschlagenen, bis sie ausgeblendet werden (einzeln oder alle, `POST /api/tasks/acknowledge/`; Öffnen der Liste blendet nichts aus), und die letzten fünf erfolgreichen, von zeitgesteuerten je Art nur ein Eintrag; Statuspunkte am Knopf (`Pip`): keiner, wenn alles in Ordnung ist, blau blinkend, solange etwas läuft oder wartet, rot bei fehlgeschlagenen, beide nebeneinander, grau ohne Antwort des Servers; Abfrage alle 2 s, solange etwas läuft oder die Liste offen ist, sonst alle 10 s, bei verborgener Seite gar nicht; nur mit Recht „Aufgaben ansehen“), Hell/Dunkel/System, Rundgang (abschaltbar: `paperrust.tour_button`), Dokumentation, Glocke (Meldungen); Navigation: Übersicht, Posteingang (Zähler), Alle Dokumente (Zähler), Assistent, gespeicherte Ansichten der Seitenleiste (Zähler), Schnellfilter (ohne Korrespondent/Typ/Tags, diesen Monat), aufklappbare Gruppen Automatik, Attribute, Ordnen und System (`lib/nav-sections.ts`, Sichtbarkeit nach Rechten in `manage/sections.ts`; in der Symbolleiste als Menü), unten Benutzermenü (`UserMenu`: Profil, Tastenkürzel, am Telefon auch Hell/Dunkel/System und Dokumentation, Umschalter, Über PaperRust, Abmelden) und Einstellungen; Breite am Rand ziehbar, Breite/eingeklappt/offene Gruppen je Browser gespeichert (`lib/navrail.ts`); Ablegen von Dateien überall |
 | 4.2 | `documents`, `inbox`, `view/:id` (+`/:doc`) | **Arbeitsplatz** (Konzept A): Liste mit Suche Titel & Inhalt, Filter-Chips Tags/Korrespondent/Typ/Speicherpfad (mehrfach, „nicht zugewiesen“), Zeitraum, Sortierung; URL-Parameter wie die klassische Liste (`text`, `tags__id__all`, `correspondent__id__in`, `…__isnull`, `created__date__gte`, `sort`, `reverse`); fortlaufendes Nachladen (50 je Seite); Auswahl (Kästchen, Shift/Strg-Klick, `x`, Ctrl+A = alle Treffer) und **Massenaktionen** (Tag hinzu/weg, Korrespondent, Typ, ZIP-Download, Löschen mit Bestätigung) über v1 `bulk_edit`/`bulk_download`. Regeln aus Ansichten/Schnellfiltern, die die Leiste nicht einzeln zeigt, erscheinen als „+n Regeln“ |
 | 4.3 | `documents/:id` | Dokument rechts: Vorschau (pdf.js-Baustein der Light-UI, nachgeladen; Bild; Text; sonst Vorschaubild) mit Seite/Zoom; **Metadaten inline mit Autosave**: Titel, Datum, ASN, Korrespondent, Typ, Speicherpfad, Tags, Custom Fields (Text/Zahl/Datum/Ja-Nein/Auswahl/URL/Betrag/Langtext anlegen, ändern, entfernen); nur die geänderten Felder, **über API v2 mit `If-Match`** (UUID/rev per `POST /documents/query` mit Datum + Titel und Vergleich der `legacy_id` ermittelt, Referenzen über die v2-Objektlisten in UUIDs übersetzt; `api/v2docs.ts`), sonst – v2 nicht erreichbar, Dokument nicht gefunden, Dokumentverknüpfungs-Feld – v1-PATCH; 412 → „Dieses Dokument wurde inzwischen anderswo geändert“ + „Neu laden“; Text 700 ms entprellt + beim Verlassen, Auswahlfelder sofort, höchstens eine Anfrage gleichzeitig, Status „Speichert…/Gespeichert/Nicht gespeichert – Erneut versuchen“ (`lib/autosave.ts`); Reiter Notizen (anlegen/löschen), Verlauf (Audit-Log), Inhalt; Kopf: Herunterladen, „in klassischer Oberfläche öffnen“, Löschen. Schreibschutz bei fehlendem Recht |
 | 4.3a | (überall in 4.2) | **Offene Dokumente als Tabs** über dem Dokument (`workspace/DocTabs.svelte`, `stores/doctabs.svelte.ts`, Logik `lib/doctabs.ts`): Öffnen (Klick, Enter, Link, Adresse) legt einen Tab an oder wechselt zu ihm; `j`/`k` und „nächstes nach dem Löschen“ benutzen den einen Vorschau-Tab (kursiv), Doppelklick darauf oder Öffnen in der Liste behält ihn. Schließen: ×, Mittelklick, Entf, `w`, „Alle schließen“, Kontextmenü (Rechtsklick, Menütaste, Umschalt+F10: Schließen, andere, links, rechts, alle); danach der rechte, sonst der linke Nachbar, sonst die Liste. Die Adresse bestimmt den aktiven Tab, die Liste daneben bleibt. Höchstens 30. Gespeichert werden nur id und Titel in der sessionStorage, an das Konto gebunden (`account-storage.ts`), beim Start mit dem Server abgeglichen. Nur das aktive Dokument ist eingehängt; Reiter, PDF-Seite und Notizentwurf merkt sich der Speicher je Tab, laufendes Autosave wird vor erneutem Laden abgewartet, ein Fehler danach erscheint als Meldung. Ohne Dokument-Pane (Handy-Liste, Kacheln) steht die Leiste über der Liste |

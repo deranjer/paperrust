@@ -269,12 +269,12 @@
           {:else}
             <input class="d2-input" type={def?.data_type === 'url' ? 'url' : 'text'} value={(c.value as string) ?? ''} disabled={readonly} aria-label={def?.name ?? ''} placeholder={def?.data_type === 'monetary' ? 'EUR0.00' : ''} oninput={(e) => setCf(i, e.currentTarget.value)} onblur={() => saver.flush()} />
           {/if}
-          {#if !readonly}<button type="button" class="d2-btn ghost sm icon" aria-label={t('common.remove', { PH: def?.name ?? '' })} onclick={() => removeCf(i)}><Icon name="x-lg" /></button>{/if}
+          {#if !readonly}<button type="button" class="d2-btn ghost sm icon" aria-label={t('common.remove', { PH: def?.name ?? '' })} title={t('common.remove', { PH: def?.name ?? '' })} onclick={() => removeCf(i)}><Icon name="x-lg" /></button>{/if}
         </div>
       </div>
     {/each}
     {#if !readonly}
-      <ObjectPicker label={t('common.add_field')} variant="chip" icon="plus-lg" options={data.customFields.filter((f) => !cfs.some((c) => c.field === f.id)).map((f) => ({ id: f.id, name: f.name }))} selected={[]} onchange={(_, id) => addCf(id)} />
+      <ObjectPicker label={t('common.add_field')} variant="chip" icon="plus-circle" options={data.customFields.filter((f) => !cfs.some((c) => c.field === f.id)).map((f) => ({ id: f.id, name: f.name }))} selected={[]} onchange={(_, id) => addCf(id)} />
     {/if}
   {/if}
 </form>

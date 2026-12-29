@@ -22,7 +22,7 @@
   <header>
     <h2 id="d2-home-panel-h">{t('m.home.customize')}</h2>
     <span class="d2-muted st" role="status" aria-live="polite">{status}</span>
-    <button class="d2-btn ghost sm" id="d2-hc-reset" onclick={() => onsave(null)}><Icon name="arrow-clockwise" />{t('m.home.restore_default')}</button>
+    <button class="d2-btn sm" id="d2-hc-reset" onclick={() => onsave(null)}><Icon name="arrow-counterclockwise" />{t('m.home.restore_default')}</button>
     <button class="d2-btn primary sm" id="d2-hc-done" onclick={onclose}>{t('common.done')}</button>
   </header>
   <p class="d2-muted intro">{t('m.home.customize_panel_intro')}</p>

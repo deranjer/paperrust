@@ -93,7 +93,7 @@
     <h2 id="d2-tour-title">{t(`m.tour.${step.k}_title`)}</h2>
     <p id="d2-tour-text">{t(`m.tour.${step.k}_text`)}</p>
     <div class="actions">
-      <button class="d2-btn ghost sm" onclick={() => tour.end(false)} id="d2-tour-end">{t('m.tour.end')}</button>
+      <button class="d2-btn sm" onclick={() => tour.end(false)} id="d2-tour-end">{t('m.tour.end')}</button>
       <span class="grow"></span>
       {#if tour.index > 0}<button class="d2-btn sm" onclick={() => tour.step(-1)} id="d2-tour-prev">{t('m.tour.back')}</button>{/if}
       <button class="d2-btn primary sm" onclick={() => tour.step(1)} id="d2-tour-next">{tour.index === total - 1 ? t('m.tour.done') : t('m.tour.next')}</button>

@@ -2,6 +2,7 @@
 import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
 import { clampNavWidth, isRail, readGroupOpen, readNavCollapsed, readNavWidth, writeGroupOpen, writeNavCollapsed, writeNavWidth } from '../lib/navrail'
 import { NAV_GROUPS } from '../lib/nav-sections'
+import { t } from '../../lib/i18n'
 import { applyDensity, applyTheme, densityOf, DENSITY_KEY, nextTheme, themeMode, type Density, type ThemeMode } from '../lib/theme'
 
 class UiState {
@@ -59,6 +60,13 @@ class UiState {
     setSetting(SETTINGS_KEYS.DARK_MODE_USE_SYSTEM, mode === 'auto')
     setSetting(SETTINGS_KEYS.DARK_MODE_ENABLED, mode === 'dark')
     storeSettings().catch(() => {})
+  }
+
+  get themeIcon(): string {
+    return this.theme === 'dark' ? 'moon' : this.theme === 'light' ? 'sun' : 'circle-half'
+  }
+  get themeLabel(): string {
+    return `${t('common.appearance')}: ${this.theme === 'light' ? t('common.light') : this.theme === 'dark' ? t('common.dark') : t('common.system')}`
   }
 
   cycleTheme() {

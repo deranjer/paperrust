@@ -14,8 +14,8 @@
 <section class="tray" aria-label={t('m.ui.uploads')} id="d2-upload-tray">
   <div class="head">
     <strong>{open ? t('m.ui.uploading_file_s', { PH: open }) : t('m.ui.uploads_finished')}</strong>
-    <button class="d2-btn ghost sm icon" aria-label={collapsed ? t('m.ui.expand') : t('m.ui.collapse')} aria-expanded={!collapsed} onclick={() => (collapsed = !collapsed)}><Icon name={collapsed ? 'chevron-left' : 'chevron-down'} /></button>
-    {#if !open}<button class="d2-btn ghost sm icon" aria-label={t('common.dismiss_all')} onclick={() => consumerStatus.dismissCompleted()}><Icon name="x-lg" /></button>{/if}
+    <button class="d2-btn ghost sm icon" aria-label={collapsed ? t('m.ui.expand') : t('m.ui.collapse')} title={collapsed ? t('m.ui.expand') : t('m.ui.collapse')} aria-expanded={!collapsed} onclick={() => (collapsed = !collapsed)}><Icon name={collapsed ? 'chevron-left' : 'chevron-down'} /></button>
+    {#if !open}<button class="d2-btn ghost sm icon" aria-label={t('common.dismiss_all')} title={t('common.dismiss_all')} onclick={() => consumerStatus.dismissCompleted()}><Icon name="x-lg" /></button>{/if}
   </div>
   {#if !collapsed}
     <ul class="d2-scroll">
@@ -28,7 +28,7 @@
               <a class="d2-btn sm" href={router.href('documents/' + s.documentId)}>{t('common.open')}</a>
             {/if}
             {#if s.phase >= FileStatusPhase.SUCCESS}
-              <button class="d2-btn ghost sm icon" aria-label={t('common.dismiss')} onclick={() => consumerStatus.dismiss(s)}><Icon name="x-lg" /></button>
+              <button class="d2-btn ghost sm icon" aria-label={t('common.dismiss')} title={t('common.dismiss')} onclick={() => consumerStatus.dismiss(s)}><Icon name="x-lg" /></button>
             {/if}
           </div>
           <div class="bar" role="progressbar" aria-label={s.filename} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(s.getProgress() * 100)}>

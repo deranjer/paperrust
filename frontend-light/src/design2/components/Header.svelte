@@ -1,6 +1,6 @@
 <!-- Top bar, one surface with the sidebar: logo above the sidebar, collapse button where both meet,
      search/command palette (Ctrl+K; with AI on also "Ask question"), upload (with AI text recognition on: switch
-     for the next uploads, field ai_ocr), background jobs, tour (can be hidden in the settings), documentation,
+     for the next uploads, field ai_ocr), background jobs, light/dark/system, tour (can be hidden in the settings), documentation,
      notifications.
      The user menu is at the bottom of the sidebar (UserMenu.svelte). -->
 <script lang="ts">
@@ -56,11 +56,12 @@
     input.value = ''
     if (files.length) consumerStatus.uploadFiles(files)
   }
+  const docsLabel = `${t('common.documentation')} (${t('m.ui.new_tab')})`
 </script>
 
 <header class="hdr">
   {#if ui.mobile}
-    <button class="d2-btn ghost icon" aria-label={t('m.ui.open_navigation')} aria-expanded={ui.navOpen} onclick={() => (ui.navOpen = !ui.navOpen)}><Icon name="list" size="1.25rem" /></button>
+    <button class="d2-btn ghost icon" aria-label={t('m.ui.open_navigation')} title={t('m.ui.open_navigation')} aria-expanded={ui.navOpen} onclick={() => (ui.navOpen = !ui.navOpen)}><Icon name="list" size="1.25rem" /></button>
   {/if}
   <a class="brand" href={router.href('dashboard')} aria-label={t('m.ui.paperrust_overview')}>
     <svg viewBox="0 0 120 140" aria-hidden="true">
@@ -89,7 +90,7 @@
       {#if busy}<span class="d2-badge" aria-label={t('m.ui.in_progress', { PH: busy })}>{busy}</span>{/if}
     </button>
     {#if aiStatus.vision}
-      <button class="d2-btn icon {consumerStatus.aiOcr ? 'primary' : 'ghost'}" id="d2-upload-ai-ocr" aria-pressed={consumerStatus.aiOcr} aria-label={t('ui.use_ai_ocr')} title="{t('ui.use_ai_ocr')}: {t('ui.ai_ocr_upload_hint')} {t('ui.ai_ocr_hint')}" onclick={() => (consumerStatus.aiOcr = !consumerStatus.aiOcr)}><Icon name="stars" /></button>
+      <button class="d2-btn ghost icon {consumerStatus.aiOcr ? 'on' : ''}" id="d2-upload-ai-ocr" aria-pressed={consumerStatus.aiOcr} aria-label={t('ui.use_ai_ocr')} title="{t('ui.use_ai_ocr')}: {t('ui.ai_ocr_upload_hint')} {t('ui.ai_ocr_hint')}" onclick={() => (consumerStatus.aiOcr = !consumerStatus.aiOcr)}><Icon name="stars" /></button>
     {/if}
 
     {#if canJobs}
@@ -103,14 +104,15 @@
     {/if}
 
     {#if !ui.mobile}
+      <button class="d2-btn ghost icon" type="button" id="d2-theme" aria-label={ui.themeLabel} title={ui.themeLabel} onclick={() => ui.cycleTheme()}><Icon name={ui.themeIcon} size="1.125rem" /></button>
       {#if tourButton}
         <button class="d2-btn ghost icon" type="button" id="d2-tour-button" aria-label={t('m.tour.start')} title={t('m.tour.start')} onclick={() => dispatchEvent(new Event('pr:start-tour'))}><Icon name="signpost" size="1.125rem" /></button>
       {/if}
-      <a class="d2-btn ghost icon" id="d2-docs" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" aria-label={t('common.documentation')} title={t('common.documentation')}><Icon name="question-circle" size="1.125rem" /></a>
+      <a class="d2-btn ghost icon" id="d2-docs" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" aria-label={docsLabel} title={docsLabel}><Icon name="question-circle" size="1.125rem" /></a>
     {/if}
 
     <div class="pop">
-      <button class="d2-btn ghost icon" id="d2-bell" aria-label={t('common.notifications')} aria-expanded={bellOpen} onclick={() => { bellOpen = !bellOpen; if (bellOpen) toastService.markAllRead() }}>
+      <button class="d2-btn ghost icon" id="d2-bell" aria-label={t('common.notifications')} title={t('common.notifications')} aria-expanded={bellOpen} onclick={() => { bellOpen = !bellOpen; if (bellOpen) toastService.markAllRead() }}>
         <Icon name="bell" size="1.125rem" />
         {#if unread}<span class="dot" aria-hidden="true">{unread}</span>{/if}
       </button>
@@ -143,7 +145,7 @@
     align-items: center;
     gap: var(--d2-s3);
     padding: 0 var(--d2-s3) 0 0;
-    background: var(--d2-bg);
+    background: var(--d2-frame);
     min-width: 0;
     z-index: 20;
   }
@@ -193,7 +195,7 @@
     min-width: 0;
     height: 34px;
     padding: 0 var(--d2-s3);
-    border: 1px solid var(--d2-border);
+    border: 1px solid var(--d2-frame-border);
     border-radius: var(--d2-r2);
     background: var(--d2-surface);
     color: var(--d2-text-3);
@@ -241,9 +243,9 @@
   }
   /* ring in the color of the bar sets the pip off from the icon and from the other pip */
   .pip {
-    border: 2px solid var(--d2-bg);
+    border: 2px solid var(--d2-frame);
     border-radius: 50%;
-    background: var(--d2-bg);
+    background: var(--d2-frame);
   }
   .note {
     display: flex;

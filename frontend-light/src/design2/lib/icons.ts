@@ -34,7 +34,8 @@ import iFolder2Open from 'bootstrap-icons/icons/folder2-open.svg?raw'
 import iFolderPlus from 'bootstrap-icons/icons/folder-plus.svg?raw'
 import iViewList from 'bootstrap-icons/icons/view-list.svg?raw'
 import iGrid3x3Gap from 'bootstrap-icons/icons/grid-3x3-gap.svg?raw'
-import i29 from 'bootstrap-icons/icons/plus-lg.svg?raw'
+import i29 from 'bootstrap-icons/icons/plus-circle.svg?raw'
+import iPlay from 'bootstrap-icons/icons/play.svg?raw'
 import i30 from 'bootstrap-icons/icons/pencil.svg?raw'
 import i31 from 'bootstrap-icons/icons/three-dots.svg?raw'
 import i32 from 'bootstrap-icons/icons/box-arrow-up-right.svg?raw'
@@ -134,7 +135,8 @@ const SET: Record<string, string> = {
   'person': i26,
   'file-earmark': i27,
   'folder': i28,
-  'plus-lg': i29,
+  'plus-circle': i29,
+  'play': iPlay,
   'pencil': i30,
   'three-dots': i31,
   'box-arrow-up-right': i32,

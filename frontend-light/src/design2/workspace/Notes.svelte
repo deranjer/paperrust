@@ -73,16 +73,16 @@
           <button type="button" id="d2-note-markdown" aria-pressed={format === 'markdown'} onclick={() => setFormat('markdown')}>{t('detail.note_format_markdown')}</button>
         </div>
         {#if format === 'markdown'}
-          <button type="button" class="d2-btn ghost sm" id="d2-note-preview" aria-pressed={preview} onclick={() => (preview = !preview)}>{preview ? t('common.edit') : t('common.preview')}</button>
+          <button type="button" class="d2-btn sm" id="d2-note-preview" aria-pressed={preview} onclick={() => (preview = !preview)}>{preview ? t('common.edit') : t('common.preview')}</button>
         {/if}
-        <span class="d2-muted hint">Ctrl+Enter</span><button class="d2-btn primary sm" disabled={busy || !text.trim()} id="d2-note-add">{t('common.add_note')}</button></div>
+        <span class="d2-muted hint">Ctrl+Enter</span><button class="d2-btn primary sm" disabled={busy || !text.trim()} id="d2-note-add"><Icon name="plus-circle" />{t('common.add_note')}</button></div>
     </form>
   {/if}
   <ul>
     {#each [...notes].reverse() as n (n.id)}
       <li>
         <div class="hd"><strong>{who(n)}</strong><span class="d2-muted">{fmt.format(new Date(n.created))}</span>
-          {#if canDelete}<button class="d2-btn ghost sm icon" aria-label={t('common.delete_note')} onclick={() => del(n)}><Icon name="trash" /></button>{/if}
+          {#if canDelete}<button class="d2-btn ghost sm icon danger" aria-label={t('common.delete_note')} title={t('common.delete_note')} onclick={() => del(n)}><Icon name="trash" /></button>{/if}
         </div>
         {#if noteFormat(n) === 'markdown'}
           <div class="md">{@html renderNoteMarkdown(n.note)}</div>

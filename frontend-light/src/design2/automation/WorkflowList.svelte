@@ -136,7 +136,7 @@
 <div class="au-page">
   <PageBar title={t('common.workflows')} info={t('m.auto.list_intro')} infoLink="usage/#workflows">
     {#if canAdd}
-      <button type="button" class="d2-btn primary sm" id="au-new" onclick={() => (galleryOpen = true)}><Icon name="plus-lg" />{t('m.auto.new_workflow')}</button>
+      <button type="button" class="d2-btn primary sm" id="au-new" onclick={() => (galleryOpen = true)}><Icon name="plus-circle" />{t('m.auto.new_workflow')}</button>
     {/if}
   </PageBar>
   <div class="au-body d2-scroll au-cq">
@@ -147,7 +147,7 @@
     {:else if !items.length}
       <div class="au-empty">
         <p>{t('m.auto.list_empty')}</p>
-        {#if canAdd}<button type="button" class="d2-btn primary" onclick={() => (galleryOpen = true)}><Icon name="plus-lg" />{t('m.auto.new_workflow')}</button>{/if}
+        {#if canAdd}<button type="button" class="d2-btn" onclick={() => (galleryOpen = true)}><Icon name="plus-circle" />{t('m.auto.new_workflow')}</button>{/if}
       </div>
     {:else}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -196,7 +196,7 @@
               <span title={w.last_run ? t(err ? 'm.auto.last_run_error' : 'm.auto.last_run') : undefined}>{lastRunText(w)}</span>
             </div>
             <div class="au-adder">
-              <button type="button" class="d2-btn ghost icon" aria-label={t('m.auto.more_for', { PH: w.name })} aria-haspopup="menu" aria-expanded={menuFor === w.id} onclick={() => (menuFor = menuFor === w.id ? null : w.id)}><Icon name="three-dots" /></button>
+              <button type="button" class="d2-btn ghost icon" aria-label={t('m.auto.more_for', { PH: w.name })} title={t('m.auto.more_for', { PH: w.name })} aria-haspopup="menu" aria-expanded={menuFor === w.id} onclick={() => (menuFor = menuFor === w.id ? null : w.id)}><Icon name="three-dots" /></button>
               {#if menuFor === w.id}
                 <Menu label={t('m.auto.more_for', { PH: w.name })} onclose={() => (menuFor = null)}>
                   <a class="d2-menu-item" role="menuitem" href={router.href(`automation/workflows/${w.id}`)}><Icon name="pencil" />{t('common.edit')}</a>
@@ -206,7 +206,7 @@
                   {#if canChange && i < items.length - 1}<button type="button" class="d2-menu-item" role="menuitem" onclick={() => ((menuFor = null), applyOrder(i, i + 1))}><Icon name="arrow-down" />{t('m.auto.move_down')}</button>{/if}
                   {#if canDelete}
                     <div class="d2-menu-sep"></div>
-                    <button type="button" class="d2-menu-item" role="menuitem" onclick={() => ((menuFor = null), (confirmDel = w))}><Icon name="trash" />{t('common.delete')}</button>
+                    <button type="button" class="d2-menu-item danger" role="menuitem" onclick={() => ((menuFor = null), (confirmDel = w))}><Icon name="trash" />{t('common.delete')}</button>
                   {/if}
                 </Menu>
               {/if}

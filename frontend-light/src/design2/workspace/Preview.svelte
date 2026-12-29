@@ -91,9 +91,9 @@
       {/if}
       <div class="ctl" role="toolbar" aria-label={t('common.preview')}>
         {#if pages}<span class="pg">{t('m.workspace.page', { PH: page, PH_1: pages })}</span>{/if}
-        <button class="d2-btn ghost sm icon" aria-label={t('common.zoom_out')} onclick={zoomOut}><Icon name="zoom-out" /></button>
-        <button class="d2-btn ghost sm icon" aria-label={t('common.zoom_in')} onclick={zoomIn}><Icon name="zoom-in" /></button>
-        <button class="d2-btn ghost sm" aria-pressed={zoom === 'page-fit'} onclick={() => { zoom = zoom === 'page-fit' ? 'page-width' : 'page-fit'; level = '1' }}>{zoom === 'page-fit' ? t('common.fit_width') : t('common.fit_page')}</button>
+        <button class="d2-btn ghost sm icon" aria-label={t('common.zoom_out')} title={t('common.zoom_out')} onclick={zoomOut}><Icon name="zoom-out" /></button>
+        <button class="d2-btn ghost sm icon" aria-label={t('common.zoom_in')} title={t('common.zoom_in')} onclick={zoomIn}><Icon name="zoom-in" /></button>
+        <button class="d2-btn sm" aria-pressed={zoom === 'page-fit'} onclick={() => { zoom = zoom === 'page-fit' ? 'page-width' : 'page-fit'; level = '1' }}>{zoom === 'page-fit' ? t('common.fit_width') : t('common.fit_page')}</button>
       </div>
     {:else if failed}
       <div class="d2-empty"><img class="th" src={api.thumbUrl(doc.id)} alt="" /><p>{t('m.workspace.preview_could_not_loaded')}</p></div>
