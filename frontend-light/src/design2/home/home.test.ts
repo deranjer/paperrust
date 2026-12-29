@@ -1,7 +1,7 @@
 // Vitest: home page components (docs/DESIGN2-ENTWIRREN.md §4) and lanes of the year bar.
 import { describe, expect, it } from 'vitest'
 import { fileTypeRows } from './filetypes'
-import { defaultWidgets, homeViews, moveWidget, moveWidgetBeside, moveWidgetTo, normalizeWidgets, serializeWidgets, toggleWidget, visibleWidgets, WIDGET_IDS } from './widgets'
+import { defaultWidgets, dropTarget, homeViews, moveWidget, moveWidgetBeside, moveWidgetTo, normalizeWidgets, serializeWidgets, toggleWidget, visibleWidgets, WIDGET_IDS } from './widgets'
 import { groupItems, NO_GROUP } from '../lib/timeline'
 import type { TimelineItem } from '../api/assist'
 
@@ -50,6 +50,20 @@ describe('Startseite: Bausteine', () => {
     expect(moveWidgetBeside(l, 'inbox', 'recent', true).map((w) => w.id).slice(0, 4)).toEqual(['ask', 'deadlines', 'recent', 'inbox'])
     expect(moveWidgetBeside(l, 'inbox', 'inbox', true)).toEqual(l)
     expect(moveWidgetBeside(l, 'inbox', 'views', true)).toHaveLength(l.length)
+  })
+  it('Ablegen auch im leeren Raum: am Ende, neben einem einzelnen Baustein, zwischen den Zeilen', () => {
+    const box = (id: any, left: number, top: number, w = 100) => ({ id, left, right: left + w, top, bottom: top + 100 })
+    // row 1: inbox, recent, views · row 2: stats alone · row 3: year (full width) · row 4: upload
+    const b = [box('inbox', 0, 0), box('recent', 110, 0), box('views', 220, 0), box('stats', 0, 110), box('year', 0, 220, 320), box('upload', 0, 330)]
+    const at = (x: number, y: number) => dropTarget(b, x, y, 320)
+    expect(at(120, 50)).toEqual({ id: 'recent', after: false })
+    expect(at(280, 160)).toEqual({ id: 'stats', after: true })
+    expect(at(300, 380)).toEqual({ id: 'upload', after: true })
+    expect(at(10, 900)).toEqual({ id: 'upload', after: true })
+    expect(at(300, 230)).toEqual({ id: 'year', after: false })
+    expect(at(10, 310)).toEqual({ id: 'year', after: true })
+    expect(at(105, 50)?.id).toMatch(/inbox|recent/)
+    expect(dropTarget([], 1, 1, 320)).toBeNull()
   })
   it('gespeicherte Ansichten auf der Startseite: sichtbar + Sortierung, Rest angehängt', () => {
     const views = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]

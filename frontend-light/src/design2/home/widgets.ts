@@ -69,6 +69,26 @@ export function moveWidgetBeside(list: WidgetEntry[], id: WidgetId, target: Widg
   return out
 }
 
+export interface CellBox {
+  id: WidgetId
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+/**
+ * Drop position for a point anywhere on the home page, also in gaps and empty space: the closest row, in it the
+ * closest component. Below everything → at the end. Full-width components: upper/lower half, otherwise left/right.
+ */
+export function dropTarget(boxes: CellBox[], x: number, y: number, gridWidth: number): { id: WidgetId; after: boolean } | null {
+  if (!boxes.length) return null
+  if (y > Math.max(...boxes.map((b) => b.bottom))) return { id: boxes[boxes.length - 1].id, after: true }
+  const dist = (v: number, a: number, b: number) => Math.max(a - v, v - b, 0)
+  const near = [...boxes].sort((a, b) => dist(y, a.top, a.bottom) - dist(y, b.top, b.bottom) || dist(x, a.left, a.right) - dist(x, b.left, b.right))[0]
+  const full = near.right - near.left > gridWidth * 0.9
+  return { id: near.id, after: full ? y > (near.top + near.bottom) / 2 : x > (near.left + near.right) / 2 }
+}
+
 export function toggleWidget(list: WidgetEntry[], id: WidgetId, on: boolean): WidgetEntry[] {
   return list.map((e) => (e.id === id ? { ...e, on } : e))
 }

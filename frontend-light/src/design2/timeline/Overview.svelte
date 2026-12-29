@@ -8,7 +8,7 @@
   import Icon from '../components/Icon.svelte'
   import { home } from '../home/home.svelte'
   import { toastService } from '../../stores/toasts.svelte'
-  import { moveWidgetBeside, toggleWidget, WIDE, type WidgetEntry, type WidgetId } from '../home/widgets'
+  import { dropTarget, moveWidgetBeside, toggleWidget, WIDE, type WidgetEntry, type WidgetId } from '../home/widgets'
 
   type Loader = () => Promise<{ default: Component<any> }>
   const LOAD: Record<WidgetId, Loader> = {
@@ -68,14 +68,20 @@
     await tick()
     document.getElementById('d2-hc-' + id)?.focus()
   }
-  function ondragover(e: DragEvent, id: WidgetId) {
-    if (!drag) return
+  /** On the whole page area, not only on the components: empty space takes the drop as well */
+  function ondragover(e: DragEvent) {
+    if (!drag || !grid) return
     e.preventDefault()
-    const el = e.currentTarget as HTMLElement
-    const r = el.getBoundingClientRect()
-    // Components across the full width stand below each other → upper/lower half, otherwise left/right half
-    const after = r.width > (grid?.clientWidth ?? 0) * 0.9 ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2
-    if (over?.id !== id || over.after !== after) over = { id, after }
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+    const boxes = [...grid.querySelectorAll<HTMLElement>('[data-w]')].map((el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect()
+      return { id: el.dataset.w as WidgetId, left, right, top, bottom }
+    })
+    const next = dropTarget(boxes, e.clientX, e.clientY, grid.clientWidth)
+    if (over?.id !== next?.id || over?.after !== next?.after) over = next
+  }
+  function ondragleave(e: DragEvent) {
+    if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) over = null
   }
   function ondrop(e: DragEvent) {
     if (!drag) return
@@ -105,7 +111,8 @@
     <button class="d2-btn ghost sm" id="d2-home-customize" aria-expanded={customizing} onclick={() => (customizing = !customizing)}><Icon name="pencil" />{t('m.home.customize')}</button>
   </header>
 
-  <div class="body d2-scroll">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="body d2-scroll" {ondragover} {ondragleave} {ondrop}>
     {#if visible.length === 0}
       <div class="d2-empty">
         <Icon name="grid-1x2" size="2.5rem" />
@@ -131,8 +138,6 @@
               e.dataTransfer?.setData('text/plain', id)
               if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
             }}
-            ondragover={(e) => ondragover(e, id)}
-            {ondrop}
             ondragend={() => (drag = over = null)}
             onkeydown={(e) => onkeydown(e, id)}
           >
