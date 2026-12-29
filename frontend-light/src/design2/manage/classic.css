@@ -185,18 +185,15 @@ html.d2 .alert.pr-empty {
 html.d2 .alert.pr-empty > pngx-bs-icon svg {
   width: 32px;
   height: 32px;
+  stroke-width: 1.5;
 }
 html.d2 .d2-classic .row:has(> div > .pr-empty) > div {
   width: 100%;
 }
-/* Icons in buttons as in styles/base.css (.d2-ico): 16px, a plus 17px */
+/* Icons in buttons as in styles/base.css (.d2-ico): 18px */
 html.d2 .btn:is(:not(.btn-link), .pr-action) pngx-bs-icon svg {
-  width: 16px;
-  height: 16px;
-}
-html.d2 .btn:is(:not(.btn-link), .pr-action) pngx-bs-icon[name^='plus'] svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
 html.d2 .d2-pagebar :is(.input-group-text, .form-control, .form-check-label) {
   font-size: var(--d2-fs-sm);

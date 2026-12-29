@@ -12,9 +12,6 @@
   import { visibleSections } from '../manage/sections'
   import { sections } from '../stores/sections.svelte'
   import { auto } from './store.svelte'
-  import { registerAutomationIcons } from './icons'
-
-  registerAutomationIcons()
 
   type Part = 'workflows' | 'mail' | 'review'
   const parts = $derived(visibleSections(SECTION_DEFS, sections.viewer).filter((s) => s.area === 'automation'))

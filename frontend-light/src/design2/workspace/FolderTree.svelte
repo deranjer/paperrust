@@ -106,7 +106,7 @@
     <li role="treeitem" aria-selected={current === 'unsorted'}>
       <a class="line" class:active={current === 'unsorted'} class:drop={folders.dropOver === 'unsorted'} href={router.href(folderRoute('unsorted'))} id="d2-folder-unsorted"
         ondragover={(e) => dragOver(e, 'unsorted')} ondragleave={(e) => dragLeave(e, 'unsorted')} ondrop={(e) => drop(e, 'unsorted')}>
-        <span class="tw"></span><Icon name="inbox" size="16px" /><span class="nm">{t('m.folders.unsorted')}</span>
+        <span class="tw"></span><Icon name="inbox" size="1rem" /><span class="nm">{t('m.folders.unsorted')}</span>
         {#if folders.unsorted !== null}<span class="cnt">{folders.unsorted}</span>{/if}
       </a>
     </li>
@@ -124,7 +124,7 @@
             </button>
           {:else}<span class="tw"></span>{/if}
           <a class="lnk" href={router.href(folderRoute(r.folder.id))}>
-            <Icon name={current === r.folder.id ? 'folder2-open' : 'folder'} size="16px" /><span class="nm">{r.folder.name}</span>
+            <Icon name={current === r.folder.id ? 'folder2-open' : 'folder'} size="1rem" /><span class="nm">{r.folder.name}</span>
             {#if r.folder.document_count !== undefined}<span class="cnt">{r.folder.document_count}</span>{/if}
           </a>
         </div>

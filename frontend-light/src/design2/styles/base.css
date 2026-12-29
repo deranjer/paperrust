@@ -76,16 +76,16 @@ textarea {
 .d2-ico svg {
   width: 100%;
   height: 100%;
-  fill: currentColor;
   overflow: visible; /* icon on a fractional pixel: never cut its edge */
 }
-/* In buttons 16px whatever the text size: the icons are drawn on a 16px grid, scaled down they get blurry. The bars
-   of a plus lie in the middle of the grid, only an odd size puts them on whole pixels. (`size` of an icon wins.) */
+/* In buttons 18px whatever the text size: at 16px the lines of the icons (Lucide, lib/icons.ts) fall between two pixels
+   and get blurry. (`size` of an icon wins.) */
 :is(.d2-btn, .d2-menu-item, .chipbtn, .search) .d2-ico {
-  font-size: 16px;
+  font-size: 18px;
 }
-.d2-btn .d2-ico.plus {
-  font-size: 17px;
+/* Large icons (empty states, tiles): finer lines, otherwise they look heavy */
+.d2-ico.large .lucide {
+  stroke-width: 1.5;
 }
 
 /* Buttons. Standard (which color, when an icon): docs/DESIGN2.md §2, guarded by tools/design2-buttons.test.mjs */
