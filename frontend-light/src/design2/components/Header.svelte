@@ -47,7 +47,7 @@
     {#if !ui.mobile && !ui.rail}<span>PaperRust</span>{/if}
   </a>
   {#if !ui.mobile}
-    <button class="d2-btn ghost icon" type="button" id="d2-nav-toggle" aria-expanded={!ui.rail} aria-controls="d2-nav" aria-label={navLabel} title={navLabel} onclick={() => ui.toggleNav()}><Icon name="layout-sidebar" size="1.1rem" /></button>
+    <button class="d2-btn ghost icon" type="button" id="d2-nav-toggle" aria-expanded={!ui.rail} aria-controls="d2-nav" aria-label={navLabel} title={navLabel} onclick={() => ui.toggleNav()}><Icon name="layout-sidebar" size="1.125rem" /></button>
   {/if}
 
   <button class="search" id="d2-search" onclick={() => ui.openPalette()} aria-keyshortcuts="Control+K" aria-label={t('m.ui.search_run_command')}>
@@ -68,14 +68,14 @@
 
     {#if !ui.mobile}
       {#if tourButton}
-        <button class="d2-btn ghost icon" type="button" id="d2-tour-button" aria-label={t('m.tour.start')} title={t('m.tour.start')} onclick={() => dispatchEvent(new Event('pr:start-tour'))}><Icon name="signpost" size="1.1rem" /></button>
+        <button class="d2-btn ghost icon" type="button" id="d2-tour-button" aria-label={t('m.tour.start')} title={t('m.tour.start')} onclick={() => dispatchEvent(new Event('pr:start-tour'))}><Icon name="signpost" size="1.125rem" /></button>
       {/if}
-      <a class="d2-btn ghost icon" id="d2-docs" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" aria-label={t('common.documentation')} title={t('common.documentation')}><Icon name="question-circle" size="1.1rem" /></a>
+      <a class="d2-btn ghost icon" id="d2-docs" href={withPrefix('/rs/docs/README.md')} target="_blank" rel="noopener" aria-label={t('common.documentation')} title={t('common.documentation')}><Icon name="question-circle" size="1.125rem" /></a>
     {/if}
 
     <div class="pop">
       <button class="d2-btn ghost icon" id="d2-bell" aria-label={t('common.notifications')} aria-expanded={bellOpen} onclick={() => { bellOpen = !bellOpen; if (bellOpen) toastService.markAllRead() }}>
-        <Icon name="bell" size="1.1rem" />
+        <Icon name="bell" size="1.125rem" />
         {#if unread}<span class="dot" aria-hidden="true">{unread}</span>{/if}
       </button>
       {#if bellOpen}

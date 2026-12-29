@@ -80,7 +80,7 @@
 
 {#snippet item(href: string, icon: string, label: string, active: boolean, count: number | null, id: string)}
   <a class="it" class:active {href} aria-current={active ? 'page' : undefined} title={rail ? label : undefined} aria-label={rail ? label : undefined} id={id || undefined}>
-    <Icon name={icon} size="1.05rem" />
+    <Icon name={icon} size="1rem" />
     {#if !rail}<span class="lbl">{label}</span>{/if}
     {#if count !== null && !rail}<span class="cnt">{count}</span>{/if}
   </a>
@@ -118,7 +118,7 @@
         {:else if attributes.length}
           <li>
             <button class="it toggle" class:active={attributesActive && !ui.attributesOpen} type="button" id="d2-nav-attributes" aria-expanded={ui.attributesOpen} aria-controls="d2-nav-attributes-list" onclick={() => ui.toggleAttributes()}>
-              <Icon name="layers" size="1.05rem" />
+              <Icon name="layers" size="1rem" />
               <span class="lbl">{t('common.attributes')}</span>
               <Icon name={ui.attributesOpen ? 'chevron-down' : 'chevron-right'} size="0.75rem" />
             </button>
@@ -139,7 +139,7 @@
   </div>
   <div class="bottom">
     <UserMenu />
-    <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('common.settings')} title={t('common.settings')} id="d2-nav-settings"><Icon name="gear" size="1.1rem" /></a>
+    <a class="d2-btn ghost icon" class:active={isActive('settings')} href={router.href('settings')} aria-current={isActive('settings') ? 'page' : undefined} aria-label={t('common.settings')} title={t('common.settings')} id="d2-nav-settings"><Icon name="gear" size="1.125rem" /></a>
   </div>
   {#if !ui.mobile && !rail}
     <!-- A focusable separator is the ARIA pattern for an adjustable splitter -->
