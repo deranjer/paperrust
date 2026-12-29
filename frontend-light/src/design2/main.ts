@@ -14,7 +14,11 @@ import { interceptLinks } from '../router.svelte'
 import { applyDensity, applyTheme, densityOf, themeMode } from './lib/theme'
 import { designOf, takeDesignParam } from '../lib/design-switch'
 import { APP_BASE } from '../router.svelte'
+import { setIconSource } from '../components/common/bootstrap-icon/icon'
+import { classicIcon } from './lib/icons'
 import { docTabs } from './stores/doctabs.svelte'
+
+setIconSource(classicIcon)
 
 /** Core dictionary of the modern UI (tools/i18n-split.mjs → i18n/core-m/) */
 const coreM = import.meta.glob<Dict>('../../i18n/core-m/[a-z][a-z]*-*.json', { import: 'default' })

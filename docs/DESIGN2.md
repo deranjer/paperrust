@@ -68,7 +68,12 @@ System bei `[data-theme=auto]`). Kontraste prüft `frontend-light/tools/contrast
   `.d2-pane-head`, `.d2-menu(-item/-sep/-label)`, `.d2-kbd`, `.d2-empty`, `.d2-scroll`, `.d2-sr`.
   Komponenten: `Menu` (fest positioniert am Auslöser, Esc/Klick außen, Pfeiltasten), `SideSheet`
   (Dialog als Seitenblatt mit Fokusfalle), `ObjectPicker` (Suche, einfach/mehrfach, „nicht zugewiesen“, als
-  Filter-Chip oder Formularfeld), `Icon` (bootstrap-icons per `?raw`, nur benutzte Symbole).
+  Filter-Chip oder Formularfeld), `Icon`.
+- **Symbole:** Lucide (ISC), 18 px mit Strichstärke 2,25, damit die Linien auch ohne Bildschirmskalierung klar sind.
+  Im Code stehen die Namen von bootstrap-icons, weil die klassischen Bausteine beide Oberflächen bedienen: Die klassische
+  zeichnet Bootstrap Icons, diese hier über `setIconSource` Lucide. Zuordnung: `frontend-light/tools/lucide-map.json`;
+  neues Symbol dort eintragen, `node tools/icons.mjs` erzeugt `lib/lucide.generated.ts` (fehlt eines, bricht der Build ab).
+  Marken (Google, Microsoft) bleiben die von Bootstrap.
 - **Barrierefreiheit:** echte Knöpfe/Links/Labels, sichtbarer Fokus (2 px Rost), `role`/`aria-*` für Listbox,
   Reiter, Dialoge, Live-Regionen (Speicherstatus, Meldungen), „Zum Inhalt springen“, `prefers-reduced-motion`.
   Kontrast ≥ 4,5:1 für allen Text (Tokens per Vitest, gerenderte Shell-Texte hell+dunkel per Playwright).

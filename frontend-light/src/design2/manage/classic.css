@@ -81,14 +81,10 @@ html.d2 .d2-pagebar .btn.btn-sm.pr-main-action {
   --bar-btn-bg: var(--d2-accent);
   --bar-btn-hover: var(--d2-accent-hover);
 }
-/* Icons in buttons as in styles/base.css (.d2-ico): 16px, a plus 17px */
+/* Icons in buttons as in styles/base.css (.d2-ico): 18px */
 html.d2 .btn:not(.btn-link) pngx-bs-icon svg {
-  width: 16px;
-  height: 16px;
-}
-html.d2 .btn:not(.btn-link) pngx-bs-icon[name^='plus'] svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
 html.d2 .d2-pagebar :is(.input-group-text, .form-control, .form-check-label) {
   font-size: var(--d2-fs-sm);
