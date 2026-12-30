@@ -16,7 +16,7 @@
   import { stateFromQuery } from '../lib/filters'
   import Icon from './Icon.svelte'
   import UserMenu from './UserMenu.svelte'
-  import { NAV_WIDTH } from '../lib/navrail'
+  import { fitNavWidth, NAV_WIDTH } from '../lib/navrail'
   import { allowedSections, sectionFor, visibleSections, type SectionDef } from '../manage/sections'
   import { NAV_GROUPS, SECTION_DEFS } from '../lib/nav-sections'
   import { sections } from '../stores/sections.svelte'
@@ -49,7 +49,7 @@
     document.getElementById(`d2-nav-${id}-list`)?.scrollIntoView({ block: 'nearest' })
   }
 
-  // Width: drag the edge, or arrow keys on it; double click = default
+  // Width: drag the edge, or arrow keys on it; double click = as wide as the labels need
   let dragging = $state(false)
   function dragStart(e: PointerEvent) {
     if (e.button !== 0) return
@@ -76,7 +76,29 @@
     ui.setNavWidth(to)
   }
 
+  // Fit to the labels: all entries count, also in closed groups, so that opening one does not change the width.
+  // Names of saved views do not, they wrap. Room for four digits, so that the counts do not change it either.
+  let nav: HTMLElement
+  let fontsReady = $state(false)
+  const texts = $derived([
+    { label: t('common.dashboard') },
+    { label: t('common.inbox'), count: true },
+    { label: t('common.all_documents'), count: true },
+    ...(foldersOn ? [{ label: t('m.folders.title') }] : []),
+    ...(aiOn ? [{ label: t('m.ui.ai_assistant') }] : []),
+    ...groups.flatMap((g) => [{ label: t(g.label), arrow: true }, ...g.items.map((s) => ({ label: t(s.label), child: true }))]),
+  ] as { label: string; count?: boolean; child?: boolean; arrow?: boolean }[])
+  $effect(() => {
+    const ctx = fontsReady ? document.createElement('canvas').getContext('2d') : null
+    if (!ctx) return
+    // the active entry is the bold one
+    ctx.font = `600 ${getComputedStyle(nav).fontSize} ${getComputedStyle(nav).fontFamily}`
+    const width = (s: string) => ctx.measureText(s).width
+    ui.fitNav(fitNavWidth(texts.map((x) => ({ ...x, label: width(x.label), count: x.count ? width('9999') : undefined }))))
+  })
+
   onMount(() => {
+    void document.fonts.ready.then(() => (fontsReady = true))
     sections.load()
     counts.refresh()
     aiStatus.refresh()
@@ -92,7 +114,7 @@
 </script>
 
 {#snippet item(href: string, icon: string, label: string, active: boolean, count: number | null, id: string)}
-  <a class="it" class:active {href} aria-current={active ? 'page' : undefined} title={rail ? label : undefined} aria-label={rail ? label : undefined} id={id || undefined}>
+  <a class="it" class:active {href} aria-current={active ? 'page' : undefined} title={rail || !id ? label : undefined} aria-label={rail ? label : undefined} id={id || undefined}>
     <Icon name={icon} size="1rem" />
     {#if !rail}<span class="lbl">{label}</span>{/if}
     {#if count !== null && !rail}<span class="cnt">{count}</span>{/if}
@@ -102,7 +124,7 @@
 {#if ui.mobile && ui.navOpen}
   <div class="scrim" role="presentation" onclick={() => (ui.navOpen = false)}></div>
 {/if}
-<nav class="side d2-frame" id="d2-nav" class:rail class:drawer={ui.mobile} class:open={ui.navOpen} aria-label={t('m.ui.main_navigation')}>
+<nav bind:this={nav} class="side d2-frame" id="d2-nav" class:rail class:drawer={ui.mobile} class:open={ui.navOpen} aria-label={t('m.ui.main_navigation')}>
   <div class="d2-scroll inner">
     <ul>
       <li>{@render item(router.href('dashboard'), 'grid-1x2', t('common.dashboard'), router.path === 'dashboard', null, 'd2-nav-overview')}</li>
@@ -167,7 +189,7 @@
   {#if !ui.mobile && !rail}
     <!-- A focusable separator is the ARIA pattern for an adjustable splitter -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-    <div class="grip" class:dragging id="d2-nav-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="d2-nav" aria-label={t('m.ui.resize_sidebar')} title={t('m.ui.resize_sidebar')} aria-valuemin={NAV_WIDTH.min} aria-valuemax={NAV_WIDTH.max} aria-valuenow={ui.navWidth} onpointerdown={dragStart} ondblclick={() => ui.setNavWidth(NAV_WIDTH.default)} onkeydown={gripKey}></div>
+    <div class="grip" class:dragging id="d2-nav-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="d2-nav" aria-label={t('m.ui.resize_sidebar')} title={t('m.ui.resize_sidebar')} aria-valuemin={NAV_WIDTH.min} aria-valuemax={NAV_WIDTH.max} aria-valuenow={ui.navWidth} onpointerdown={dragStart} ondblclick={() => ui.setNavWidth(null)} onkeydown={gripKey}></div>
   {/if}
 </nav>
 
@@ -251,8 +273,8 @@
     display: flex;
     align-items: center;
     gap: var(--d2-s3);
-    height: var(--d2-item-h);
-    padding: 0 var(--d2-s2) 0 var(--d2-s3);
+    min-height: var(--d2-item-h);
+    padding: 4px var(--d2-s2) 4px var(--d2-s3);
     border-radius: var(--d2-r1);
     color: var(--d2-text-2);
     font-weight: 500;
@@ -278,9 +300,15 @@
   .lbl {
     flex: 1;
     min-width: 0;
+    /* too long for the width: up to three lines, long words are hyphenated */
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
   .cnt {
     color: var(--d2-frame-text-3);
