@@ -20,7 +20,7 @@ import {
   FILTER_STORAGE_PATH,
   FILTER_TITLE_CONTENT,
 } from '../../lib/filter-rule-type'
-import { EXTRA_RULES } from './filter-extra'
+import { EXTRA_RULES, getNotesText, setNotesText } from './filter-extra'
 import { filterRulesFromQueryParams, paramsFromViewState, paramsToURLSearchParams, paramsToViewState } from '../../lib/query-params'
 
 export type ObjKind = 'tags' | 'correspondent' | 'document_type' | 'storage_path'
@@ -58,11 +58,16 @@ export function queryFromState(s: ListState): string {
 }
 
 export function getText(rules: FilterRule[]): string {
-  return rules.find((r) => TEXT_RULES.includes(r.rule_type))?.value ?? ''
+  return rules.find((r) => TEXT_RULES.includes(r.rule_type))?.value || getNotesText(rules)
 }
 
-export function setText(rules: FilterRule[], text: string): FilterRule[] {
-  const rest = rules.filter((r) => !TEXT_RULES.includes(r.rule_type))
+/** `notes`: search the notes, too (a search query instead of the simple search) */
+export function setText(rules: FilterRule[], text: string, notes = false): FilterRule[] {
+  const rest = setNotesText(rules.filter((r) => !TEXT_RULES.includes(r.rule_type)), '')
+  if (notes) {
+    const own = setNotesText(rest, text)
+    if (getNotesText(own)) return own
+  }
   return text.trim() ? [...rest, { rule_type: FILTER_SIMPLE_TEXT, value: text.trim() }] : rest
 }
 

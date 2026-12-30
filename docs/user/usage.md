@@ -142,6 +142,10 @@ Datum, benutzerdefinierten Feldern und mehr. Das Textfeld der Filterleiste sucht
 - Die beiden Knöpfe über der Liste wechseln zwischen **Liste und Tabelle**. **Spalten** wählt und ordnet
   die Spalten der Tabelle, auch benutzerdefinierte Felder; ein Klick auf die Überschrift sortiert.
   Ein Dokument öffnet sich aus der Tabelle in voller Breite; der erste Tab oben führt zur Tabelle zurück.
+- **Im Dokument suchen**: <kbd>Strg</kbd> + <kbd>F</kbd> oder die Lupe über dem offenen Dokument durchsucht alle
+  Seiten. Darunter steht, ob der Text auch in Notizen, Verlauf oder anderen Versionen vorkommt; ein Klick führt hin.
+  Wer ein Dokument aus einer Suche öffnet, sieht die gesuchten Wörter schon markiert.
+- **Notizen mitsuchen** in der Filterleiste findet Dokumente auch über ihre Notizen, dort nur ganze Wörter.
 - Ruht die Maus auf dem kleinen Bild eines Dokuments, erscheint eine **Vorschau**.
 
 In der **klassischen Oberfläche** wählen Sie am Textfeld, worin gesucht wird: Titel, Titel und Inhalt,

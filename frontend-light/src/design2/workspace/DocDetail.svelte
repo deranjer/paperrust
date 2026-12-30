@@ -1,7 +1,7 @@
 <!-- Right pane (concept A): preview + metadata with tabs Details/Notes/History/Content.
      Wide: preview and metadata side by side; narrow: preview as its own tab. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { t } from '../../lib/i18n'
   import { api } from '../../api/client'
   import type { Document } from '../../api/v1'
@@ -31,6 +31,10 @@
   import { counts } from '../stores/counts.svelte'
   import Menu from '../components/Menu.svelte'
   import * as pdf from './pdf-actions'
+  import FindBar, { type Place } from './FindBar.svelte'
+  import { DocFind } from '../stores/find.svelte'
+  import { markIn, markedWords, showRange } from '../lib/find'
+  import { searchWords } from '../lib/mark'
 
   let { id }: { id: number } = $props()
   let doc = $state<Document | null>(null)
@@ -193,8 +197,80 @@
     }
   }
 
+  // Find box: words of the list search are taken over; typed text replaces them
+  const find = new DocFind()
+  const listWords = $derived.by(() => {
+    const words = searchWords(ws.effectiveRules())
+    if (words.length) return words.join(' ')
+    const hit = (ws.docs.find((d) => d.id === id) as { __search_hit__?: { highlights?: string; note_highlights?: string } } | undefined)?.__search_hit__
+    return markedWords(`${hit?.highlights ?? ''} ${hit?.note_highlights ?? ''}`).join(' ')
+  })
+  $effect(() => {
+    const w = listWords
+    untrack(() => find.carry(w ? w.split(' ') : []))
+  })
+  let body = $state<HTMLElement>()
+  let ranges: Range[] = []
+  let at = -1
+  let jump = false
+  function mark() {
+    ranges = markIn(body, find.terms)
+    at = -1
+    if (jump && ranges.length) step(false)
+  }
+  function step(back: boolean) {
+    jump = false
+    if (!ranges.length) return
+    at = (at + (back ? -1 : 1) + ranges.length) % ranges.length
+    showRange(ranges[at])
+  }
+  // texts outside the PDF: marked again whenever another tab, version or entry appears
+  $effect(() => {
+    if (!body || !find.terms.length) return
+    mark()
+    const seen = new MutationObserver((list) => list.some((m) => !(m.target as Element).closest?.('pngx-pdf-viewer')) && mark())
+    seen.observe(body, { childList: true, subtree: true })
+    return () => {
+      seen.disconnect()
+      markIn(null, [])
+    }
+  })
+  async function showPlace(place: Place, version?: number) {
+    if (place === 'version') {
+      await showVersion(version === currentId ? null : version!)
+      if (!wide) tab = 'preview'
+      return
+    }
+    if (tab === place && ranges.length) return step(false)
+    jump = true
+    tab = place
+  }
+  async function moveFind(back: boolean) {
+    if (find.move) find.move(back)
+    else if (!wide && tab !== 'preview') tab = 'preview'
+    else step(back)
+  }
+  async function openFind() {
+    find.show()
+    if (!wide) tab = 'preview'
+    await tick()
+    ;(document.getElementById('d2-find-text') as HTMLInputElement | null)?.select()
+  }
+  function closeFind() {
+    find.close()
+    document.getElementById('d2-tab-' + tab)?.focus({ preventScroll: true })
+  }
+
   $effect(() =>
     onCommand((c) => {
+      if (c === 'find' && doc) {
+        void openFind()
+        return true
+      }
+      if (c === 'escape' && find.open && !find.auto) {
+        closeFind()
+        return true
+      }
       if (c === 'edit-title') {
         tab = 'details'
         setTimeout(() => (document.getElementById('d2-field-title') as HTMLInputElement | null)?.select(), 0)
@@ -217,7 +293,7 @@
         <button type="button" class="d2-btn sm" id="d2-version-back" onclick={() => showVersion(null)}>{t('m.workspace.version_back')}</button>
       </div>
     {/if}
-    {#key shownVersion}<div class="pvfill"><Preview doc={shownDoc!} version={shownVersion} bind:password={pdfPassword} /></div>{/key}
+    {#key shownVersion}<div class="pvfill"><Preview doc={shownDoc!} version={shownVersion} bind:password={pdfPassword} {find} /></div>{/key}
   </div>
 {/snippet}
 
@@ -238,6 +314,7 @@
         {#if actionsOpen}
           {@const d = doc}
           <Menu label={t('common.actions')} onclose={() => (actionsOpen = false)} width="15rem">
+            {#if ui.mobile}<button type="button" role="menuitem" class="d2-menu-item" id="d2-act-find" onclick={() => act(openFind)}><Icon name="search" />{t('m.workspace.find_document')}</button>{/if}
             {#if pdf.isPdf(d)}
               <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-pdf-editor" disabled={!canEditOwn} onclick={() => act(() => pdf.openPdfEditor(d, afterPdfEdit, pdfPassword))}><Icon name="file-earmark-break" />{t('common.pdf_editor')}</button>
               <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-redact" disabled={!canEditOwn} onclick={() => act(() => pdf.openRedact(d))}><Icon name="eraser" />{t('pdftools.redact_menu')}</button>
@@ -266,6 +343,7 @@
           </Menu>
         {/if}
       </span>
+      {#if !ui.mobile}<button class="d2-btn ghost sm icon" id="d2-doc-find" aria-label={t('m.workspace.find_document')} title="{t('m.workspace.find_document')} (Ctrl+F)" onclick={openFind}><Icon name="search" /></button>{/if}
       <a class="d2-btn ghost sm icon" href={api.downloadUrl(id)} aria-label={t('common.download')} title={t('common.download')}><Icon name="download" /></a>
       <a class="d2-btn ghost sm icon" href={`${APP_BASE}/documents/${id}/details`} aria-label={t('common.open_in_classic_interface')} title={t('common.open_in_classic_interface')}><Icon name="box-arrow-up-right" /></a>
       {#if session.can('delete', 'document') && doc.user_can_change !== false}
@@ -276,7 +354,8 @@
   {#if error}
     <div class="d2-empty"><Icon name="exclamation-triangle" size="2rem" /><p>{error}</p></div>
   {:else if doc}
-    <div class="body" class:wide>
+    <FindBar {find} {doc} content={shownDoc?.content ?? ''} shown={shownVersion} notes={!!notesOn} history={!!historyOn} onshow={showPlace} onmove={moveFind} onclose={closeFind} />
+    <div class="body" class:wide bind:this={body}>
       {#if wide}
         <div class="pvcol">{@render preview()}</div>
       {/if}

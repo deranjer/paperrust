@@ -10,6 +10,7 @@
   import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
   import { ui } from '../stores/ui.svelte'
   import { askPath, fuzzyScore, rank, textActions, type Entry } from '../lib/palette'
+  import { listMode } from '../stores/listmode.svelte'
   import { QUICK_FILTERS, queryFromState, setText } from '../lib/filters'
   import Icon from './Icon.svelte'
   import { flashSetting, searchSettings, staticEntries, systemEntries, type SettingEntry } from '../lib/settings-index'
@@ -80,7 +81,7 @@
   const fulltext = $derived<Item[]>(
     actions
       .filter((a) => a.kind === 'fulltext')
-      .map((a) => ({ id: 'fulltext', group: t('common.documents_2'), label: t('m.ui.search_documents', { PH: a.query }), icon: 'search', run: nav('documents' + queryFromState({ rules: setText([], a.query), sortField: 'created', sortReverse: true })) })),
+      .map((a) => ({ id: 'fulltext', group: t('common.documents_2'), label: t('m.ui.search_documents', { PH: a.query }), icon: 'search', run: nav('documents' + queryFromState({ rules: setText([], a.query, listMode.searchNotes), sortField: 'created', sortReverse: true })) })),
   )
   const askLine = $derived<Item[]>(
     actions.filter((a) => a.kind === 'ask').map((a) => ({ id: 'ask', group: t('common.assistant'), label: t('m.ui.ask_question', { PH: a.query }), icon: 'stars', run: nav(askPath(a.query)) })),

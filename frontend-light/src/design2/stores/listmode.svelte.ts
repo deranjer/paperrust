@@ -1,12 +1,13 @@
 // List or table in the workspace, and the columns of the table. The choice belongs to the user (ui_settings); a saved view
 // brings its own (display_mode, display_fields), changes there last until the page is reloaded or the view is saved.
 import { data } from '../../stores/data.svelte'
-import { session } from '../../stores/settings.svelte'
+import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
 import { cleanColumns } from '../lib/list-columns'
 import { ws } from './workspace.svelte'
 
 export type ListMode = 'list' | 'table'
 const MODE_KEY = 'paperrust:list_mode'
+const NOTES_KEY = 'paperrust:search_notes'
 const COLUMNS_KEY = 'paperrust:table_columns'
 type ViewDisplay = { display_mode?: string | null; display_fields?: string[] | null }
 
@@ -18,7 +19,7 @@ class ListModeState {
     return id === null ? undefined : (data.savedViews.find((v) => v.id === id) as (ViewDisplay & { id: number }) | undefined)
   }
   private get own() {
-    return session.settings?.paperrust as { list_mode?: string; table_columns?: unknown } | undefined
+    return session.settings?.paperrust as { list_mode?: string; table_columns?: unknown; search_notes?: boolean } | undefined
   }
 
   get mode(): ListMode {
@@ -31,6 +32,14 @@ class ListModeState {
     const v = this.view
     const cols = (v && (this.changed[v.id]?.columns ?? v.display_fields)) || this.own?.table_columns
     return cleanColumns(cols, data.customFields.map((f) => f.id))
+  }
+
+  /** New searches also look into the notes (a list with a search keeps its own way) */
+  get searchNotes(): boolean {
+    return !!this.own?.search_notes && !!session.get(SETTINGS_KEYS.NOTES_ENABLED) && session.can('view', 'note')
+  }
+  setSearchNotes(on: boolean) {
+    this.store(NOTES_KEY, on)
   }
 
   /** The open saved view is shown differently from how it is stored */
@@ -55,7 +64,11 @@ class ListModeState {
   private change(c: { mode?: ListMode; columns?: string[] }, key: string, value: unknown) {
     const v = this.view
     if (v) this.changed[v.id] = { ...this.changed[v.id], ...c }
-    else void import('../../stores/settingsSave.svelte').then((m) => (m.setSetting(key, value), m.storeSettings())).catch(() => {})
+    else this.store(key, value)
+  }
+
+  private store(key: string, value: unknown) {
+    void import('../../stores/settingsSave.svelte').then((m) => (m.setSetting(key, value), m.storeSettings())).catch(() => {})
   }
 }
 

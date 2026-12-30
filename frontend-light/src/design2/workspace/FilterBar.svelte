@@ -17,6 +17,7 @@
   import { fullLocale } from '../../lib/i18n'
   import DateFilter from './DateFilter.svelte'
   import MoreFilters from './MoreFilters.svelte'
+  import { getNotesText } from '../lib/filter-extra'
   import { askPath } from '../lib/palette'
   import ObjectPicker from '../components/ObjectPicker.svelte'
   import Icon from '../components/Icon.svelte'
@@ -31,10 +32,22 @@
       if (document.activeElement?.id !== 'd2-filter-text') text = getText(ws.state.rules)
     }
   })
+  // notes, too: the search of the list decides, without one the last choice of the user
+  const notesOn = $derived(session.get(SETTINGS_KEYS.NOTES_ENABLED) && session.can('view', 'note'))
+  let notesChoice = $state<boolean | null>(null)
+  const withNotes = $derived(getText(ws.state.rules) ? !!getNotesText(ws.state.rules) : !!notesOn && (notesChoice ?? listMode.searchNotes))
+  const searchLabel = $derived(withNotes ? t('m.workspace.search_title_content_notes') : t('m.workspace.search_title_content'))
+  function toggleNotes() {
+    const on = !withNotes
+    if (timer) clearTimeout(timer)
+    notesChoice = on
+    listMode.setSearchNotes(on)
+    if (text.trim()) ws.apply({ rules: setText(ws.state.rules, text, on) })
+  }
   let timer: ReturnType<typeof setTimeout> | null = null
   function onText() {
     if (timer) clearTimeout(timer)
-    timer = setTimeout(() => ws.apply({ rules: setText(ws.state.rules, text) }), 350)
+    timer = setTimeout(() => ws.apply({ rules: setText(ws.state.rules, text, withNotes) }), 350)
   }
 
   const opts = (m: Map<number, { id: number; name: string; color?: string }>) => [...m.values()].map((o) => ({ id: o.id, name: o.name, color: o.color })).sort((a, b) => a.name.localeCompare(b.name))
@@ -137,7 +150,7 @@
   function onTextKey(e: KeyboardEvent) {
     if (e.key === 'Enter') {
       if (timer) clearTimeout(timer)
-      ws.apply({ rules: setText(ws.state.rules, text) })
+      ws.apply({ rules: setText(ws.state.rules, text, withNotes) })
     } else if (e.key === 'ArrowDown' && showAsk) {
       e.preventDefault()
       askLink?.focus()
@@ -155,7 +168,7 @@
   <div class="top">
     <div class="search" onfocusin={() => (textFocus = true)} onfocusout={onSearchFocusOut}>
       <Icon name="search" />
-      <input id="d2-filter-text" type="search" class="d2-input" placeholder={t('m.workspace.search_title_content')} aria-label={t('m.workspace.search_title_content')} bind:value={text} oninput={onText} onkeydown={onTextKey} autocomplete="off" />
+      <input id="d2-filter-text" type="search" class="d2-input" placeholder={searchLabel} aria-label={searchLabel} bind:value={text} oninput={onText} onkeydown={onTextKey} autocomplete="off" />
       {#if showAsk}
         <a class="ask" id="d2-filter-ask" bind:this={askLink} href={router.href(askPath(text))} onkeydown={(e) => { if (e.key === 'ArrowUp') { e.preventDefault(); document.getElementById('d2-filter-text')?.focus() } }}>
           <Icon name="stars" /><span>{t('m.ui.ask_question', { PH: text.trim() })}</span>
@@ -186,6 +199,9 @@
   </div>
   {#if !ui.mobile || filtersOpen}
     <div class="chips" id="d2-filter-chips" role="group" aria-label={t('common.filter')}>
+      {#if notesOn}
+        <button class="chipbtn" class:on={withNotes} id="d2-filter-notes" aria-pressed={withNotes} title={t('m.workspace.search_notes_hint')} onclick={toggleNotes}><Icon name="chat-square-text" /><span>{t('m.workspace.search_notes')}</span></button>
+      {/if}
       {#if selection.length}
         <button class="chipbtn on" id="d2-filter-selection" title={t('m.workspace.selection_remove')} aria-label={`${t('m.workspace.selection_from_assistant', { PH: selection.length })} – ${t('m.workspace.selection_remove')}`} onclick={() => ws.apply({ rules: clearIdSelection(ws.state.rules) })}>
           <Icon name="stars" /><span>{t('m.workspace.selection_from_assistant', { PH: selection.length })}</span><Icon name="x-lg" />
