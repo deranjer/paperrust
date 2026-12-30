@@ -134,7 +134,8 @@ describe('Filter (klassische Regeln/URL)', () => {
   it('Schnellfilter und übrige Regeln', () => {
     const q = QUICK_FILTERS.find((x) => x.id === 'month')!.rules('2026-11-10')
     expect(q).toEqual([{ rule_type: 46, value: '2026-11-01' }])
-    expect(otherRules([...q, { rule_type: FILTER_SIMPLE_TEXT, value: 'x' }, { rule_type: FILTER_HAS_TAGS_ALL, value: '1' }, { rule_type: FILTER_CREATED_FROM, value: '2020-01-01' }])).toEqual(q)
+    const mime = { rule_type: 47, value: 'image/png' } // not shown by the bar
+    expect(otherRules([...q, mime, { rule_type: FILTER_SIMPLE_TEXT, value: 'x' }, { rule_type: FILTER_HAS_TAGS_ALL, value: '1' }, { rule_type: FILTER_CREATED_FROM, value: '2020-01-01' }])).toEqual([mime])
     expect(INBOX_RULES[0].rule_type).toBe(5)
   })
 })

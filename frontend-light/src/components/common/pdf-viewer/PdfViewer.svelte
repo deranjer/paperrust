@@ -90,7 +90,13 @@
     const s = src
     const r = sourceRevision
     const p = password
-    if (!ready) return
+    if (!ready) {
+      // the first load takes these values; the next change has to count (else the first password entered is lost)
+      prevSrc = s
+      prevRev = r
+      prevPw = p
+      return
+    }
     if (s !== prevSrc || r !== prevRev || p !== prevPw) {
       const first = prevRev === -1
       prevSrc = s

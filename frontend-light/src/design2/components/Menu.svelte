@@ -52,7 +52,10 @@
       return
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-    if ((e.target as HTMLElement).tagName === 'INPUT' && e.key === 'ArrowUp') return
+    const el0 = e.target as HTMLInputElement
+    if (el0.tagName === 'INPUT' && e.key === 'ArrowUp') return
+    // these use the arrow keys themselves
+    if (['SELECT', 'TEXTAREA'].includes(el0.tagName) || (el0.tagName === 'INPUT' && ['date', 'number'].includes(el0.type))) return
     const list = items()
     const i = list.indexOf(document.activeElement as HTMLElement)
     const n = e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length
