@@ -141,6 +141,7 @@ Datum, benutzerdefinierten Feldern und mehr. Das Textfeld der Filterleiste sucht
 - **Weitere Filter** enthält ASN, Duplikate und die [erweiterte Suche](#document-searches).
 - Die beiden Knöpfe über der Liste wechseln zwischen **Liste und Tabelle**. **Spalten** wählt und ordnet
   die Spalten der Tabelle, auch benutzerdefinierte Felder; ein Klick auf die Überschrift sortiert.
+  Ein Dokument öffnet sich aus der Tabelle in voller Breite; der erste Tab oben führt zur Tabelle zurück.
 - Ruht die Maus auf dem kleinen Bild eines Dokuments, erscheint eine **Vorschau**.
 
 In der **klassischen Oberfläche** wählen Sie am Textfeld, worin gesucht wird: Titel, Titel und Inhalt,

@@ -39,7 +39,7 @@
   const inFolders = $derived(ws.ctx.kind === 'folder')
   const crumbs = $derived(inFolders && typeof ws.ctx.folder === 'number' ? folderPath(folders.items, ws.ctx.folder) : [])
   const tiles = $derived(inFolders && folders.view === 'tiles')
-  // table: whole width; beside an open document the compact list takes its place. Not on the phone (too narrow).
+  // table: whole width, and so is a document opened from it: the first tab leads back to the table. Not on the phone (too narrow).
   const table = $derived(!ui.mobile && !tiles && listMode.mode === 'table')
   function setMode(m: ListMode | 'tiles') {
     if (inFolders) folders.setView(m === 'tiles' ? 'tiles' : 'list')
@@ -51,6 +51,9 @@
     !ui.mobile && { m: 'table', icon: 'table', label: t('manage.views.table'), on: table },
     inFolders && { m: 'tiles', icon: 'grid-3x3-gap', label: t('m.folders.view_tiles'), on: tiles },
   ].filter(Boolean) as { m: ListMode | 'tiles'; icon: string; label: string; on: boolean }[])
+  /** a document covers the table; the table stays in place behind it (position, focus) */
+  const covered = $derived(table && !!ws.ctx.activeId)
+  const home = $derived(table ? { label: crumbs.at(-1)?.name ?? (inFolders ? t('m.folders.unsorted') : heading), icon: 'table' } : undefined)
   const showList = $derived(!ui.mobile || !ws.ctx.activeId)
   // tiles, or folder tree and list on a tablet, without an open document: no empty preview pane, the list takes the width
   const showDetail = $derived(!!ws.ctx.activeId || !(ui.mobile || tiles || table || (inFolders && ui.narrow)))
@@ -101,11 +104,13 @@
           if (ws.ctx.activeId) ws.close(ws.ctx.activeId)
           return true
         case 'toggle-select': {
+          if (covered) return false
           const id = ws.ctx.activeId ?? ws.docs[ws.focusIndex]?.id
           if (id) ws.toggle(id)
           return true
         }
         case 'select-all':
+          if (covered) return false
           ws.selectAll()
           return true
         case 'escape':
@@ -113,9 +118,14 @@
             ws.clearSelection()
             return true
           }
+          if (covered) {
+            ws.show(null)
+            return true
+          }
           return false
         case 'search':
-          document.getElementById('d2-filter-text')?.focus()
+          if (covered) ws.show(null)
+          setTimeout(() => document.getElementById('d2-filter-text')?.focus(), 0)
           return true
       }
       return false
@@ -123,14 +133,14 @@
   )
 </script>
 
-<div class="ws" class:mobile={ui.mobile} class:folders={showTree} class:wide={!showDetail}>
+<div class="ws" class:mobile={ui.mobile} class:folders={showTree} class:wide={!showDetail || covered}>
   {#if showTree}
     <FolderTree current={ws.ctx.folder ?? 'unsorted'} />
   {/if}
   {#if showList}
-    <section class="d2-pane listpane" aria-label={t('m.workspace.document_list')}>
+    <section class="d2-pane listpane" style:display={covered ? 'none' : undefined} aria-label={t('m.workspace.document_list')}>
       <!-- no document pane (phone, tiles, folders on a tablet): the open documents stay within reach above the list -->
-      {#if !showDetail && docTabs.tabs.length}<DocTabs />{/if}
+      {#if !showDetail && docTabs.tabs.length}<DocTabs {home} />{/if}
       <header class="d2-pane-head">
         {#if inFolders}
           <h1 class="crumbs">
@@ -159,12 +169,12 @@
       </header>
       <FilterBar />
       {#if ws.selected.length}<BulkBar />{/if}
-      {#if tiles}<DocTiles />{:else if table && !showDetail}<DocTable />{:else}<DocList />{/if}
+      {#if tiles}<DocTiles />{:else if table}<DocTable />{:else}<DocList />{/if}
     </section>
   {/if}
   {#if showDetail}
     <div class="detailpane">
-      {#if docTabs.tabs.length > (ui.mobile ? 1 : 0)}<DocTabs />{/if}
+      {#if docTabs.tabs.length > (ui.mobile ? 1 : 0)}<DocTabs {home} />{/if}
       {#if ws.ctx.activeId}
         {#key ws.ctx.activeId}<DocDetail id={ws.ctx.activeId} />{/key}
       {:else}

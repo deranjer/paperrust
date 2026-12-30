@@ -130,7 +130,8 @@ hits show the passage with your words. Besides that:
 - **Date** knows periods such as "Last 3 months", for the document date and for the day it was added.
 - **More filters** holds the ASN, duplicates and the [advanced search](#document-searches).
 - The two buttons above the list switch between **list and table**. **Columns** picks and orders the
-  columns of the table, custom fields included; a click on a heading sorts.
+  columns of the table, custom fields included; a click on a heading sorts. A document opened from the table
+  uses the full width; the first tab at the top leads back to the table.
 - Rest the mouse on the small picture of a document to see a **preview**.
 
 In the **classic interface** you choose at the text box what is searched: title, title and content, ASN,
