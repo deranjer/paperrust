@@ -31,6 +31,7 @@
     settings: () => import('./settings/SettingsHost.svelte'),
     palette: () => import('./components/CommandPalette.svelte'),
     help: () => import('./components/ShortcutsHelp.svelte'),
+    upload: () => import('./components/UploadDialog.svelte'),
     tray: () => import('./components/UploadTray.svelte'),
     tour: () => import('./tour/Tour.svelte'),
   }
@@ -94,6 +95,7 @@
   $effect(() => {
     if (ui.paletteOpen) load('palette')
     if (ui.helpOpen) load('help')
+    if (ui.uploadOpen) load('upload')
     if (consumerStatus.consumerStatus.length) load('tray')
   })
 
@@ -130,7 +132,7 @@
         ui.helpOpen = true
         break
       case 'upload':
-        document.getElementById('d2-upload-input')?.click()
+        ui.uploadOpen = true
         break
       case 'theme':
         ui.cycleTheme()
@@ -183,15 +185,17 @@
     ui.syncTheme()
     consumerStatus.connect()
     const offs = [
-      consumerStatus.onDocumentConsumptionFinished((s) =>
-        report(s.taskId, {
+      // the open upload window shows the result itself
+      consumerStatus.onDocumentConsumptionFinished((s) => {
+        if (ui.uploadOpen) return
+        void report(s.taskId, {
           content: t('common.document_added_paperrust', { PH: s.filename }),
           delay: 10000,
           level: 'success',
           actionName: s.documentId ? t('common.open_document') : undefined,
           action: s.documentId ? () => router.navigate('documents/' + s.documentId) : undefined,
-        }),
-      ),
+        })
+      }),
       consumerStatus.onDocumentConsumptionFailed((s) => report(s.taskId, { content: t('common.could_not_add', { PH: s.filename, PH_1: s.message }), delay: 10000, level: 'error' })),
     ]
     return () => {
@@ -237,7 +241,7 @@
 <!-- Notifications: one stack at the bottom right, messages above the upload list -->
 <div class="notices" class:mobile={ui.mobile}>
   <Toasts />
-  {#if loaded.tray && consumerStatus.consumerStatus.length}
+  {#if loaded.tray && !(ui.uploadOpen && loaded.upload) && consumerStatus.consumerStatus.length}
     {@const T = loaded.tray}<T />
   {/if}
 </div>
@@ -246,6 +250,9 @@
 {/if}
 {#if ui.helpOpen && loaded.help}
   {@const H = loaded.help}<H inWorkspace={current === 'workspace'} />
+{/if}
+{#if ui.uploadOpen && loaded.upload}
+  {@const U = loaded.upload}<U />
 {/if}
 {#if tour.active && loaded.tour}
   {@const R = loaded.tour}<R />
@@ -311,7 +318,7 @@
   }
   /* a side sheet has its buttons where the messages are */
   @media (min-width: 900px) {
-    :global(body:has(.sheet[role='dialog'])) .notices {
+    :global(body:has(.sheet[role='dialog']:not(.center))) .notices {
       right: auto;
       left: var(--d2-s4);
     }

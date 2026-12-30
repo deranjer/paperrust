@@ -284,8 +284,9 @@ und ohne gespeichertes Server-Passwort im Scanner geht es mit dem [Scan-Eingang]
 
 ### Hochladen über die Weboberfläche
 
-Klicken Sie oben auf **Hochladen** oder ziehen Sie Dateien an irgendeine Stelle der Oberfläche. Den
-Fortschritt sehen Sie oben rechts in der Verarbeitungsanzeige.
+Klicken Sie oben auf **Hochladen**: In dem Fenster legen Sie Dateien ab oder wählen sie mit **Dateien auswählen** aus.
+Sie können Dateien auch ohne das Fenster an irgendeine Stelle der Oberfläche ziehen. Den Fortschritt sehen Sie im
+Fenster und, wenn es geschlossen ist, unten rechts.
 
 <a id="usage-mobile_upload"></a><a id="mobile-upload"></a>
 

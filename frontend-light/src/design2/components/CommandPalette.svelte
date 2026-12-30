@@ -56,7 +56,7 @@
     { id: 'go-settings', group: t('m.ui.go'), label: t('m.settings.title'), icon: 'gear', hint: 'g s', run: nav('settings') },
     ...data.sidebarViews.map((v) => ({ id: 'view-' + v.id, group: t('common.views'), label: v.name, icon: 'bookmark', run: nav('view/' + v.id) })),
     ...QUICK_FILTERS.map((f) => ({ id: 'q-' + f.id, group: t('m.ui.quick_filters'), label: t(f.label), icon: f.icon, run: nav('documents' + queryFromState({ rules: f.rules(today), sortField: 'created', sortReverse: true })) })),
-    { id: 'upload', group: t('common.actions'), label: t('common.upload_documents'), keywords: 'hochladen', icon: 'cloud-arrow-up', hint: 'u', run: () => (close(), document.getElementById('d2-upload-input')?.click()) },
+    { id: 'upload', group: t('common.actions'), label: t('common.upload_documents'), keywords: 'hochladen', icon: 'cloud-arrow-up', hint: 'u', run: () => (close(), (ui.uploadOpen = true)) },
     { id: 'theme', group: t('common.actions'), label: t('common.switch_light_dark'), keywords: 'theme dark hell dunkel', icon: 'circle-half', hint: 't', run: () => (close(), ui.cycleTheme()) },
     { id: 'help', group: t('common.actions'), label: t('common.keyboard_shortcuts'), icon: 'keyboard', hint: '?', run: () => (close(), (ui.helpOpen = true)) },
     { id: 'classic', group: t('common.actions'), label: t('m.ui.switch_classic_interface'), keywords: 'design klassisch', icon: 'layout-three-columns', run: () => import('../../lib/design-apply').then((m) => m.applyDesign('classic')) },

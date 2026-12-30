@@ -269,8 +269,9 @@ the scanner, with [scan intake](scanner.md).
 
 ### Uploading in the web interface
 
-Click **Upload** at the top, or drag files onto any part of the interface. You can follow progress in
-the processing indicator at the top right.
+Click **Upload** at the top: in the window, drop files or pick them with **Choose files**. You can also drag files
+onto any part of the interface without opening the window. Progress is shown in the window and, once it is closed,
+at the bottom right.
 
 <a id="usage-mobile_upload"></a><a id="mobile-upload"></a>
 
