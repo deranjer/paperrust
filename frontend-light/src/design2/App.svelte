@@ -166,6 +166,11 @@
       else if (ui.navOpen) ui.navOpen = false
       return
     }
+    // without an open document Ctrl+F stays the search of the browser
+    if (cmd === 'find') {
+      if (dispatch('find')) e.preventDefault()
+      return
+    }
     e.preventDefault()
     run(cmd)
   }

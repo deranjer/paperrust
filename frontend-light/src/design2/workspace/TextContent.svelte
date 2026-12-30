@@ -53,7 +53,7 @@
     {#if canEdit}
       <div class="bar top"><button type="button" class="d2-btn sm" id="d2-content-edit" onclick={edit}><Icon name="pencil" />{t('m.workspace.text_edit')}</button></div>
     {/if}
-    <pre>{doc.content || t('m.workspace.no_text_content')}</pre>
+    <pre data-find={doc.content ? '' : undefined}>{doc.content || t('m.workspace.no_text_content')}</pre>
   {/if}
 </div>
 

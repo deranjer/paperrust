@@ -132,6 +132,10 @@ hits show the passage with your words. Besides that:
 - The two buttons above the list switch between **list and table**. **Columns** picks and orders the
   columns of the table, custom fields included; a click on a heading sorts. A document opened from the table
   uses the full width; the first tab at the top leads back to the table.
+- **Find in document**: <kbd>Ctrl</kbd> + <kbd>F</kbd> or the magnifier above the open document searches all
+  pages. Below it you see whether the text is also in the notes, the history or other versions; a click takes you
+  there. A document opened from a search already has the words marked.
+- **Search notes too** in the filter bar also finds documents by their notes, there only by whole words.
 - Rest the mouse on the small picture of a document to see a **preview**.
 
 In the **classic interface** you choose at the text box what is searched: title, title and content, ASN,

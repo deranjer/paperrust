@@ -85,9 +85,9 @@
           {#if canDelete}<button class="d2-btn ghost sm icon danger" aria-label={t('common.delete_note')} title={t('common.delete_note')} onclick={() => del(n)}><Icon name="trash" /></button>{/if}
         </div>
         {#if noteFormat(n) === 'markdown'}
-          <div class="md">{@html renderNoteMarkdown(n.note)}</div>
+          <div class="md" data-find>{@html renderNoteMarkdown(n.note)}</div>
         {:else}
-          <p>{n.note}</p>
+          <p data-find>{n.note}</p>
         {/if}
       </li>
     {:else}

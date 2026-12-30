@@ -83,13 +83,50 @@ export const RELATIVE_DATES: { q: string; label: string }[] = [
   { q: '"previous year"', label: msg('common.previous_year') },
 ]
 
+// ---- Search in title, text and notes ----------------------------------------------------------------
+// The simple search leaves out notes, so "search notes too" writes a search query of its own at the start of the rule:
+// for each word (title:word* OR content:word* OR notes.note:word). The index knows no beginnings of words in notes.
+
+const NOTES_PART = String.raw`\(title:("[^"]+"|[^\s"]+)\*? OR content:\1\*? OR notes\.note:\1\)`
+const NOTES_QUERY = new RegExp(`^${NOTES_PART}(?: AND ${NOTES_PART.replaceAll('\\1', '\\2')})*(?=,|$)`)
+
+/** Search query for `text`, '' without a word in it */
+export function notesQuery(text: string): string {
+  return text
+    .replace(/["\\*]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => /[\p{L}\p{N}]/u.test(w))
+    .map((w) => {
+      // words with signs inside and scripts without spaces are looked for as they stand
+      const plain = /^[\p{L}\p{N}]+$/u.test(w) && !/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u.test(w)
+      const q = plain ? w : `"${w}"`
+      const start = plain ? '*' : ''
+      return `(title:${q}${start} OR content:${q}${start} OR notes.note:${q})`
+    })
+    .join(' AND ')
+}
+
+/** Splits off the part written by `notesQuery` */
+function splitNotes(value: string): { notes: string; rest: string } {
+  const own = NOTES_QUERY.exec(value)?.[0] ?? ''
+  return { notes: own, rest: own ? value.slice(own.length).replace(/^,/, '') : value }
+}
+
+/** Text of the search in title, text and notes; '' = no such search */
+export function getNotesText(rules: FilterRule[]): string {
+  return [...splitQuery(rules).notes.matchAll(/notes\.note:("[^"]+"|[^\s"]+)\)/g)].map((m) => m[1].replaceAll('"', '')).join(' ')
+}
+export const setNotesText = (rules: FilterRule[], text: string): FilterRule[] => joinQuery(rules, { ...splitQuery(rules), notes: notesQuery(text) })
+
 /** Parts of the search query: the relative dates of the menu, everything else is text of the user */
-function splitQuery(rules: FilterRule[]): { created: string | null; added: string | null; text: string } {
-  const out = { created: null as string | null, added: null as string | null, text: '' }
+function splitQuery(rules: FilterRule[]): { created: string | null; added: string | null; notes: string; text: string } {
+  const out = { created: null as string | null, added: null as string | null, notes: '', text: '' }
   const text: string[] = []
   for (const r of rules) {
     if (r.rule_type !== FILTER_FULLTEXT_QUERY || !r.value) continue
-    for (const part of r.value.split(',')) {
+    const { notes, rest } = splitNotes(r.value)
+    out.notes ||= notes
+    for (const part of rest ? rest.split(',') : []) {
       const m = /^\s*(created|added):(.+?)\s*$/.exec(part)
       const kind = m?.[1] as DateKind | undefined
       if (kind && out[kind] === null && RELATIVE_DATES.some((x) => x.q === m![2])) out[kind] = m![2]
@@ -100,8 +137,8 @@ function splitQuery(rules: FilterRule[]): { created: string | null; added: strin
   return out
 }
 
-function joinQuery(rules: FilterRule[], q: { created: string | null; added: string | null; text: string }): FilterRule[] {
-  const value = [q.text.trim(), q.created && `created:${q.created}`, q.added && `added:${q.added}`].filter(Boolean).join(',')
+function joinQuery(rules: FilterRule[], q: { created: string | null; added: string | null; notes: string; text: string }): FilterRule[] {
+  const value = [q.notes, q.text.trim(), q.created && `created:${q.created}`, q.added && `added:${q.added}`].filter(Boolean).join(',')
   const rest = without(rules, FILTER_FULLTEXT_QUERY)
   // the server takes either a search query or "similar to", not both
   return value ? [...without(rest, FILTER_FULLTEXT_MORELIKE), { rule_type: FILTER_FULLTEXT_QUERY, value }] : rest
