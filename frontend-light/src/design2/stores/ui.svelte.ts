@@ -9,6 +9,9 @@ class UiState {
   paletteOpen = $state(false)
   paletteQuery = $state('')
   helpOpen = $state(false)
+  uploadOpen = $state(false)
+  /** files are being dragged over the window (DropZone) */
+  filesOver = $state(false)
   navOpen = $state(false)
   /** < 768 px: panes as stack/tabs */
   mobile = $state(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 767.98px)').matches)

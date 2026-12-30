@@ -172,7 +172,10 @@ test('upload', async (page) => {
   await ready(page)
   const name = `d2-upload-${Date.now().toString(36)}.txt`
   const text = 'PaperRust Design upload test. This file has enough text content to be processed without OCR at all.\n'
+  await page.click('#d2-upload')
   await page.setInputFiles('#d2-upload-input', { name, mimeType: 'text/plain', buffer: Buffer.from(text.repeat(3)) })
+  await page.waitForSelector('#d2-upload-list', { timeout: 10000 })
+  await page.keyboard.press('Escape')
   await page.waitForSelector('#d2-upload-tray', { timeout: 10000 })
   await page.waitForFunction((n) => document.querySelector('#d2-upload-tray')?.textContent?.includes(n), name)
   await page.waitForFunction(() => +(document.querySelector('#d2-upload-tray [role=progressbar]')?.getAttribute('aria-valuenow') ?? 0) >= 20, null, { timeout: 15000 })

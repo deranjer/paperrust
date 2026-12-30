@@ -1,6 +1,6 @@
 <!-- Top bar, one surface with the sidebar: logo above the sidebar, collapse button where both meet,
-     search/command palette (Ctrl+K; with AI on also "Ask question"), upload (with AI text recognition on: switch
-     for the next uploads, field ai_ocr), light/dark/system, tour (can be hidden in the settings), documentation,
+     search/command palette (Ctrl+K; with AI on also "Ask question"), upload (opens UploadDialog), light/dark/system,
+     tour (can be hidden in the settings), documentation,
      bell (background jobs and messages).
      The user menu is at the bottom of the sidebar (UserMenu.svelte). -->
 <script lang="ts">
@@ -16,9 +16,7 @@
   import { jobs } from '../stores/jobs.svelte'
   import Icon from './Icon.svelte'
   import Pip from './Pip.svelte'
-  import { aiStatus } from '../ai/status.svelte'
 
-  let fileInput: HTMLInputElement
   let bellOpen = $state(false)
   const unread = $derived(toastService.toasts.filter((x) => !x.read).length)
   const busy = $derived(consumerStatus.getConsumerStatusNotCompleted().length)
@@ -48,12 +46,6 @@
     if (bellOpen && !BellMenu) BellMenu = (await Promise.all([import('./BellMenu.svelte'), fullLocale()]))[0].default
   }
 
-  function onFiles(e: Event) {
-    const input = e.target as HTMLInputElement
-    const files = Array.from(input.files ?? [])
-    input.value = ''
-    if (files.length) consumerStatus.uploadFiles(files)
-  }
   const docsLabel = `${t('common.documentation')} (${t('m.ui.new_tab')})`
 </script>
 
@@ -82,14 +74,10 @@
   </button>
 
   <div class="actions">
-    <input id="d2-upload-input" type="file" multiple class="d2-sr" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={onFiles} />
-    <button class="d2-btn primary" id="d2-upload" onclick={() => fileInput.click()} aria-keyshortcuts="u" title={consumerStatus.folder ? t('m.folders.upload_into', { PH: consumerStatus.folder.name }) : undefined}>
+    <button class="d2-btn primary" id="d2-upload" onclick={() => (ui.uploadOpen = true)} aria-haspopup="dialog" aria-keyshortcuts="u" title={consumerStatus.folder ? t('m.folders.upload_into', { PH: consumerStatus.folder.name }) : undefined}>
       <Icon name="cloud-arrow-up" />{#if !ui.mobile}<span>{t('common.upload')}</span>{/if}
       {#if busy}<span class="d2-badge" aria-label={t('m.ui.in_progress', { PH: busy })}>{busy}</span>{/if}
     </button>
-    {#if aiStatus.vision}
-      <button class="d2-btn ghost icon {consumerStatus.aiOcr ? 'on' : ''}" id="d2-upload-ai-ocr" aria-pressed={consumerStatus.aiOcr} aria-label={t('ui.use_ai_ocr')} title="{t('ui.use_ai_ocr')}: {t('ui.ai_ocr_upload_hint')} {t('ui.ai_ocr_hint')}" onclick={() => (consumerStatus.aiOcr = !consumerStatus.aiOcr)}><Icon name="stars" /></button>
-    {/if}
 
     {#if !ui.mobile}
       <button class="d2-btn ghost icon" type="button" id="d2-theme" aria-label={ui.themeLabel} title={ui.themeLabel} onclick={() => ui.cycleTheme()}><Icon name={ui.themeIcon} size="1.125rem" /></button>
