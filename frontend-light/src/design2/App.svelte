@@ -304,6 +304,13 @@
     max-height: calc(100dvh - var(--d2-header-h) - 2 * var(--d2-s4));
     pointer-events: none;
   }
+  /* a side sheet has its buttons where the messages are */
+  @media (min-width: 900px) {
+    :global(body:has(.sheet[role='dialog'])) .notices {
+      right: auto;
+      left: var(--d2-s4);
+    }
+  }
   .notices.mobile {
     bottom: calc(var(--d2-tabbar-h) + 8px + env(safe-area-inset-bottom));
     max-height: calc(100dvh - var(--d2-header-h) - var(--d2-tabbar-h) - 24px);

@@ -132,10 +132,19 @@ Dateien können Sie in beiden Oberflächen einfach irgendwo fallen lassen.
 Unter **Dokumente** sehen Sie alle Dokumente, auf die Sie Zugriff haben – als Tabelle oder als
 Karten. Über der Liste filtern Sie nach Tags, Korrespondenten, Dokumenttypen, Speicherpfaden,
 Datum, benutzerdefinierten Feldern und mehr. Das Textfeld der Filterleiste sucht im
-**PaperRust-Design** in Titel und Inhalt; einen Umschalter für andere Sucharten hat es dort nicht.
-In der **klassischen Oberfläche** wählen Sie am Textfeld, worin gesucht wird: Titel, Titel und
-Inhalt, ASN oder [erweiterte Suche](#document-searches). Wer gezielt nach einer ASN oder mit der
-erweiterten Suchsyntax suchen will, nimmt dafür also die klassische Oberfläche.
+**PaperRust-Design** in Titel und Inhalt; die Treffer zeigen die Stelle mit Ihren Wörtern. Außerdem:
+
+- In den Menüs für Tags, Korrespondent, Typ und Speicherpfad **schließt** das Minuszeichen Dokumente
+  **aus**, etwa alles außer dem Tag „Steuer“. Bei Tags wählen Sie, ob **alle** oder **mindestens eines**
+  zutreffen muss.
+- **Datum** kennt Zeiträume wie „Letzte 3 Monate“, für das Dokumentdatum und den Tag des Hinzufügens.
+- **Weitere Filter** enthält ASN, Duplikate und die [erweiterte Suche](#document-searches).
+- Die beiden Knöpfe über der Liste wechseln zwischen **Liste und Tabelle**. **Spalten** wählt und ordnet
+  die Spalten der Tabelle, auch benutzerdefinierte Felder; ein Klick auf die Überschrift sortiert.
+- Ruht die Maus auf dem kleinen Bild eines Dokuments, erscheint eine **Vorschau**.
+
+In der **klassischen Oberfläche** wählen Sie am Textfeld, worin gesucht wird: Titel, Titel und Inhalt,
+ASN oder erweiterte Suche.
 
 Haken Sie Dokumente an, um viele auf einmal zu ändern: Tags, Korrespondent, Dokumenttyp,
 Speicherpfad, benutzerdefinierte Felder oder „Sichtbar für“ (Rechte) setzen, löschen, Workflows
@@ -150,11 +159,11 @@ Archivdateien.
 
 Ein Klick auf ein Dokument öffnet die Detailansicht mit Vorschau und Angaben.
 
-Im **PaperRust-Design** gibt es die Reiter **Details**, **Notizen**, **Verlauf** und **Inhalt** (der
-erkannte Text); auf schmalen Bildschirmen kommt **Vorschau** als Reiter dazu. Notizen und Verlauf
+Im **PaperRust-Design** gibt es die Reiter **Details**, **Notizen**, **Verlauf**, **Inhalt** (der
+erkannte Text, mit **Text korrigieren** änderbar) und **Versionen**; auf schmalen Bildschirmen kommt **Vorschau** als Reiter dazu. Notizen und Verlauf
 erscheinen nur, wenn sie eingeschaltet sind und Sie sie sehen dürfen. Eigene Reiter für Metadaten und
 Rechte gibt es hier nicht: Die Angaben zur Datei (hinzugefügt, geändert, ursprünglicher Dateiname,
-Seitenzahl, Dateityp) stehen unten im Reiter **Details**, und die Rechte stellen Sie ebenfalls dort
+Seitenzahl, Dateityp) stehen unten im Reiter **Details** (Größen und Prüfsummen unter **Dateidetails**), und die Rechte stellen Sie ebenfalls dort
 im Feld **Sichtbar für** ein. Änderungen speichert das PaperRust-Design von selbst.
 
 In der **klassischen Oberfläche** sind Inhalt, Metadaten, Notizen, Berechtigungen und Verlauf je ein
@@ -165,7 +174,7 @@ Sie den Namen ins Auswahlfeld und wählen **„… neu anlegen“**. PaperRust l
 ihn sofort zu.
 
 **Das Aktionsmenü** des Dokuments (im PaperRust-Design oben rechts) enthält: PDF-Editor, Schwärzen,
-Verkleinern, In PDF umwandeln, Neu verarbeiten, Drucken, Original herunterladen, per E-Mail senden,
+Verkleinern, Passwort entfernen (sobald ein geschütztes PDF mit seinem Passwort geöffnet ist), In PDF umwandeln, Neu verarbeiten, Ähnliche Dokumente, Drucken, Original herunterladen, per E-Mail senden,
 Freigabelinks und Workflow ausführen. Was davon erscheint, hängt vom Dateityp und Ihren Rechten ab.
 Die PDF-Werkzeuge erklärt [PDF-Werkzeuge](pdf-tools.md).
 
@@ -181,7 +190,8 @@ nachreichen oder zwei Dokumente zusammenlegen.
 - Titel, Tags, Korrespondent, Dokumenttyp, Speicherpfad und benutzerdefinierte Felder gehören dem
   Dokument als Ganzem (der „Wurzel“), nicht einer einzelnen Version.
 - Suche und angezeigter Inhalt nehmen immer die neueste Version.
-- In den Dokumentdetails wählen Sie eine ältere Version aus. Vorschau, Inhalt, Datei-Metadaten und
+- In den Dokumentdetails wählen Sie eine ältere Version aus (PaperRust-Design: Reiter **Versionen**; dort
+  laden Sie Versionen auch hoch, benennen und löschen sie). Vorschau, Inhalt, Datei-Metadaten und
   Herunterladen zeigen dann diese Version.
 - Auf der Platte bekommen Versionsdateien den normalen Dateinamen mit Endung `_v1`, `_v2` usw.
 - Löschen Sie eine Version (nicht die Wurzel), bleiben alle Angaben erhalten; die nächstjüngere
@@ -190,7 +200,7 @@ nachreichen oder zwei Dokumente zusammenlegen.
 **Zusammenlegen:** In der Dokumentliste zwei oder mehr Dokumente anhaken und **Als Versionen
 zusammenführen** wählen. Sie bestimmen, welches Dokument die Wurzel ist – dessen Angaben und Rechte
 bleiben, die anderen werden zu Versionen. Die Wurzel darf schon Versionen haben, die anderen
-Dokumente nicht. Einzeln geht es über das Menü **Versionen** eines Dokuments: **Vorhanden** wählt
+Dokumente nicht. Einzeln geht es über das Menü **Versionen** eines Dokuments in der klassischen Oberfläche: **Vorhanden** wählt
 ein anderes Dokument und hängt es als Version an.
 
 Dabei gilt:
@@ -299,8 +309,9 @@ verloren, falls Sie die Kopie absichtlich wollten.
 Doppelte finden Sie so:
 
 - In den Dokumentdetails erscheint der Reiter **Duplikate** mit allen gleichen Dokumenten, die Sie
-  sehen dürfen (auch solche im Papierkorb).
-- In der Dokumentliste wählen Sie im Auswahlmenü des Textfilters **Duplikate**.
+  sehen dürfen (auch solche im Papierkorb). Im PaperRust-Design stehen sie oben unter **Details**.
+- In der Dokumentliste wählen Sie im Auswahlmenü des Textfilters **Duplikate** (PaperRust-Design:
+  **Weitere Filter**).
 - Über die API: `has_duplicates=true`.
 
 Sollen Doppelte gar nicht erst hinein, setzen Sie
@@ -464,7 +475,9 @@ Tags, die sich in der Praxis bewähren:
 ## Gespeicherte Ansichten
 
 Haben Sie in der Dokumentliste Filter, Sortierung und Spalten so eingestellt, wie Sie es brauchen,
-sichern Sie das über *Ansichten → Speichern als…*. Eine gespeicherte Ansicht
+sichern Sie das über *Ansichten → Speichern als…* (PaperRust-Design: **Ansicht speichern** unter den Filtern). Zum
+Ändern öffnen Sie die Ansicht im PaperRust-Design, wählen **Filter bearbeiten**, dann **Ansicht
+speichern** und **aktualisieren**. Eine gespeicherte Ansicht
 
 - erscheint auf Wunsch in der Seitenleiste, auf der Startseite oder an beiden Stellen,
 - hat eine eigene Seitengröße und Anzeige (Tabelle, kleine oder große Karten),

@@ -5,7 +5,7 @@
   import { t } from '../../lib/i18n'
   import { api } from '../../api/client'
   import type { Document } from '../../api/v1'
-  import { APP_BASE } from '../../router.svelte'
+  import { APP_BASE, router } from '../../router.svelte'
   import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
   import { toastService } from '../../stores/toasts.svelte'
   import { ws } from '../stores/workspace.svelte'
@@ -19,6 +19,10 @@
   import MetaForm from './MetaForm.svelte'
   import Notes from './Notes.svelte'
   import History from './History.svelte'
+  import Versions from './Versions.svelte'
+  import FileDetails from './FileDetails.svelte'
+  import TextContent from './TextContent.svelte'
+  import { consumerStatus } from '../../stores/uploads.svelte'
   import RunWorkflowSheet from './RunWorkflowSheet.svelte'
   import AskDocument from '../assistant/AskDocument.svelte'
   import type { ManualWorkflow } from '../../api/v1'
@@ -51,7 +55,7 @@
   // the component exists once per shown document: its tab gets back what was open in it
   const view = untrack(() => docTabs.view(id))
   const remembered = view.tab as typeof tab | undefined
-  let tab = $state<'preview' | 'details' | 'notes' | 'history' | 'content'>(remembered ?? 'details')
+  let tab = $state<'preview' | 'details' | 'notes' | 'history' | 'content' | 'versions'>(remembered ?? 'details')
   $effect(() => {
     view.tab = tab
   })
@@ -95,6 +99,46 @@
   }
 
   let reloadKey = $state(0)
+
+  // Versions: `versionId` = an older one is shown (preview, text, file details), null = the current one
+  let versionId = $state<number | null>(null)
+  let versionDoc = $state<Document | null>(null)
+  const currentId = $derived(doc?.versions?.[0]?.id ?? null)
+  const shownVersion = $derived(versionId ?? ((doc?.versions?.length ?? 0) > 1 ? currentId : null))
+  const shownDoc = $derived(versionId !== null && versionDoc ? { ...versionDoc, id } : doc)
+  const versionName = $derived.by(() => {
+    const list = doc?.versions ?? []
+    const i = list.findIndex((v) => v.id === versionId)
+    return i < 0 ? '' : list[i].version_label || t('m.workspace.version_n', { PH: list.length - i })
+  })
+  async function showVersion(v: number | null) {
+    if (v === null) {
+      versionId = null
+      versionDoc = null
+      return
+    }
+    try {
+      versionDoc = await api.getDocument(id, v)
+      versionId = v
+    } catch (e) {
+      toastService.showError(t('detail.error_retrieving_version_content'), e)
+    }
+  }
+  /** Takes over a new current version without closing the form (what was typed there stays) */
+  async function refreshVersions() {
+    const d = await api.getDocument(id)
+    if (doc) doc = d
+    ws.patchLocal(d)
+  }
+  // redact, shrink, rotate, remove password: the new version arrives later, in the background
+  $effect(() =>
+    consumerStatus.onDocumentConsumptionFinished(async () => {
+      const before = doc?.versions?.[0]?.id
+      if (!before) return
+      const r = await api.getVersions(id).catch(() => null)
+      if (r?.versions?.[0] && r.versions[0].id !== before && doc?.versions?.[0]?.id === before) await refreshVersions().catch(() => {})
+    }),
+  )
   // password that opened a protected PDF in the preview; handed to the PDF editor, forgotten with the document
   let pdfPassword = $state<string | undefined>(undefined)
   $effect(() => {
@@ -130,6 +174,7 @@
       notesOn && { k: 'notes', l: t('common.notes') + (doc?.notes?.length ? ` (${doc.notes.length})` : '') },
       historyOn && { k: 'history', l: t('common.history') },
       { k: 'content', l: t('common.content') },
+      { k: 'versions', l: t('detail.versions') + ((doc?.versions?.length ?? 0) > 1 ? ` (${doc!.versions!.length})` : '') },
     ].filter(Boolean) as { k: typeof tab; l: string }[],
   )
 
@@ -164,6 +209,18 @@
   )
 </script>
 
+{#snippet preview()}
+  <div class="pvbox">
+    {#if versionId !== null}
+      <div class="old" role="status" id="d2-version-note">
+        <span>{t('m.workspace.version_viewing', { PH: versionName })}</span>
+        <button type="button" class="d2-btn sm" id="d2-version-back" onclick={() => showVersion(null)}>{t('m.workspace.version_back')}</button>
+      </div>
+    {/if}
+    {#key shownVersion}<div class="pvfill"><Preview doc={shownDoc!} version={shownVersion} bind:password={pdfPassword} /></div>{/key}
+  </div>
+{/snippet}
+
 <section class="detail" bind:clientWidth={width} aria-label={t('m.workspace.document')} id="d2-detail">
   <header class="d2-pane-head">
     {#if ui.mobile}<button class="d2-btn ghost icon" aria-label={t('m.workspace.back_list')} title={t('m.workspace.back_list')} onclick={() => ws.open(null)}><Icon name="arrow-left" /></button>{/if}
@@ -185,12 +242,17 @@
               <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-pdf-editor" disabled={!canEditOwn} onclick={() => act(() => pdf.openPdfEditor(d, afterPdfEdit, pdfPassword))}><Icon name="file-earmark-break" />{t('common.pdf_editor')}</button>
               <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-redact" disabled={!canEditOwn} onclick={() => act(() => pdf.openRedact(d))}><Icon name="eraser" />{t('pdftools.redact_menu')}</button>
               <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-shrink" disabled={!canEditOwn} onclick={() => act(() => pdf.openShrink(d))}><Icon name="arrows-angle-contract" />{t('pdftools.shrink_menu')}</button>
+              {#if pdfPassword && versionId === null}
+                {@const pw = pdfPassword}
+                <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-unprotect" disabled={!canEditOwn} onclick={() => act(() => pdf.openRemovePassword(d, pw, (gone) => gone && afterPdfEdit(true)))}><Icon name="unlock" />{t('detail.remove_password')}</button>
+              {/if}
             {/if}
             {#if pdf.canConvert(d)}
               <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-convert" disabled={!canEditOwn} onclick={() => act(() => pdf.openConvertPdf([d], () => reloadKey++))}><Icon name="file-earmark-pdf" />{t('convert.menu')}</button>
             {/if}
             <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-reprocess" disabled={!canEditOwn} onclick={() => act(() => pdf.openReprocess(d))}><Icon name="arrow-counterclockwise" />{t('common.reprocess')}</button>
             <div class="d2-menu-sep" role="separator"></div>
+            <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-similar" onclick={() => act(() => ws.similar(d.id))}><Icon name="files" />{t('common.more_like')}</button>
             <a role="menuitem" class="d2-menu-item" id="d2-act-download-original" href={api.downloadUrlFor(d.id, true)} onclick={() => (actionsOpen = false)}><Icon name="download" />{t('m.workspace.download_original')}</a>
             {#if !ui.mobile}
               <button type="button" role="menuitem" class="d2-menu-item" id="d2-act-print" onclick={() => act(() => pdf.printDocument(d))}><Icon name="printer" />{t('detail.print')}</button>
@@ -216,7 +278,7 @@
   {:else if doc}
     <div class="body" class:wide>
       {#if wide}
-        <div class="pvcol"><Preview {doc} bind:password={pdfPassword} /></div>
+        <div class="pvcol">{@render preview()}</div>
       {/if}
       <div class="metacol">
         <div class="tabs" role="tablist" aria-label={t('m.workspace.document')}>
@@ -235,9 +297,19 @@
         </div>
         <div class="panel" class:d2-scroll={tab !== 'preview'} role="tabpanel" id="d2-tabpanel" aria-labelledby="d2-tab-{tab}">
           {#if tab === 'preview'}
-            <Preview {doc} bind:password={pdfPassword} />
+            {@render preview()}
           {:else if tab === 'details'}
             {#if doc}<AskDocument {doc} />{/if}
+            {#if doc.duplicate_documents?.length}
+              <div class="dups" id="d2-duplicates">
+                <strong><Icon name="files" />{t('detail.duplicate_documents_detected_label')}</strong>
+                <ul>
+                  {#each doc.duplicate_documents as d (d.id)}
+                    <li>{#if d.deleted_at}{d.title} <span class="d2-muted">({t('detail.in_trash')})</span>{:else}<a href={router.href(`documents/${d.id}`)} onclick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); ws.open(d.id) }}>{d.title}</a>{/if}</li>
+                  {/each}
+                </ul>
+              </div>
+            {/if}
             {#key reloadKey}<MetaForm {doc} onsaved={(d) => (doc = { ...doc!, ...d })} onreload={() => reloadKey++} />{/key}
             <dl class="facts">
               <dt>{t('common.added')}</dt><dd>{new Date(doc.added).toLocaleString()}</dd>
@@ -246,12 +318,17 @@
               {#if doc.page_count}<dt>{t('common.pages')}</dt><dd>{doc.page_count}</dd>{/if}
               {#if doc.mime_type}<dt>{t('m.workspace.mime_type')}</dt><dd>{doc.mime_type}</dd>{/if}
             </dl>
+            <FileDetails {id} version={shownVersion} />
           {:else if tab === 'notes'}
             <Notes {doc} onchange={(n) => { doc = { ...doc!, notes: n }; ws.patchLocal({ id: doc.id, notes: n }) }} />
           {:else if tab === 'history'}
             <History {id} />
+          {:else if tab === 'versions'}
+            <Versions {doc} selected={versionId} canEdit={canEditOwn} onselect={async (v) => { await showVersion(v); if (!wide && v !== null) tab = 'preview' }} onchange={(versions) => (doc = { ...doc!, versions })} onrefresh={refreshVersions} />
           {:else}
-            <pre class="content">{doc.content || t('m.workspace.no_text_content')}</pre>
+            {#key shownVersion}
+              <TextContent doc={shownDoc!} version={shownVersion} canEdit={session.can('change', 'document') && doc.user_can_change !== false} onsaved={(content) => { if (versionId === null) doc = { ...doc!, content }; else versionDoc = { ...versionDoc!, content } }} />
+            {/key}
           {/if}
         </div>
       </div>
@@ -317,9 +394,8 @@
   }
   .tabs {
     display: flex;
-    gap: 2px;
     flex: none;
-    padding: 0 var(--d2-s3);
+    padding: 0 var(--d2-s1);
     /* line drawn inside, the active tab's underline covers it: anything below the row would make it scroll vertically */
     box-shadow: inset 0 -1px var(--d2-border);
     overflow-x: auto;
@@ -328,7 +404,7 @@
   [role='tab'] {
     position: relative;
     height: 40px;
-    padding: 0 var(--d2-s3);
+    padding: 0 6px;
     border: 0;
     background: none;
     color: var(--d2-text-2);
@@ -343,8 +419,8 @@
   [role='tab'][aria-selected='true']::after {
     content: '';
     position: absolute;
-    left: 8px;
-    right: 8px;
+    left: 6px;
+    right: 6px;
     bottom: 0;
     height: 2px;
     border-radius: 2px;
@@ -371,11 +447,42 @@
   .br {
     word-break: break-all;
   }
-  .content {
-    margin: 0;
-    padding: var(--d2-s4);
-    white-space: pre-wrap;
-    font-family: var(--d2-font);
+  .pvbox {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .pvfill {
+    flex: 1;
+    min-height: 0;
+  }
+  .old {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--d2-s2);
+    padding: var(--d2-s2) var(--d2-s3);
+    border-bottom: 1px solid var(--d2-border);
+    background: var(--d2-accent-soft);
     font-size: var(--d2-fs-sm);
+  }
+  .dups {
+    margin: var(--d2-s4) var(--d2-s4) 0;
+    padding: var(--d2-s2) var(--d2-s3);
+    border: 1px solid var(--d2-border-strong);
+    border-radius: var(--d2-r2);
+    font-size: var(--d2-fs-sm);
+  }
+  .dups strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dups ul {
+    margin: 4px 0 0;
+    padding-left: 22px;
   }
 </style>

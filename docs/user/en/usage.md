@@ -122,10 +122,19 @@ In both interfaces you can simply drop files anywhere.
 
 Under **Documents** you see every document you have access to – as a table or as cards. Above the
 list you filter by tags, correspondents, document types, storage paths, dates, custom fields and
-more. In the **PaperRust design** the text box in the filter bar searches title and content; it has
-no switch for other kinds of search there. In the **classic interface** you choose at the text box
-what is searched: title, title and content, ASN, or the [advanced search](#document-searches). So to
-search for an ASN directly or with the advanced search syntax, use the classic interface.
+more. In the **PaperRust design** the text box in the filter bar searches title and content, and the
+hits show the passage with your words. Besides that:
+
+- In the tag, correspondent, type and storage path menus the minus sign **leaves out** documents, such
+  as everything except the tag "Taxes". For tags you choose whether **all** or **any** of them must match.
+- **Date** knows periods such as "Last 3 months", for the document date and for the day it was added.
+- **More filters** holds the ASN, duplicates and the [advanced search](#document-searches).
+- The two buttons above the list switch between **list and table**. **Columns** picks and orders the
+  columns of the table, custom fields included; a click on a heading sorts.
+- Rest the mouse on the small picture of a document to see a **preview**.
+
+In the **classic interface** you choose at the text box what is searched: title, title and content, ASN,
+or the advanced search.
 
 Tick documents to change many at once: assign tags or a correspondent, change the type, storage path,
 custom fields or "Visible to" (permissions), delete, run workflows and more. In the PaperRust design
@@ -139,11 +148,11 @@ or archive files.
 
 Clicking a document opens the detail view with preview and details.
 
-The **PaperRust design** has the tabs **Details**, **Notes**, **History** and **Content** (the
-recognised text); on narrow screens **Preview** is added as a tab. Notes and history only appear if
+The **PaperRust design** has the tabs **Details**, **Notes**, **History**, **Content** (the
+recognised text, which you can correct with **Correct text**) and **Versions**; on narrow screens **Preview** is added as a tab. Notes and history only appear if
 they are switched on and you may see them. There are no separate tabs for metadata and permissions
 here: the file details (added, modified, original file name, page count, file type) are at the bottom
-of the **Details** tab, and you set the permissions there as well, in the **Visible to** field. The
+of the **Details** tab (sizes and checksums under **File details**), and you set the permissions there as well, in the **Visible to** field. The
 PaperRust design saves changes by itself.
 
 In the **classic interface**, content, metadata, notes, permissions and history each have their own
@@ -154,7 +163,7 @@ type its name into the selection field and choose **"Create …"**. PaperRust cr
 assigns it right away.
 
 **The action menu** of the document (in the PaperRust design at the top right) contains: PDF editor,
-Redact, Shrink, Convert to PDF, Process again, Print, Download original, send by e-mail, Share links
+Redact, Shrink, Remove password (once you have opened a protected PDF with its password), Convert to PDF, Process again, Similar documents, Print, Download original, send by e-mail, Share links
 and Run workflow. Which of these appear depends on the file type and your permissions. The PDF tools
 are explained in [PDF tools](pdf-tools.md).
 
@@ -170,7 +179,8 @@ documents.
 - The title and all other data (tags, correspondent, type, storage path, custom fields) belong to
   the document as a whole (the "root"), not to a single version.
 - Search and the displayed content always use the newest version.
-- In the document details you can pick an older version. Preview, content, file metadata and
+- In the document details you can pick an older version (PaperRust design: tab **Versions**, where you
+  also upload, name and delete versions). Preview, content, file metadata and
   download then show that version.
 - On disk, version files get the normal file name with the ending `_v1`, `_v2` and so on.
 - If you delete a version (not the root), all data stays; the next newest version takes its place.
@@ -178,7 +188,7 @@ documents.
 **Combining:** Tick at least two documents in the document list, then pick **Merge as versions**.
 You decide which document is the root – its data and permissions stay, the others become versions.
 The root may already have versions; the others may not. To do it one at a time, use a document's
-**Versions** menu: **Existing** picks another document and attaches it as a version.
+**Versions** menu in the classic interface: **Existing** picks another document and attaches it as a version.
 
 Keep in mind:
 
@@ -283,8 +293,9 @@ on purpose.
 To find duplicates:
 
 - The document details show a **Duplicates** tab listing all identical documents you may see
-  (including those in the trash).
-- In the document list, choose **Duplicates** in the text filter's drop-down.
+  (including those in the trash). In the PaperRust design they are listed at the top of **Details**.
+- In the document list, choose **Duplicates** in the text filter's drop-down (PaperRust design: **More
+  filters**).
 - Through the API: `has_duplicates=true`.
 
 To keep duplicates out altogether, set
@@ -441,7 +452,8 @@ Tags that prove useful in practice:
 ## Saved views
 
 Once filters, sort order and columns in the document list are set the way you need them, save them
-via *Views → Save as…*. A saved view
+via *Views → Save as…* (PaperRust design: **Save view** below the filters). To change a saved view in the
+PaperRust design, open it, choose **Edit filters**, then **Save view** and **Update**. A saved view
 
 - can appear in the sidebar, on the dashboard, or both,
 - has its own page size and display (table, small or large cards),

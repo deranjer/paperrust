@@ -11,6 +11,8 @@ export interface TabView {
   page?: number
   note?: string
   noteFormat?: string
+  /** corrected texts not saved yet, by version (0 = without versions) */
+  drafts?: Record<number, string>
 }
 
 export class DocTabsState {

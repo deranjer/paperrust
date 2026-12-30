@@ -8,7 +8,8 @@ import type { FilterRule } from '../../lib/filter-rules'
 import { queryParamsFromFilterRules } from '../../lib/query-params'
 import { router } from '../../router.svelte'
 import { data } from '../../stores/data.svelte'
-import { INBOX_RULES, queryFromState, stateFromQuery, type ListState } from '../lib/filters'
+import { clearMoreLike, getMoreLike, isTextSearch, moreLikeRules } from '../lib/filter-extra'
+import { clearIdSelection, INBOX_RULES, queryFromState, stateFromQuery, type ListState } from '../lib/filters'
 import { folderParams, folderRoute, parseFolderRoute, type FolderKey } from '../api/folders'
 import { clickSelect } from '../lib/folder-dnd'
 import { stepTab } from '../lib/doctabs'
@@ -44,6 +45,9 @@ export function ctxPath(c: Pick<Ctx, 'kind' | 'viewId' | 'folder'>, id: number |
   return id ? `${base}/${id}` : base
 }
 
+/** Query the way sync() sees it after the address was read back (the order and notation of rules can change) */
+const asRead = (query: string) => queryFromState(stateFromQuery(query))
+
 class WorkspaceState {
   ctx = $state<Ctx>({ kind: 'documents', viewId: null, activeId: null })
   /** Rules of the filter bar (without the base rule of the context) */
@@ -59,6 +63,8 @@ class WorkspaceState {
   anchor: number | null = null
   focusIndex = $state(0)
   /** Mobile: list or document visible */
+  /** Saved view whose filter is being changed: "Save" can then update it. Ends as soon as another list is opened. */
+  private origin = $state<{ viewId: number; query: string } | null>(null)
   private key = ''
   private seq = 0
 
@@ -69,6 +75,11 @@ class WorkspaceState {
   /** Identifies the list context (route, filter, sort): changes whenever another list is shown */
   get contextKey() {
     return this.key
+  }
+
+  /** The open saved view, or the one whose filter is being changed */
+  get viewId(): number | null {
+    return this.ctx.kind === 'view' ? this.ctx.viewId : (this.origin?.viewId ?? null)
   }
 
   /** Filter parameters of the current list (shared by the page requests and the "select all" id request) */
@@ -90,6 +101,11 @@ class WorkspaceState {
     return [...this.baseRules(), ...this.state.rules]
   }
 
+  /** Rules a saved view of the current list gets (without a temporary selection of documents) */
+  rulesToSave(): FilterRule[] {
+    return clearIdSelection(this.effectiveRules())
+  }
+
   title(): string {
     if (this.ctx.kind === 'view') return data.savedViews.find((x) => x.id === this.ctx.viewId)?.name ?? ''
     return ''
@@ -109,6 +125,7 @@ class WorkspaceState {
     }
     // Base rule of the inbox is not in the query
     if (c.kind === 'inbox') s.rules = s.rules.filter((r) => !INBOX_RULES.some((b) => b.rule_type === r.rule_type))
+    if (this.origin && (c.kind !== 'documents' || queryFromState(s) !== this.origin.query)) this.origin = null
     this.ctx = c
     if (c.activeId) docTabs.ensure(c.activeId, this.titleOf(c.activeId))
     this.state = s
@@ -124,11 +141,27 @@ class WorkspaceState {
   /** Change filter/sort → URL (context stays; filters changed in a view → All documents) */
   apply(next: Partial<ListState>) {
     const s = { ...this.state, ...next }
+    // a text search and "similar to" cannot be combined: the one just added wins
+    if (getMoreLike(s.rules) && s.rules.some(isTextSearch)) s.rules = clearMoreLike(s.rules)
+    if (s.sortField === 'score' && !this.hasRelevance(s.rules)) Object.assign(s, { sortField: 'created', sortReverse: true })
     if (this.ctx.kind === 'view') {
-      router.navigate('documents' + queryFromState({ ...s, rules: [...this.baseRules(), ...s.rules] }))
+      const query = queryFromState({ ...s, rules: [...this.baseRules(), ...s.rules] })
+      this.origin = { viewId: this.ctx.viewId!, query: asRead(query) }
+      router.navigate('documents' + query)
       return
     }
+    if (this.origin) this.origin = { ...this.origin, query: asRead(queryFromState(s)) }
     router.navigate(ctxPath(this.ctx, null) + queryFromState(s), true)
+  }
+
+  /** Hits have a relevance (sort field "score") */
+  hasRelevance(rules = this.effectiveRules()): boolean {
+    return getMoreLike(rules) !== null || rules.some(isTextSearch)
+  }
+
+  /** Documents similar to this one, best first */
+  similar(id: number) {
+    router.navigate('documents' + queryFromState({ rules: moreLikeRules(id), sortField: 'score', sortReverse: true }))
   }
 
   async reload() {

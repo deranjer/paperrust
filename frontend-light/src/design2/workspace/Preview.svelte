@@ -10,14 +10,17 @@
   import { classifyPdfError } from '../lib/pdf-password'
 
   // `password`: the one that opened a protected PDF (bound by the document view, which passes it on to the PDF editor)
-  let { doc, password = $bindable(undefined) }: { doc: Document; password?: string } = $props()
+  // `version`: an older version instead of the current one; `glance`: only a look (hover preview), without controls
+  let { doc, password = $bindable(undefined), version = null, glance = false }: { doc: Document; password?: string; version?: number | null; glance?: boolean } = $props()
+  const src = $derived(api.previewUrl(doc.id, false, version))
   const kind = $derived(renderType(doc.mime_type, !!doc.archived_file_name))
   let Pdf = $state<Component<any> | null>(null)
   let mod: any = $state(null)
   let zoom = $state<string>('page-width')
   let level = $state<string>('1')
   let pages = $state(0)
-  const view = untrack(() => docTabs.view(doc.id))
+  // a glance does not touch the page the tab of the document stands on
+  const view = untrack(() => (glance ? {} : docTabs.view(doc.id))) as { page?: number }
   let page = $state(view.page ?? 1)
   let text = $state<string | null>(null)
   let failed = $state(false)
@@ -56,7 +59,8 @@
       })
   })
   $effect(() => {
-    page = docTabs.view(doc.id).page ?? 1
+    void src
+    page = view.page ?? 1
     pages = 0
     failed = false
     needsPassword = false
@@ -65,7 +69,7 @@
     entry = ''
     text = null
     if (kind === 'text')
-      fetch(api.previewUrl(doc.id), { credentials: 'same-origin' })
+      fetch(src, { credentials: 'same-origin' })
         .then((r) => r.text())
         .then((s) => (text = s))
         .catch(() => (failed = true))
@@ -78,9 +82,11 @@
   {#if kind === 'pdf'}
     {#if Pdf && mod && !failed}
       <pngx-pdf-viewer sh-pdf-viewer="">
-        <Pdf src={api.previewUrl(doc.id)} renderMode={mod.PdfRenderMode.All} zoomScale={zoom} zoom={level} {page} onpagechange={(p: number) => (view.page = page = p)} password={tried} onafterloadcomplete={onPdfLoaded} onloaderror={onPdfError} />
+        <Pdf {src} renderMode={glance ? mod.PdfRenderMode.Single : mod.PdfRenderMode.All} zoomScale={zoom} zoom={level} {page} onpagechange={(p: number) => (view.page = page = p)} password={tried} onafterloadcomplete={onPdfLoaded} onloaderror={onPdfError} />
       </pngx-pdf-viewer>
-      {#if needsPassword}
+      {#if needsPassword && glance}
+        <div class="pw"><Icon name="file-earmark-lock" size="2rem" /><p>{t('m.workspace.password_protected')}</p></div>
+      {:else if needsPassword}
         <form class="pw" onsubmit={submitPassword}>
           <label class="d2-label" for="d2-preview-password">{t('detail.enter_password')}</label>
           <!-- svelte-ignore a11y_autofocus -->
@@ -89,19 +95,19 @@
           <button class="d2-btn primary sm" id="d2-preview-password-open" disabled={!entry}>{t('common.proceed')}</button>
         </form>
       {/if}
-      <div class="ctl" role="toolbar" aria-label={t('common.preview')}>
+      {#if !glance}<div class="ctl" role="toolbar" aria-label={t('common.preview')}>
         {#if pages}<span class="pg">{t('m.workspace.page', { PH: page, PH_1: pages })}</span>{/if}
         <button class="d2-btn ghost sm icon" aria-label={t('common.zoom_out')} title={t('common.zoom_out')} onclick={zoomOut}><Icon name="zoom-out" /></button>
         <button class="d2-btn ghost sm icon" aria-label={t('common.zoom_in')} title={t('common.zoom_in')} onclick={zoomIn}><Icon name="zoom-in" /></button>
         <button class="d2-btn sm" aria-pressed={zoom === 'page-fit'} onclick={() => { zoom = zoom === 'page-fit' ? 'page-width' : 'page-fit'; level = '1' }}>{zoom === 'page-fit' ? t('common.fit_width') : t('common.fit_page')}</button>
-      </div>
+      </div>{/if}
     {:else if failed}
       <div class="d2-empty"><img class="th" src={api.thumbUrl(doc.id)} alt="" /><p>{t('m.workspace.preview_could_not_loaded')}</p></div>
     {:else}
       <div class="d2-empty" aria-busy="true">{t('common.loading')}</div>
     {/if}
   {:else if kind === 'image' || kind === 'tiff'}
-    <div class="img d2-scroll"><img src={api.previewUrl(doc.id)} alt={doc.title} /></div>
+    <div class="img d2-scroll"><img {src} alt={doc.title} /></div>
   {:else if kind === 'text'}
     <pre class="txt d2-scroll">{text ?? ''}</pre>
   {:else}

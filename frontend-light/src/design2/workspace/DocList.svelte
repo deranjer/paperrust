@@ -11,6 +11,9 @@
   import { ui } from '../stores/ui.svelte'
   import { folders } from '../stores/folders.svelte'
   import { endDrag, startDocDrag } from './folder-dnd'
+  import { hoverPreview } from '../stores/hover-preview.svelte'
+  import MarkedTitle from './MarkedTitle.svelte'
+  import SearchMatch from './SearchMatch.svelte'
 
   let listEl: HTMLUListElement
   let sentinel: HTMLLIElement | undefined = $state()
@@ -89,10 +92,10 @@
       <span class="cb" title={t('common.select')}>
         <input type="checkbox" checked={sel} onclick={(e) => e.stopPropagation()} onchange={() => ws.toggle(d.id)} aria-label={t('m.workspace.select', { PH: d.title })} tabindex="-1" />
       </span>
-      <img class="thumb" src={api.thumbUrl(d.id)} alt="" loading="lazy" decoding="async" width="36" height="46" />
+      <img class="thumb" src={api.thumbUrl(d.id)} alt="" loading="lazy" decoding="async" width="36" height="46" {...hoverPreview.on(d)} />
       <div class="txt">
         <div class="t1">
-          <span class="title">{d.title}</span>
+          <span class="title"><MarkedTitle title={d.title} /></span>
           {#if d.notes?.length}<span class="meta-ico" title={t('common.notes')}><Icon name="chat-square-text" /></span>{/if}
         </div>
         <div class="t2">
@@ -100,6 +103,7 @@
           {#if corr(d)}<span class="dot">·</span><span class="ell">{corr(d)}</span>{/if}
           {#if type(d)}<span class="dot">·</span><span class="ell">{type(d)}</span>{/if}
         </div>
+        <SearchMatch doc={d} />
         {#if d.tags?.length}
           <div class="tags">
             {#each d.tags.slice(0, 3) as tid (tid)}

@@ -19,6 +19,10 @@
   import { classicDialogs } from './classic-dialogs.svelte'
   import FolderTree from './FolderTree.svelte'
   import DocTiles from './DocTiles.svelte'
+  import DocTable from './DocTable.svelte'
+  import ColumnsMenu from './ColumnsMenu.svelte'
+  import HoverPreview from './HoverPreview.svelte'
+  import { listMode, type ListMode } from '../stores/listmode.svelte'
   import { folders } from '../stores/folders.svelte'
   import { folderPath, folderRoute } from '../api/folders'
   import { consumerStatus } from '../../stores/uploads.svelte'
@@ -35,9 +39,21 @@
   const inFolders = $derived(ws.ctx.kind === 'folder')
   const crumbs = $derived(inFolders && typeof ws.ctx.folder === 'number' ? folderPath(folders.items, ws.ctx.folder) : [])
   const tiles = $derived(inFolders && folders.view === 'tiles')
+  // table: whole width; beside an open document the compact list takes its place. Not on the phone (too narrow).
+  const table = $derived(!ui.mobile && !tiles && listMode.mode === 'table')
+  function setMode(m: ListMode | 'tiles') {
+    if (inFolders) folders.setView(m === 'tiles' ? 'tiles' : 'list')
+    if (m !== 'tiles' && m !== listMode.mode) listMode.setMode(m)
+    if (m === 'table' && ws.ctx.activeId) ws.show(null)
+  }
+  const MODES = $derived([
+    { m: 'list', icon: 'view-list', label: t('m.folders.view_list'), on: !tiles && !table },
+    !ui.mobile && { m: 'table', icon: 'table', label: t('manage.views.table'), on: table },
+    inFolders && { m: 'tiles', icon: 'grid-3x3-gap', label: t('m.folders.view_tiles'), on: tiles },
+  ].filter(Boolean) as { m: ListMode | 'tiles'; icon: string; label: string; on: boolean }[])
   const showList = $derived(!ui.mobile || !ws.ctx.activeId)
   // tiles, or folder tree and list on a tablet, without an open document: no empty preview pane, the list takes the width
-  const showDetail = $derived(!!ws.ctx.activeId || !(ui.mobile || tiles || (inFolders && ui.narrow)))
+  const showDetail = $derived(!!ws.ctx.activeId || !(ui.mobile || tiles || table || (inFolders && ui.narrow)))
   // tablet: an open document takes the place of the folder tree
   const showTree = $derived(inFolders && showList && !(ui.narrow && !!ws.ctx.activeId))
 
@@ -132,16 +148,18 @@
           <h1>{heading}</h1>
         {/if}
         <span class="d2-muted count" aria-live="polite">{ws.total !== null ? t('common.documents', { PH: ws.total }) : ''}</span>
-        {#if inFolders}
+        {#if table && !showDetail}<ColumnsMenu />{/if}
+        {#if MODES.length > 1}
           <div class="viewmode" role="group" aria-label={t('m.folders.view_mode')}>
-            <button class="d2-btn ghost sm icon" class:on={!tiles} aria-pressed={!tiles} title={t('m.folders.view_list')} aria-label={t('m.folders.view_list')} id="d2-folder-view-list" onclick={() => folders.setView('list')}><Icon name="view-list" /></button>
-            <button class="d2-btn ghost sm icon" class:on={tiles} aria-pressed={tiles} title={t('m.folders.view_tiles')} aria-label={t('m.folders.view_tiles')} id="d2-folder-view-tiles" onclick={() => folders.setView('tiles')}><Icon name="grid-3x3-gap" /></button>
+            {#each MODES as x (x.m)}
+              <button class="d2-btn ghost sm icon" class:on={x.on} aria-pressed={x.on} title={x.label} aria-label={x.label} id="d2-folder-view-{x.m}" onclick={() => setMode(x.m)}><Icon name={x.icon} /></button>
+            {/each}
           </div>
         {/if}
       </header>
       <FilterBar />
       {#if ws.selected.length}<BulkBar />{/if}
-      {#if tiles}<DocTiles />{:else}<DocList />{/if}
+      {#if tiles}<DocTiles />{:else if table && !showDetail}<DocTable />{:else}<DocList />{/if}
     </section>
   {/if}
   {#if showDetail}
@@ -159,6 +177,7 @@
     </div>
   {/if}
 </div>
+<HoverPreview />
 {#if classicDialogs.host}
   {@const Host = classicDialogs.host}
   <Host />
@@ -172,6 +191,9 @@
     min-height: 0;
   }
   .ws.mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ws.wide {
     grid-template-columns: minmax(0, 1fr);
   }
   .ws.folders {
