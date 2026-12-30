@@ -1,6 +1,6 @@
 // UI state of the frame (palette, help, mobile navigation, sidebar rail, theme).
 import { session, SETTINGS_KEYS } from '../../stores/settings.svelte'
-import { clampNavWidth, isRail, readGroupOpen, readNavCollapsed, readNavWidth, writeGroupOpen, writeNavCollapsed, writeNavWidth } from '../lib/navrail'
+import { clampNavWidth, isRail, readGroupOpen, readNavCollapsed, readNavFit, readNavWidth, writeGroupOpen, writeNavCollapsed, writeNavFit, writeNavWidth } from '../lib/navrail'
 import { NAV_GROUPS } from '../lib/nav-sections'
 import { t } from '../../lib/i18n'
 import { applyColors, applyDensity, applyTheme, COLOR_SETS, COLORS_KEY, colorsOf, densityOf, DENSITY_KEY, nextTheme, rememberLook, themeMode, type ColorSet, type Density, type ThemeMode } from '../lib/theme'
@@ -24,8 +24,12 @@ class UiState {
   get rail() {
     return isRail(this.mobile, this.compact, this.navCollapsed, this.compactOpen)
   }
-  /** width of the sidebar in px (stored per browser) */
-  navWidth = $state(readNavWidth())
+  /** width of the sidebar in px, dragged by the user (null = not) or fitted to the labels (both stored per browser) */
+  private navOwn = $state(readNavWidth())
+  private navFit = $state(readNavFit())
+  get navWidth() {
+    return this.navOwn ?? this.navFit
+  }
   /** opened groups of the sidebar by id (stored per browser) */
   openGroups = $state<Record<string, boolean>>(Object.fromEntries(NAV_GROUPS.map((g) => [g.id, readGroupOpen(g.id)])))
   theme = $state<ThemeMode>('auto')
@@ -114,10 +118,16 @@ class UiState {
     writeNavCollapsed(this.navCollapsed)
   }
 
-  /** store = false while dragging */
-  setNavWidth(w: number, store = true) {
-    this.navWidth = clampNavWidth(w)
-    if (store) writeNavWidth(this.navWidth)
+  /** null = fit to the labels again; store = false while dragging */
+  setNavWidth(w: number | null, store = true) {
+    this.navOwn = w === null ? null : clampNavWidth(w)
+    if (store) writeNavWidth(this.navOwn)
+  }
+
+  fitNav(w: number) {
+    if (w === this.navFit) return
+    this.navFit = w
+    writeNavFit(w)
   }
 
   toggleGroup(id: string) {
