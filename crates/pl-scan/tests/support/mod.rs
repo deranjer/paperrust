@@ -78,6 +78,7 @@ async fn create(State(f): S, body: String) -> Response {
     f.duplex.store(body.contains("<scan:Duplex>true</scan:Duplex>"), Ordering::SeqCst);
     f.feeder.store(body.contains("<pwg:InputSource>Feeder</pwg:InputSource>"), Ordering::SeqCst);
     f.not_ready_left.store(f.not_ready_each, Ordering::SeqCst);
+    f.cancelled.store(false, Ordering::SeqCst); // a new job
     let loc = if f.evil_location { "http://198.51.100.7/eSCL/ScanJobs/job1" } else { "/eSCL/ScanJobs/job1" };
     let mut h = HeaderMap::new();
     h.insert(header::LOCATION, loc.parse().unwrap());

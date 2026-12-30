@@ -15,9 +15,12 @@
 //! | `scan.scanners.delete` | DELETE | `/api/x-scan/scanners/{id}/` | Superuser |
 //! | `scan.scanners.capabilities` | GET | `/api/x-scan/scanners/{id}/capabilities/` | `add_document` |
 //! | `scan.discover` | GET | `/api/x-scan/discover/` | Superuser |
+//! | `scan.jobs.list` | GET | `/api/x-scan/jobs/` | `add_document` (own jobs) |
 //! | `scan.jobs.create` | POST | `/api/x-scan/jobs/` | `add_document` |
 //! | `scan.jobs.retrieve` | GET | `/api/x-scan/jobs/{id}/` | own job |
 //! | `scan.jobs.cancel` | POST | `/api/x-scan/jobs/{id}/cancel/` | own job |
+//! | `scan.jobs.add_pages` | POST | `/api/x-scan/jobs/{id}/pages/` | own job |
+//! | `scan.jobs.finish` | POST | `/api/x-scan/jobs/{id}/finish/` | own job |
 //! | `scan.devices.list` | GET | `/api/x-scan/devices/` | Superuser |
 //! | `scan.devices.create` | POST | `/api/x-scan/devices/` | Superuser |
 //! | `scan.devices.revoke` | POST | `/api/x-scan/devices/{id}/revoke/` | Superuser |
@@ -73,9 +76,18 @@ pub fn routes() -> Vec<ApiRoute> {
             drf_view(get(api::scanners_capabilities), ALLOW_GET),
         ),
         ApiRoute::new("scan.discover", Method::GET, "/api/x-scan/discover/", SRC, drf_view(get(api::discover), ALLOW_GET)),
-        ApiRoute::new("scan.jobs.create", Method::POST, "/api/x-scan/jobs/", SRC, drf_view(post(api::jobs_create), ALLOW_POST)),
+        ApiRoute::new("scan.jobs.list", Method::GET, "/api/x-scan/jobs/", SRC, drf_view(get(api::jobs_list), ALLOW_LIST)),
+        ApiRoute::new("scan.jobs.create", Method::POST, "/api/x-scan/jobs/", SRC, drf_view(post(api::jobs_create), ALLOW_LIST)),
         ApiRoute::new("scan.jobs.retrieve", Method::GET, "/api/x-scan/jobs/{id}/", SRC, drf_view(get(api::jobs_retrieve), ALLOW_GET)),
         ApiRoute::new("scan.jobs.cancel", Method::POST, "/api/x-scan/jobs/{id}/cancel/", SRC, drf_view(post(api::jobs_cancel), ALLOW_POST)),
+        ApiRoute::new(
+            "scan.jobs.add_pages",
+            Method::POST,
+            "/api/x-scan/jobs/{id}/pages/",
+            SRC,
+            drf_view(post(api::jobs_add_pages), ALLOW_POST),
+        ),
+        ApiRoute::new("scan.jobs.finish", Method::POST, "/api/x-scan/jobs/{id}/finish/", SRC, drf_view(post(api::jobs_finish), ALLOW_POST)),
         ApiRoute::new("scan.devices.list", Method::GET, "/api/x-scan/devices/", SRC, drf_view(get(api::devices_list), ALLOW_LIST)),
         ApiRoute::new("scan.devices.create", Method::POST, "/api/x-scan/devices/", SRC, drf_view(post(api::devices_create), ALLOW_LIST)),
         ApiRoute::new(

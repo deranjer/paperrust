@@ -63,6 +63,7 @@ async fn run_job_limited(
             intake: cap.clone(),
             limits,
             handover: HandoverPolicy::default(),
+            hold: None,
         })
         .unwrap();
     let view = wait(&job).await;
@@ -176,6 +177,7 @@ async fn cancel_while_scanning() {
             intake: cap.clone(),
             limits: Limits::default(),
             handover: HandoverPolicy::default(),
+            hold: None,
         })
         .unwrap();
     // second job on the same scanner: busy (without a request to the device)
@@ -189,6 +191,7 @@ async fn cancel_while_scanning() {
         intake: cap.clone(),
         limits: Limits::default(),
         handover: HandoverPolicy::default(),
+        hold: None,
     });
     assert!(matches!(second, Err(ScanError::Busy)));
     tokio::time::sleep(Duration::from_millis(300)).await;
@@ -277,6 +280,7 @@ async fn cancel_after_last_page_discards_the_scan() {
             intake: cap.clone(),
             limits: Limits::default(),
             handover: HandoverPolicy::default(),
+            hold: None,
         })
         .unwrap();
     // both pages are in; the final NextDocument (404) is delayed by the device
@@ -334,6 +338,7 @@ async fn cancel_during_handover_is_refused() {
             intake: gate.clone(),
             limits: Limits::default(),
             handover: HandoverPolicy::default(),
+            hold: None,
         })
         .unwrap();
     tokio::time::timeout(Duration::from_secs(10), gate.entered.notified()).await.expect("hand-over started");
@@ -414,6 +419,7 @@ async fn shared_memory_budget() {
         intake: cap.clone(),
         limits,
         handover: HandoverPolicy::default(),
+        hold: None,
     };
     let a = reg.start(spec(1, client_a)).unwrap();
     for _ in 0..200 {
@@ -484,6 +490,7 @@ async fn run_with_intake(intake: Arc<Flaky>) -> (pl_scan::job::JobView, tempfile
             intake,
             limits: Limits::default(),
             handover: HandoverPolicy { attempts: 3, delay: Duration::from_millis(20) },
+            hold: None,
         })
         .unwrap();
     (wait(&job).await, scratch)
@@ -525,4 +532,201 @@ async fn failed_handover_keeps_the_file_unless_certainly_not_queued() {
     assert_eq!(intake.attempts.lock().unwrap().len(), 1);
     assert_eq!(view.task_id, intake.attempts.lock().unwrap()[0].map(|i| i.to_string()));
     assert_eq!(scratch_entries(&t), 1, "the file belongs to the queued task");
+}
+
+// ------------------------------------------------------------------ several scans, one document
+
+struct Held {
+    fake: Arc<Fake>,
+    cap: Arc<Captured>,
+    reg: Registry,
+    job: Arc<pl_scan::job::ScanJob>,
+    client: Client,
+    settings: ScanSettings,
+    scratch: tempfile::TempDir,
+}
+
+impl Held {
+    fn spec(&self, user_id: i64) -> JobSpec {
+        JobSpec {
+            scanner_id: 1,
+            client: self.client.clone(),
+            settings: self.settings.clone(),
+            user_id,
+            title: None,
+            scratch: self.scratch.path().to_path_buf(),
+            intake: self.cap.clone(),
+            limits: Limits::default(),
+            handover: HandoverPolicy::default(),
+            hold: None,
+        }
+    }
+    fn docs(&self) -> usize {
+        self.cap.docs.lock().unwrap().len()
+    }
+    async fn budget_released(&self) {
+        for _ in 0..200 {
+            if self.reg.budget().used() == 0 {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        panic!("still charged: {}", self.reg.budget().used());
+    }
+}
+
+/// Start a job that holds its pages and wait for the end of its first scan.
+async fn hold_job(f: Fake, source: Source, limits: Limits, idle: Duration) -> Held {
+    let (fake, client) = start_fake(f).await;
+    let caps = client.capabilities().await.unwrap();
+    let settings = ScanSettings::resolve(&caps, source, None, Some(100)).unwrap();
+    let cap = Arc::new(Captured::default());
+    let scratch = tempfile::tempdir().unwrap();
+    let reg = Registry::default();
+    let job = reg
+        .start(JobSpec {
+            scanner_id: 1,
+            client: client.clone(),
+            settings: settings.clone(),
+            user_id: 42,
+            title: Some("Letter".into()),
+            scratch: scratch.path().to_path_buf(),
+            intake: cap.clone(),
+            limits,
+            handover: HandoverPolicy::default(),
+            hold: Some(idle),
+        })
+        .unwrap();
+    wait(&job).await;
+    Held { fake, cap, reg, job, client, settings, scratch }
+}
+
+const LONG: Duration = Duration::from_secs(600);
+
+/// Front and back from the glass → one document with both pages in scan order.
+#[tokio::test]
+async fn flatbed_pages_become_one_document() {
+    let h = hold_job(Fake::default(), Source::Flatbed, Limits::default(), LONG).await;
+    let v = h.job.view();
+    assert_eq!((v.state, v.pages, v.hold), (JobState::Waiting, 1, true), "{v:?}");
+    assert_eq!(h.docs(), 0, "nothing handed over yet");
+    assert!(h.fake.cancelled.load(Ordering::SeqCst), "job closed on the device");
+    for n in 2..=3 {
+        h.reg.add_pages(&h.job).unwrap();
+        let v = wait(&h.job).await;
+        assert_eq!((v.state, v.pages), (JobState::Waiting, n), "{v:?}");
+    }
+    assert_eq!(h.reg.open_jobs(42).len(), 1);
+    assert!(h.reg.open_jobs(7).is_empty(), "only own jobs");
+    h.job.finish_pages().unwrap();
+    assert!(matches!(h.job.finish_pages(), Err(ScanError::NotWaiting)), "only once");
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages), (JobState::Done, 3), "{v:?}");
+    {
+        let docs = h.cap.docs.lock().unwrap();
+        assert_eq!(docs.len(), 1);
+        assert_eq!((docs[0].0.owner_id, docs[0].0.title.as_deref()), (42, Some("Letter")));
+        let widths = pdf_pages(&docs[0].1);
+        assert_eq!(widths.len(), 3);
+        assert!(widths[0] < widths[1] && widths[1] < widths[2], "{widths:?}");
+    }
+    assert!(h.reg.open_jobs(42).is_empty());
+    assert!(matches!(h.reg.add_pages(&h.job), Err(ScanError::NotWaiting)));
+    h.budget_released().await;
+}
+
+/// A failed or cancelled additional scan costs only its own pages.
+#[tokio::test]
+async fn failed_extra_scan_keeps_the_pages() {
+    // the feeder has two sheets: the second scan finds it empty (no page → protocol error)
+    let h = hold_job(Fake { sheets: 2, not_ready_each: 1, ..Default::default() }, Source::Adf, Limits::default(), LONG).await;
+    assert_eq!(h.job.view().pages, 2);
+    let used = h.reg.budget().used();
+    h.reg.add_pages(&h.job).unwrap();
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages), (JobState::Waiting, 2), "{v:?}");
+    assert!(v.error.is_some());
+    assert_eq!(h.reg.budget().used(), used);
+    // cancel while an additional scan runs: that scan only
+    h.fake.delivered.store(0, Ordering::SeqCst);
+    h.reg.add_pages(&h.job).unwrap();
+    assert!(h.job.view().error.is_none(), "old error gone");
+    assert!(h.job.cancel());
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages), (JobState::Waiting, 2), "{v:?}");
+    assert_eq!(v.error.as_ref().map(|e| e.code), Some("cancelled"));
+    assert_eq!(h.reg.budget().used(), used, "pages of the cancelled scan are not charged");
+    // the earlier cancel does not leak into the next steps
+    h.fake.delivered.store(0, Ordering::SeqCst);
+    h.reg.add_pages(&h.job).unwrap();
+    assert_eq!(wait(&h.job).await.pages, 4);
+    h.job.finish_pages().unwrap();
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages), (JobState::Done, 4), "{v:?}");
+    assert!(v.error.is_none());
+    assert_eq!(pdf_pages(&h.cap.docs.lock().unwrap()[0].1).len(), 4);
+}
+
+/// Cancelling a waiting job discards everything; a first scan that fails ends the job as before.
+#[tokio::test]
+async fn cancel_while_waiting_discards_all_pages() {
+    let h = hold_job(Fake::default(), Source::Flatbed, Limits::default(), LONG).await;
+    assert!(h.job.cancel());
+    assert_eq!(h.job.view().state, JobState::Cancelled);
+    assert!(!h.job.cancel(), "already over");
+    assert!(matches!(h.job.finish_pages(), Err(ScanError::NotWaiting)));
+    h.budget_released().await;
+    assert_eq!((h.docs(), scratch_entries(&h.scratch)), (0, 0));
+    let h = hold_job(Fake { adf_empty: true, ..Default::default() }, Source::Adf, Limits::default(), LONG).await;
+    let v = h.job.view();
+    assert_eq!((v.state, v.error.map(|e| e.code)), (JobState::Failed, Some("adf_empty")));
+}
+
+/// Nobody finishes the job: the pages are handed over as they are.
+#[tokio::test]
+async fn forgotten_pages_are_handed_over() {
+    let h = hold_job(Fake::default(), Source::Flatbed, Limits::default(), Duration::from_millis(300)).await;
+    for _ in 0..200 {
+        if h.job.view().state == JobState::Done {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    assert_eq!(h.job.view().state, JobState::Done);
+    assert_eq!(h.docs(), 1);
+}
+
+/// The limits count all pages of the job; the message names the whole limit.
+#[tokio::test]
+async fn limits_apply_to_all_scans_together() {
+    let h = hold_job(Fake::default(), Source::Flatbed, Limits { max_pages: 2, ..Limits::default() }, LONG).await;
+    h.reg.add_pages(&h.job).unwrap();
+    assert_eq!(wait(&h.job).await.pages, 2);
+    h.reg.add_pages(&h.job).unwrap();
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages), (JobState::Waiting, 2), "{v:?}");
+    let e = v.error.unwrap();
+    assert_eq!(e.code, "too_many_pages");
+    assert!(e.message.contains("more than 2 pages"), "{}", e.message);
+    // bytes: room for one page and a bit
+    let limits = Limits { max_job_bytes: support::page_jpeg(0).len() as u64 + 100, ..Limits::default() };
+    let h = hold_job(Fake::default(), Source::Flatbed, limits, LONG).await;
+    h.reg.add_pages(&h.job).unwrap();
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages, v.error.map(|e| e.code)), (JobState::Waiting, 1, Some("job_too_large")));
+}
+
+/// A waiting job does not block the scanner; while somebody else scans, adding is refused.
+#[tokio::test]
+async fn waiting_job_leaves_the_scanner_free() {
+    let h = hold_job(Fake { done_delay_ms: 600, sheets: 1, ..Default::default() }, Source::Adf, Limits::default(), LONG).await;
+    h.fake.delivered.store(0, Ordering::SeqCst);
+    let other = h.reg.start(h.spec(7)).unwrap();
+    assert!(matches!(h.reg.add_pages(&h.job), Err(ScanError::Busy)));
+    assert_eq!(h.job.view().state, JobState::Waiting);
+    assert_eq!(wait(&other).await.state, JobState::Done);
+    h.fake.delivered.store(0, Ordering::SeqCst);
+    h.reg.add_pages(&h.job).unwrap();
+    assert!(matches!(h.reg.start(h.spec(7)), Err(ScanError::Busy)));
+    assert_eq!(wait(&h.job).await.pages, 2);
 }

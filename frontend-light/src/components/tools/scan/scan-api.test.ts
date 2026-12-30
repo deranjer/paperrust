@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../../../api/v1'
 import en from '../../../../i18n/en-US.json'
-import { choices, defaultResolution, effectiveSource, ERROR_KEYS, errorCode, fieldMessage, formatFingerprint, isFinished, smtpHost, usesHttps, type Capabilities } from './scan-api'
+import { choices, collectByDefault, defaultResolution, effectiveSource, ERROR_KEYS, errorCode, fieldMessage, formatFingerprint, isFinished, smtpHost, usesHttps, type Capabilities } from './scan-api'
 
 const caps: Capabilities = {
   scanner: 1,
@@ -48,6 +48,10 @@ describe('scan helpers', () => {
     expect(effectiveSource('adf', false)).toBe('adf')
   })
 
+  it('collects pages by default only from the glass', () => {
+    expect((['flatbed', 'adf', 'adf_duplex'] as const).map(collectByDefault)).toEqual([true, false, false])
+  })
+
   it('picks a default resolution', () => {
     expect(defaultResolution([75, 150, 300, 600])).toBe(300)
     expect(defaultResolution([100, 200, 600])).toBe(200)
@@ -60,11 +64,11 @@ describe('scan helpers', () => {
     expect(errorCode({ code: 'jam', message: 'paper jam' })).toBe('jam')
     expect(errorCode(new Error('x'))).toBe('protocol')
     expect(fieldMessage(new ApiError(400, '/x', { url: ['No eSCL scanner found.'] }))).toBe('No eSCL scanner found.')
-    expect(isFinished('done') && isFinished('failed') && isFinished('cancelled') && !isFinished('scanning')).toBe(true)
+    expect(isFinished('done') && isFinished('failed') && isFinished('cancelled') && !isFinished('scanning') && !isFinished('waiting')).toBe(true)
   })
 
   it('maps every server error code (ScanError::code) to an existing text', () => {
-    const codes = ['unreachable', 'busy', 'adf_empty', 'jam', 'cancelled', 'unsupported', 'protocol', 'too_large', 'too_many_pages', 'job_too_large', 'pdf', 'intake']
+    const codes = ['unreachable', 'busy', 'adf_empty', 'jam', 'cancelled', 'unsupported', 'protocol', 'too_large', 'too_many_pages', 'job_too_large', 'pdf', 'intake', 'job_unknown']
     const catalog = en as Record<string, string>
     for (const c of codes) {
       expect(ERROR_KEYS[c], c).toBeDefined()

@@ -3,7 +3,7 @@
 //! Permissions (server-side, pl-authz):
 //! * Scanning and scanner list/capabilities: `documents.add_document` (like uploading).
 //! * Manage scanners, search the network, manage devices/tokens: active superusers.
-//! * View/cancel a job: only whoever started it (or a superuser).
+//! * View/cancel a job, add pages to it, finish it: only whoever started it (or a superuser).
 //!
 //! Only stored scanners can be used: users do not supply addresses, so that the
 //! server cannot be made to connect to arbitrary addresses (SSRF).
@@ -52,7 +52,7 @@ fn ok(ctx: &RequestContext, v: Value) -> Response {
 
 fn scan_error(e: crate::escl::ScanError) -> ApiError {
     let status = match e {
-        crate::escl::ScanError::Busy => StatusCode::CONFLICT,
+        crate::escl::ScanError::Busy | crate::escl::ScanError::NotWaiting => StatusCode::CONFLICT,
         crate::escl::ScanError::Unsupported(_) => StatusCode::BAD_REQUEST,
         // the server itself has no room for another scan right now (PR-341)
         crate::escl::ScanError::MemoryBudget(_) => StatusCode::SERVICE_UNAVAILABLE,
@@ -271,7 +271,18 @@ pub async fn discover(State(state): State<AppState>, ctx: RequestContext, auth: 
 
 // --------------------------------------------------------------------------------- Jobs
 
-/// POST /api/x-scan/jobs/ `{"scanner", "source", "duplex"?, "resolution"?, "color_mode"?, "title"?}`
+/// GET /api/x-scan/jobs/ – own jobs that are not over (scanning, waiting for pages, processing), so
+/// that the page can pick them up again after a reload.
+pub async fn jobs_list(ctx: RequestContext, auth: AuthUser) -> Result<Response, ApiError> {
+    let u = require_add(&auth)?;
+    let results = job::registry().open_jobs(u.id);
+    Ok(ok(&ctx, json!({"count": results.len(), "results": results})))
+}
+
+/// POST /api/x-scan/jobs/ `{"scanner", "source", "duplex"?, "resolution"?, "color_mode"?, "title"?, "hold"?}`
+///
+/// `hold: true`: keep the pages after the scan and wait for more ([`jobs_add_pages`]) or for
+/// [`jobs_finish`].
 pub async fn jobs_create(State(state): State<AppState>, ctx: RequestContext, auth: AuthUser, body: Bytes) -> Result<Response, ApiError> {
     let u = require_add(&auth)?.clone();
     let v = json_body(&body)?;
@@ -304,6 +315,11 @@ pub async fn jobs_create(State(state): State<AppState>, ctx: RequestContext, aut
         ),
     };
     let title = name_field(&v, "title", false)?;
+    let hold = match v.get("hold") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return Err(ApiError::validation(json!({"hold": ["Must be a valid boolean."]}))),
+    };
     let Some(s) = store::get_scanner(state.db(), scanner_id).await.map_err(db_err)? else {
         return Err(ApiError::validation(json!({"scanner": ["Unknown scanner."]})));
     };
@@ -324,6 +340,7 @@ pub async fn jobs_create(State(state): State<AppState>, ctx: RequestContext, aut
         intake,
         limits: job::Limits::from_env(),
         handover: job::HandoverPolicy::default(),
+        hold: hold.then_some(job::HOLD_IDLE),
     };
     let job = job::registry().start(spec).map_err(scan_error)?;
     tracing::info!(target: "paperrust.scan", user = u.id, scanner = scanner_id, source = source.as_str(), "scan started");
@@ -362,6 +379,21 @@ pub async fn jobs_cancel(ctx: RequestContext, auth: AuthUser, Path(id): Path<Str
     let j = own_job(&auth, &id)?;
     let requested = j.cancel();
     Ok(ok(&ctx, json!({"cancel_requested": requested, "job": j.view()})))
+}
+
+/// POST /api/x-scan/jobs/{id}/pages/ – scan again with the same settings and append the pages to a
+/// waiting job.
+pub async fn jobs_add_pages(ctx: RequestContext, auth: AuthUser, Path(id): Path<String>) -> Result<Response, ApiError> {
+    let j = own_job(&auth, &id)?;
+    job::registry().add_pages(&j).map_err(scan_error)?;
+    Ok(ok(&ctx, json!(j.view())))
+}
+
+/// POST /api/x-scan/jobs/{id}/finish/ – no more pages: one PDF from the pages of a waiting job.
+pub async fn jobs_finish(ctx: RequestContext, auth: AuthUser, Path(id): Path<String>) -> Result<Response, ApiError> {
+    let j = own_job(&auth, &id)?;
+    j.finish_pages().map_err(scan_error)?;
+    Ok(ok(&ctx, json!(j.view())))
 }
 
 // --------------------------------------------------------------------------------- Devices
@@ -449,6 +481,7 @@ mod tests {
     #[tokio::test]
     async fn new_scan_errors_and_unconfirmed_https() {
         assert_eq!(scan_error(crate::escl::ScanError::MemoryBudget(1)).into_response().status(), StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(scan_error(crate::escl::ScanError::NotWaiting).into_response().status(), StatusCode::CONFLICT);
         assert_eq!(scan_error(crate::escl::ScanError::CertificateChanged).into_response().status(), StatusCode::BAD_GATEWAY);
         let scanner = |url: &str, fp: Option<&str>| store::Scanner {
             id: 1,

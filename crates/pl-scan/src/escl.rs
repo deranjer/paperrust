@@ -74,6 +74,9 @@ pub enum ScanError {
     /// The memory budget shared by all running scan jobs is used up (limit in bytes in the field).
     #[error("the server is busy with other scans (shared memory budget of {} MiB); nothing was imported", mib(*.0))]
     MemoryBudget(u64),
+    /// Adding pages or finishing was asked for a job that is not waiting for it.
+    #[error("this scan is not waiting for more pages")]
+    NotWaiting,
 }
 
 /// Bytes → MiB for messages (at least 1, so that tiny test limits do not read as "0 MiB").
@@ -100,6 +103,7 @@ impl ScanError {
             ScanError::CertificateChanged => "certificate_changed",
             ScanError::CertificateUnconfirmed => "certificate_unconfirmed",
             ScanError::MemoryBudget(_) => "server_busy",
+            ScanError::NotWaiting => "not_waiting",
         }
     }
 }

@@ -45,6 +45,24 @@ see only the name, not the address.
 3. Click **Scan**. PaperRust fetches page after page until the feeder is empty, turns them into
    **one PDF** and hands it over for processing.
 
+#### Both sides or several pages on the flatbed
+
+A flatbed scans one side at a time. With **Several pages into one document** (on by default for the
+flatbed, off for the feeder) PaperRust keeps the pages until you are done:
+
+1. Scan the first page.
+2. Turn the page over or put the next one on the glass and click **Add another page**. Repeat this
+   for as many pages as you like. The settings stay the same.
+3. Click **Finish**. The pages become **one PDF**, in the order you scanned them.
+
+- If an additional page fails or you cancel it, the pages scanned before are kept.
+- **Discard** throws all pages of this scan away.
+- You can close the page in between: the next time you open **Scan**, your pages are still there. If
+  you do nothing for 30 minutes, PaperRust saves the pages it has as a document.
+- The pages are only in the server's memory until you finish. If PaperRust is restarted before that,
+  they have to be scanned again.
+- For a single page, turn the switch off and it is saved right away.
+
 The document **belongs to the user who pressed the button**, as with an upload in the web UI.
 Workflows with the trigger "document added" and the source **Web UI** apply.
 
@@ -53,7 +71,7 @@ Workflows with the trigger "document added" and the source **Web UI** apply.
 | Scanner cannot be reached | Is the printer on? In the same network? Address still right? |
 | Scanner is busy | Something is running on the printer. Wait a moment. |
 | Feeder is empty | Put paper in the feeder or choose "flatbed". |
-| Paper jam | Clear the jam on the device and scan again. Nothing was saved. |
+| Paper jam | Clear the jam on the device and scan again. Nothing was saved; pages you had already collected are kept. |
 
 ## Way 2: scan to email from the printer (device email)
 

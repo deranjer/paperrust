@@ -6,7 +6,7 @@ import { ApiError } from '../../../api/v1'
 
 export type SourceId = 'flatbed' | 'adf' | 'adf_duplex'
 export type ColorId = 'color' | 'grayscale' | 'bw'
-export type JobStateId = 'scanning' | 'processing' | 'done' | 'failed' | 'cancelled'
+export type JobStateId = 'scanning' | 'waiting' | 'processing' | 'done' | 'failed' | 'cancelled'
 
 export interface Scanner {
   id: number
@@ -41,6 +41,8 @@ export interface ScanJob {
   source: SourceId
   state: JobStateId
   pages: number
+  /** collects several scans into one document; 'waiting' = pages are held until more are added or it is finished */
+  hold: boolean
   error: { code: string; message: string } | null
   task_id: string | null
   created: string
@@ -105,10 +107,18 @@ export interface ScanRequest {
   resolution?: number
   color_mode?: ColorId
   title?: string
+  /** keep the pages and wait for more (addPages, finishJob) instead of saving right after the scan */
+  hold?: boolean
 }
 export const startScan = (req: ScanRequest) => api.request<ScanJob>('POST', `${BASE}/jobs/`, req)
+/** Own jobs that are not over, oldest first (picked up again after a reload). */
+export const listJobs = () => api.get<List<ScanJob>>(`${BASE}/jobs/`).then((r) => r.results)
 export const getJob = (id: string) => api.get<ScanJob>(`${BASE}/jobs/${id}/`)
 export const cancelJob = (id: string) => api.request<{ cancel_requested: boolean; job: ScanJob }>('POST', `${BASE}/jobs/${id}/cancel/`)
+/** Scan again with the same settings and append the pages to a waiting job. */
+export const addPages = (id: string) => api.request<ScanJob>('POST', `${BASE}/jobs/${id}/pages/`)
+/** No more pages: one document from the pages of a waiting job. */
+export const finishJob = (id: string) => api.request<ScanJob>('POST', `${BASE}/jobs/${id}/finish/`)
 
 export const listDevices = () => api.get<List<Device> & { smtp: SmtpInfo }>(`${BASE}/devices/`)
 export const createDevice = (name: string, owner: number, allowed_ips: string) => api.request<Device>('POST', `${BASE}/devices/`, { name, owner, allowed_ips })
@@ -132,6 +142,7 @@ export const ERROR_KEYS: Record<string, string> = {
   server_busy: 'scan.error_server_busy',
   certificate_changed: 'scan.error_certificate_changed',
   certificate_unconfirmed: 'scan.error_certificate_unconfirmed',
+  job_unknown: 'scan.error_job_unknown',
 }
 
 /** Does the scanner use https (only then a certificate is bound to it)? */
@@ -205,6 +216,9 @@ export function defaultResolution(list: number[]): number | undefined {
   const lower = list.filter((r) => r < 300)
   return lower.length ? lower[lower.length - 1] : list[0]
 }
+
+/** Collect several pages by default? The glass takes one side at a time, the feeder the whole stack. */
+export const collectByDefault = (s: SourceId) => s === 'flatbed'
 
 export const isFinished = (s: JobStateId) => s === 'done' || s === 'failed' || s === 'cancelled'
 

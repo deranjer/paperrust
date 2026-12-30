@@ -4,7 +4,7 @@
 //! 1. `ScannerStatus` (if present): not `Idle` → busy; on feed empty/jam → error.
 //! 2. `POST ScanJobs` → job URL (`503` busy, `409` on feed = empty).
 //! 3. `NextDocument` repeated: `200` = page, `503` = wait, `404` = done. Flatbed:
-//!    done after the first page (like sane-airscan). Other responses → read the status
+//!    done after the first page, then `DELETE` on the job (like sane-airscan). Other responses → read the status
 //!    (jam / aborted by the device) → error.
 //! 4. Cancel by the user: checked before every request → `DELETE` on the job.
 //! 5. Limits ([`Limits`]): more than `max_pages` physical pages (a multi-page PDF in one answer
@@ -20,6 +20,15 @@
 //! itself is the commit point (a cancel after it is refused, see [`ScanJob::cancel`]). A failed
 //! hand-over is repeated with the same task id ([`HandoverPolicy`], `intake::hand_over`): the
 //! finished PDF is only removed when the queue certainly does not have the task.
+//!
+//! Several scans, one document ([`JobSpec::hold`]): the job does not hand its pages over after the
+//! scan but keeps them and waits ([`JobState::Waiting`]) – flatbed-only devices deliver one side at
+//! a time. [`Registry::add_pages`] scans again with the same settings and appends, [`ScanJob::finish_pages`]
+//! continues with the PDF. A failed or cancelled additional scan only costs its own pages; the job
+//! waits again and shows the error. The limits apply to all pages of the job together. Without any
+//! action for the hold time the pages are handed over as they are, so that nothing scanned is lost.
+//! A waiting job does not block its scanner for others.
+//!
 //! Jobs live only in memory of the process that started them (removed one hour after the end);
 //! per scanner at most one runs (also only per process, see the contract "Known differences").
 
@@ -30,7 +39,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 use url::Url;
 use uuid::Uuid;
 
@@ -63,6 +72,8 @@ pub const MEMORY_FACTOR: u64 = 2;
 /// A new job is only admitted while at least this much of the shared budget is free (room for
 /// a typical page and its copy); less on installations with a smaller budget.
 const ADMISSION_MIN_BYTES: u64 = 64 * 1024 * 1024;
+/// How long a job waits for more pages before it is finished with the pages it has.
+pub const HOLD_IDLE: Duration = Duration::from_secs(30 * 60);
 
 /// Limits of one scan job.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -211,6 +222,11 @@ impl Reservation {
 
     pub fn budget(&self) -> &MemoryBudget {
         &self.budget
+    }
+
+    /// Take over what `other` has charged (same budget).
+    fn absorb(&mut self, mut other: Reservation) {
+        self.bytes = self.bytes.saturating_add(std::mem::take(&mut other.bytes));
     }
 }
 
@@ -362,6 +378,9 @@ pub async fn run_scan_budgeted(
                 pages.push(p);
                 progress.page(page_count);
                 if settings.source == Source::Flatbed {
+                    // Close the job on the device (like sane-airscan): some keep it open until the
+                    // end of the pages was asked for and answer the next scan with "busy".
+                    client.cancel(&job).await;
                     break;
                 }
             }
@@ -426,6 +445,8 @@ pub async fn run_scan_budgeted(
 #[serde(rename_all = "snake_case")]
 pub enum JobState {
     Scanning,
+    /// Pages are held; waiting for more pages, finish or cancel ([`JobSpec::hold`]).
+    Waiting,
     Processing,
     Done,
     Failed,
@@ -446,6 +467,9 @@ pub struct JobView {
     pub source: &'static str,
     pub state: JobState,
     pub pages: usize,
+    /// The job collects several scans into one document ([`JobSpec::hold`]).
+    pub hold: bool,
+    /// Why the job failed; in `waiting`: why the last additional scan brought no pages.
     pub error: Option<JobError>,
     /// Task of the pipeline (`/api/tasks/?task_id=…`)
     pub task_id: Option<String>,
@@ -460,9 +484,39 @@ pub struct ScanJob {
     /// cancel is refused, because the document may already be queued.
     committed: AtomicBool,
     finished: Mutex<Option<Instant>>,
+    /// Wakes the waiting task after a state change; the state itself says what to do.
+    wake: Notify,
+}
+
+/// What a waiting job does next.
+enum Step {
+    Scan,
+    Finish,
+    Discard,
+}
+
+/// Outcome of one scan of a job that holds its pages.
+enum Settled {
+    /// The new pages belong to the job, it waits.
+    Kept,
+    /// The new pages do not count, the job waits with the pages it had before.
+    Dropped,
+    /// There are no earlier pages: the job is over.
+    Over(ScanError),
+}
+
+fn job_error(e: &ScanError) -> JobError {
+    JobError { code: e.code(), message: e.to_string() }
 }
 
 impl ScanJob {
+    fn lock_view(&self) -> std::sync::MutexGuard<'_, JobView> {
+        match self.view.lock() {
+            Ok(v) => v,
+            Err(p) => p.into_inner(),
+        }
+    }
+
     pub fn view(&self) -> JobView {
         match self.view.lock() {
             Ok(v) => v.clone(),
@@ -480,30 +534,106 @@ impl ScanJob {
     fn finish(&self, state: JobState, error: Option<ScanError>) {
         self.update(|v| {
             v.state = state;
-            v.error = error.map(|e| JobError { code: e.code(), message: e.to_string() });
+            v.error = error.as_ref().map(job_error);
         });
+        self.mark_finished();
+    }
+
+    fn mark_finished(&self) {
         if let Ok(mut f) = self.finished.lock() {
             *f = Some(Instant::now());
         }
     }
 
+    /// Scanning or building the document. A waiting job is not running: the scanner is free.
     pub fn is_running(&self) -> bool {
         matches!(self.view().state, JobState::Scanning | JobState::Processing)
     }
 
-    /// Request cancellation. `false` if the job has already ended or is being handed over to
-    /// the pipeline (then the document will be imported). Decided under the `view` lock, like
-    /// [`ScanJob::commit`], so a confirmed cancel never ends with an imported document.
+    /// Not over yet (running or waiting for more pages).
+    pub fn is_open(&self) -> bool {
+        self.is_running() || self.view().state == JobState::Waiting
+    }
+
+    /// Request cancellation. A waiting job is discarded with all its pages; while additional pages
+    /// are being scanned only that scan is cancelled and the earlier pages stay. `false` if the job
+    /// has already ended or is being handed over to the pipeline (then the document will be
+    /// imported). Decided under the `view` lock, like [`ScanJob::commit`], so a confirmed cancel
+    /// never ends with an imported document.
     pub fn cancel(&self) -> bool {
-        let guard = match self.view.lock() {
-            Ok(v) => v,
-            Err(p) => p.into_inner(),
-        };
+        let mut guard = self.lock_view();
+        if guard.state == JobState::Waiting {
+            guard.state = JobState::Cancelled;
+            guard.error = Some(job_error(&ScanError::Cancelled));
+            self.mark_finished();
+            self.wake.notify_one();
+            return true;
+        }
         if !matches!(guard.state, JobState::Scanning | JobState::Processing) || self.committed.load(Ordering::SeqCst) {
             return false;
         }
         let _ = self.cancel.send(true);
         true
+    }
+
+    /// No more pages: build the document from the held ones.
+    pub fn finish_pages(&self) -> Result<(), ScanError> {
+        self.leave_waiting(JobState::Processing)
+    }
+
+    /// `Waiting` → `next`, decided under the `view` lock (two requests cannot both win).
+    fn leave_waiting(&self, next: JobState) -> Result<(), ScanError> {
+        let mut v = self.lock_view();
+        if v.state != JobState::Waiting {
+            return Err(ScanError::NotWaiting);
+        }
+        v.state = next;
+        v.error = None;
+        self.wake.notify_one();
+        Ok(())
+    }
+
+    /// End of one scan of a job that holds its pages; `before` = pages from earlier scans. Decided
+    /// under the `view` lock like [`ScanJob::cancel`]: a confirmed cancel never keeps the new pages.
+    fn settle(&self, before: usize, error: Option<ScanError>) -> Settled {
+        let mut v = self.lock_view();
+        let error = error.or_else(|| self.cancel_requested().then_some(ScanError::Cancelled));
+        // the cancel (if any) belonged to this scan only
+        self.cancel.send_replace(false);
+        match error {
+            Some(e) if before == 0 => Settled::Over(e),
+            Some(e) => {
+                v.state = JobState::Waiting;
+                v.pages = before;
+                v.error = Some(job_error(&e));
+                Settled::Dropped
+            }
+            None => {
+                v.state = JobState::Waiting;
+                Settled::Kept
+            }
+        }
+    }
+
+    /// Wait until the job leaves `Waiting`; after `idle` it is finished with the pages it has.
+    async fn next_step(&self, idle: Duration) -> Step {
+        let deadline = tokio::time::sleep(idle);
+        tokio::pin!(deadline);
+        loop {
+            match self.view().state {
+                JobState::Waiting => {}
+                JobState::Scanning => return Step::Scan,
+                JobState::Processing => return Step::Finish,
+                JobState::Done | JobState::Failed | JobState::Cancelled => return Step::Discard,
+            }
+            tokio::select! {
+                () = self.wake.notified() => {}
+                () = &mut deadline => {
+                    // an error only means that somebody else was faster; the state is read again
+                    let _ = self.finish_pages();
+                }
+            }
+        }
     }
 
     fn cancel_requested(&self) -> bool {
@@ -538,6 +668,10 @@ pub struct JobSpec {
     pub limits: Limits,
     /// Retries of the hand-over to the pipeline ([`HandoverPolicy::default`] in production).
     pub handover: HandoverPolicy,
+    /// `Some(idle)`: keep the pages after the scan and wait for more pages or
+    /// [`ScanJob::finish_pages`], at most `idle` ([`HOLD_IDLE`] in production) after each scan.
+    /// `None`: hand the document over right after the scan.
+    pub hold: Option<Duration>,
 }
 
 #[derive(Default)]
@@ -558,6 +692,30 @@ const KEEP_FINISHED: Duration = Duration::from_secs(3600);
 impl Registry {
     pub fn get(&self, id: Uuid) -> Option<Arc<ScanJob>> {
         self.jobs.lock().ok()?.get(&id).cloned()
+    }
+
+    /// Jobs of a user that are not over yet, oldest first (to pick them up again after the page
+    /// was closed).
+    pub fn open_jobs(&self, user_id: i64) -> Vec<JobView> {
+        let Ok(map) = self.jobs.lock() else { return Vec::new() };
+        let mut v: Vec<JobView> = map.values().filter(|j| j.user_id == user_id && j.is_open()).map(|j| j.view()).collect();
+        v.sort_by_key(|j| j.created);
+        v
+    }
+
+    /// Scan again with the settings of a waiting job and append the pages. `Err(Busy)` if another
+    /// job is using the scanner, `Err(NotWaiting)` if the job is not waiting.
+    pub fn add_pages(&self, job: &ScanJob) -> Result<(), ScanError> {
+        let map = self.jobs.lock().map_err(|_| ScanError::Protocol("job registry poisoned".into()))?;
+        let view = job.view();
+        if view.state != JobState::Waiting {
+            return Err(ScanError::NotWaiting);
+        }
+        if map.values().any(|j| j.view().scanner == view.scanner && j.is_running()) {
+            return Err(ScanError::Busy);
+        }
+        // under the registry lock, so that no other job can take the scanner in between
+        job.leave_waiting(JobState::Scanning)
     }
 
     /// The shared memory budget (diagnostics, tests).
@@ -585,6 +743,7 @@ impl Registry {
                 source: spec.settings.source.as_str(),
                 state: JobState::Scanning,
                 pages: 0,
+                hold: spec.hold.is_some(),
                 error: None,
                 task_id: None,
                 created: chrono::Utc::now(),
@@ -592,6 +751,7 @@ impl Registry {
             cancel: tx,
             committed: AtomicBool::new(false),
             finished: Mutex::new(None),
+            wake: Notify::new(),
         });
         {
             let mut map = self.jobs.lock().map_err(|_| ScanError::Protocol("job registry poisoned".into()))?;
@@ -614,18 +774,80 @@ impl Registry {
     }
 }
 
-async fn execute(job: Arc<ScanJob>, spec: JobSpec, rx: watch::Receiver<bool>, mut memory: Reservation) {
-    let j2 = job.clone();
-    let progress = move |n: usize| j2.update(|v| v.pages = n);
-    let pages = match run_scan_budgeted(&spec.client, &spec.settings, &spec.limits, &rx, &progress, &mut memory).await {
-        Ok(p) => p,
-        Err(ScanError::Cancelled) => return job.finish(JobState::Cancelled, Some(ScanError::Cancelled)),
-        Err(e) => {
-            tracing::info!(target: "paperrust.scan", scanner = spec.scanner_id, code = e.code(), "scan failed: {e}");
-            return job.finish(JobState::Failed, Some(e));
+/// Errors of an additional scan name the limits of the whole job, not what was left of them.
+fn whole_job_limit(e: ScanError, limits: &Limits) -> ScanError {
+    match e {
+        ScanError::TooManyPages(_) => ScanError::TooManyPages(limits.max_pages),
+        ScanError::JobTooLarge(_) => ScanError::JobTooLarge(limits.max_job_bytes),
+        e => e,
+    }
+}
+
+/// All scans of a job until its pages are complete. `None` = the job is over (state set).
+async fn collect_pages(job: &Arc<ScanJob>, spec: &JobSpec, rx: &watch::Receiver<bool>, memory: &mut Reservation) -> Option<Vec<Page>> {
+    let mut pages: Vec<Page> = Vec::new();
+    // physical pages and bytes of the scans so far
+    let (mut count, mut bytes) = (0usize, 0u64);
+    loop {
+        let limits = Limits {
+            max_pages: spec.limits.max_pages.saturating_sub(count),
+            max_job_bytes: spec.limits.max_job_bytes.saturating_sub(bytes),
+            ..spec.limits
+        };
+        // own reservation per scan: given back if its pages do not count
+        let mut extra = memory.budget.reserve();
+        let j2 = job.clone();
+        let progress = move |n: usize| j2.update(|v| v.pages = count + n);
+        let result = run_scan_budgeted(&spec.client, &spec.settings, &limits, rx, &progress, &mut extra).await;
+        let result = result.map_err(|e| whole_job_limit(e, &spec.limits));
+        if let Err(e) = &result
+            && !matches!(e, ScanError::Cancelled)
+        {
+            tracing::info!(target: "paperrust.scan", scanner = spec.scanner_id, code = e.code(), held = count, "scan failed: {e}");
         }
-    };
-    job.update(|v| v.state = JobState::Processing);
+        let (new, error) = match result {
+            Ok(p) => (p, None),
+            Err(e) => (Vec::new(), Some(e)),
+        };
+        let Some(idle) = spec.hold else {
+            return match error {
+                None => {
+                    memory.absorb(extra);
+                    job.update(|v| v.state = JobState::Processing);
+                    Some(new)
+                }
+                Some(e) => {
+                    job.finish(if matches!(e, ScanError::Cancelled) { JobState::Cancelled } else { JobState::Failed }, Some(e));
+                    None
+                }
+            };
+        };
+        match job.settle(count, error) {
+            Settled::Kept => {
+                memory.absorb(extra);
+                bytes = bytes.saturating_add(new.iter().map(|p| p.data.len() as u64).sum());
+                pages.extend(new);
+                count = job.view().pages;
+            }
+            Settled::Dropped => {
+                drop(new);
+                drop(extra);
+            }
+            Settled::Over(e) => {
+                job.finish(if matches!(e, ScanError::Cancelled) { JobState::Cancelled } else { JobState::Failed }, Some(e));
+                return None;
+            }
+        }
+        match job.next_step(idle).await {
+            Step::Scan => {}
+            Step::Finish => return Some(pages),
+            Step::Discard => return None,
+        }
+    }
+}
+
+async fn execute(job: Arc<ScanJob>, spec: JobSpec, rx: watch::Receiver<bool>, mut memory: Reservation) {
+    let Some(pages) = collect_pages(&job, &spec, &rx, &mut memory).await else { return };
     // A cancel can arrive while the last NextDocument request is running (the scan loop checks
     // only before each request).
     if job.cancel_requested() {

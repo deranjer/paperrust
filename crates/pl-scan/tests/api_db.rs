@@ -283,6 +283,44 @@ async fn run(url: String) {
         assert!(std::path::Path::new(path).starts_with(scratch.path()));
     }
 
+    // --- Several scans, one document (hold) ---
+    let before = queue.calls.lock().unwrap().len();
+    let body = |hold: Value| Some(json!({"scanner": sid, "source": "flatbed", "resolution": 100, "hold": hold}));
+    assert_eq!(call(&r, "POST", "/api/x-scan/jobs/", Some(ADDER), body(json!("yes"))).await.0, StatusCode::BAD_REQUEST);
+    let (st, job) = call(&r, "POST", "/api/x-scan/jobs/", Some(ADDER), body(json!(true))).await;
+    assert_eq!((st, job["hold"].clone()), (StatusCode::CREATED, json!(true)), "{job}");
+    let url = format!("/api/x-scan/jobs/{}/", job["id"].as_str().unwrap());
+    let until = async |state: &str| {
+        for _ in 0..200 {
+            let v = call(&r, "GET", &url, Some(ADDER), None).await.1;
+            if v["state"] == state {
+                return v;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        panic!("job never got {state}");
+    };
+    assert_eq!(until("waiting").await["pages"], 1);
+    // the list has own open jobs only; without add_document nothing works
+    let (st, v) = call(&r, "GET", "/api/x-scan/jobs/", Some(ADDER), None).await;
+    assert_eq!((st, v["count"].clone(), v["results"][0]["id"].clone()), (StatusCode::OK, json!(1), job["id"].clone()), "{v}");
+    assert_eq!(call(&r, "GET", "/api/x-scan/jobs/", Some(SU), None).await.1["count"], 0);
+    for (method, uri) in [("GET", "/api/x-scan/jobs/".to_string()), ("POST", format!("{url}pages/")), ("POST", format!("{url}finish/"))] {
+        assert_eq!(call(&r, method, &uri, Some(VIEWER), None).await.0, StatusCode::FORBIDDEN, "{uri}");
+    }
+    let (st, v) = call(&r, "POST", &format!("{url}pages/"), Some(ADDER), None).await;
+    assert_eq!((st, v["state"].clone()), (StatusCode::OK, json!("scanning")), "{v}");
+    assert_eq!(until("waiting").await["pages"], 2);
+    let (st, v) = call(&r, "POST", &format!("{url}finish/"), Some(ADDER), None).await;
+    assert_eq!((st, v["state"].clone()), (StatusCode::OK, json!("processing")), "{v}");
+    assert_eq!(until("done").await["pages"], 2);
+    for step in ["pages", "finish"] {
+        let (st, v) = call(&r, "POST", &format!("{url}{step}/"), Some(ADDER), None).await;
+        assert_eq!((st, v["code"].clone()), (StatusCode::CONFLICT, json!("not_waiting")), "{v}");
+    }
+    assert_eq!(call(&r, "GET", "/api/x-scan/jobs/", Some(ADDER), None).await.1["count"], 0);
+    assert_eq!(queue.calls.lock().unwrap().len(), before + 1, "one document for both scans");
+
     // --- Device tokens ---
     assert_eq!(
         call(&r, "POST", "/api/x-scan/devices/", Some(ADDER), Some(json!({"name": "HP", "owner": adder}))).await.0,
@@ -348,8 +386,8 @@ async fn run(url: String) {
     assert!(data.starts_with("250"), "{data}");
     {
         let calls = queue.calls.lock().unwrap();
-        assert_eq!(calls.len(), 2);
-        let (_, kw, trig) = &calls[1];
+        assert_eq!(calls.len(), 3);
+        let (_, kw, trig) = &calls[2];
         assert_eq!(trig.as_deref(), Some("api_upload"));
         assert_eq!(kw["overrides"]["owner_id"], json!(adder));
         assert_eq!(kw["overrides"]["filename"], "scan0001.pdf");
@@ -370,7 +408,7 @@ async fn run(url: String) {
     assert_eq!(call(&r, "POST", &format!("/api/x-scan/devices/{did}/revoke/"), Some(SU), None).await.0, StatusCode::OK);
     let (auth, _) = send_scan_mail(addr, &token).await;
     assert!(auth.starts_with("535"), "revoked token: {auth}");
-    assert_eq!(queue.calls.lock().unwrap().len(), 2);
+    assert_eq!(queue.calls.lock().unwrap().len(), 3);
     assert_eq!(call(&r, "DELETE", &format!("/api/x-scan/devices/{did}/"), Some(SU), None).await.0, StatusCode::NO_CONTENT);
 
     // --- deactivated owner: token ineffective ---

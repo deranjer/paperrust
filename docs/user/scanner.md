@@ -45,6 +45,24 @@ Normale Benutzer sehen nur den Namen, nicht die Adresse.
 3. **Scannen** klicken. PaperRust holt Seite für Seite, bis der Einzug leer ist, macht daraus
    **ein PDF** und gibt es in die Verarbeitung.
 
+#### Beide Seiten oder mehrere Seiten auf dem Vorlagenglas
+
+Das Vorlagenglas erfasst immer nur eine Seite. Mit **Mehrere Seiten in ein Dokument** (beim
+Vorlagenglas eingeschaltet, beim Einzug ausgeschaltet) behält PaperRust die Seiten, bis Sie fertig sind:
+
+1. Die erste Seite scannen.
+2. Das Blatt umdrehen oder das nächste auflegen und **Weitere Seite hinzufügen** klicken. Das geht
+   beliebig oft. Die Einstellungen bleiben gleich.
+3. **Fertig** klicken. Aus den Seiten wird **ein PDF**, in der Reihenfolge, in der Sie gescannt haben.
+
+- Schlägt eine weitere Seite fehl oder brechen Sie sie ab, bleiben die vorher gescannten Seiten erhalten.
+- **Verwerfen** wirft alle Seiten dieses Scans weg.
+- Sie können die Seite zwischendurch schließen: Beim nächsten Öffnen von **Scannen** sind Ihre Seiten
+  noch da. Tun Sie 30 Minuten lang nichts, speichert PaperRust die vorhandenen Seiten als Dokument.
+- Bis zum Abschluss liegen die Seiten nur im Arbeitsspeicher des Servers. Wird PaperRust vorher neu
+  gestartet, müssen sie noch einmal gescannt werden.
+- Für eine einzelne Seite den Schalter ausschalten, dann wird sie sofort gespeichert.
+
 Das Dokument **gehört dem Benutzer, der den Knopf gedrückt hat**, wie bei einem Upload über die
 Oberfläche. Workflows mit dem Auslöser „Dokument hinzugefügt“ und der Quelle **Web-UI** greifen.
 
@@ -53,7 +71,7 @@ Oberfläche. Workflows mit dem Auslöser „Dokument hinzugefügt“ und der Que
 | Scanner nicht erreichbar | Drucker an? Im selben Netz? Adresse noch richtig? |
 | Scanner belegt | Am Drucker läuft gerade etwas. Kurz warten. |
 | Einzug leer | Papier in den Einzug legen oder „Vorlagenglas“ wählen. |
-| Papierstau | Stau am Gerät beheben und neu scannen. Es wurde nichts gespeichert. |
+| Papierstau | Stau am Gerät beheben und neu scannen. Es wurde nichts gespeichert; schon gesammelte Seiten bleiben erhalten. |
 
 ## Weg 2: Scan-to-Email vom Drucker (Geräte-E-Mail)
 

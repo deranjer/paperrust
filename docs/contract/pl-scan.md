@@ -34,9 +34,12 @@ Session). „add“ = aktiver Nutzer mit `documents.add_document` (Superuser hab
 | `scan.scanners.delete` | DELETE | `/api/x-scan/scanners/{id}/` | SU | – | 204; unbekannt 404 |
 | `scan.scanners.capabilities` | GET | `/api/x-scan/scanners/{id}/capabilities/` | add | – | 200 `{scanner, make_and_model, sources: [{source, color_modes, resolutions, formats, max_width, max_height}], state, adf_state}`; Scanner nicht erreichbar → 502 `{code, detail}` |
 | `scan.discover` | GET | `/api/x-scan/discover/` | SU | – | 200 `{count, results: [{name, base_url, model, uuid, tls, known}]}` (≈ 3 s); Fehler → `error: "discovery_failed"` |
-| `scan.jobs.create` | POST | `/api/x-scan/jobs/` | add | `{scanner, source?, duplex?, resolution?, color_mode?, title?}` | 201 Auftrag (s. u.); belegt 409 `{code: "busy"}`; nicht unterstützt 400 `{code: "unsupported"}`; Gerät 502 (auch `certificate_changed`/`certificate_unconfirmed`, vor dem Anlegen des Auftrags); gemeinsames Speicherbudget belegt 503 `{code: "server_busy"}` |
+| `scan.jobs.list` | GET | `/api/x-scan/jobs/` | add | – | 200 `{count, results: [Auftrag]}`: nur eigene Aufträge, die noch nicht zu Ende sind (`scanning`, `waiting`, `processing`), älteste zuerst |
+| `scan.jobs.create` | POST | `/api/x-scan/jobs/` | add | `{scanner, source?, duplex?, resolution?, color_mode?, title?, hold?}` | 201 Auftrag (s. u.); belegt 409 `{code: "busy"}`; nicht unterstützt 400 `{code: "unsupported"}`; Gerät 502 (auch `certificate_changed`/`certificate_unconfirmed`, vor dem Anlegen des Auftrags); gemeinsames Speicherbudget belegt 503 `{code: "server_busy"}` |
 | `scan.jobs.retrieve` | GET | `/api/x-scan/jobs/{id}/` | add + eigener Auftrag (SU: alle) | – | 200 Auftrag; fremd/unbekannt 404 `{"code": "job_unknown", "detail": "Scan job unknown. Scan jobs are kept in memory only; the server may have been restarted since the scan started."}` (gleicher Text für fremd und unbekannt) |
 | `scan.jobs.cancel` | POST | `/api/x-scan/jobs/{id}/cancel/` | wie retrieve | – | 200 `{cancel_requested, job}`; `cancel_requested: false`, wenn der Auftrag schon zu Ende ist oder gerade an die Pipeline übergeben wird (dann wird das Dokument eingelesen) |
+| `scan.jobs.add_pages` | POST | `/api/x-scan/jobs/{id}/pages/` | wie retrieve | – | 200 Auftrag (`scanning`): scannt mit denselben Einstellungen noch einmal und hängt die Seiten an. Auftrag wartet nicht → 409 `{code: "not_waiting"}`; Scanner von einem anderen Auftrag belegt → 409 `{code: "busy"}` |
+| `scan.jobs.finish` | POST | `/api/x-scan/jobs/{id}/finish/` | wie retrieve | – | 200 Auftrag (`processing`): ein PDF aus den gehaltenen Seiten. Auftrag wartet nicht → 409 `{code: "not_waiting"}` |
 | `scan.devices.list` | GET | `/api/x-scan/devices/` | SU | – | 200 `{count, results: [Gerät], smtp: {enabled, listen, port, tls, require_tls, implicit_tls, allow_plaintext, max_mb, error}}`. Geräte gelöschter Besitzer werden dabei widerrufen (s. Tabellen) |
 | `scan.devices.create` | POST | `/api/x-scan/devices/` | SU | `{name, owner, allowed_ips?}` | 201 Gerät + `token` (Klartext, **nur hier**). `owner` muss aktiv sein und `add_document` haben, sonst 400 |
 | `scan.devices.revoke` | POST | `/api/x-scan/devices/{id}/revoke/` | SU | – | 200 `{revoked: true}`; unbekannt/schon widerrufen 404 |
@@ -48,8 +51,10 @@ Felder:
   `adf_duplex` (mit `flatbed` → 400). `color_mode`: `color` | `grayscale` | `bw`.
   `resolution`: dpi (50–2400, muss in den Fähigkeiten stehen). Fehlt etwas: Farbe (sonst erster
   Modus), 300 dpi (sonst nächstkleinere), Format JPEG (sonst PDF), Bereich = min(Gerät, A4).
-- Auftrag: `{id (uuid), scanner, source, state, pages, error: {code, message} | null, task_id, created}`,
-  `state` ∈ `scanning`, `processing`, `done`, `failed`, `cancelled`. Fehlercodes: `unreachable`,
+  `hold: true`: Seiten nach dem Scan behalten (s. „Mehrere Scans, ein Dokument“).
+- Auftrag: `{id (uuid), scanner, source, state, pages, hold, error: {code, message} | null, task_id, created}`,
+  `state` ∈ `scanning`, `waiting`, `processing`, `done`, `failed`, `cancelled`. In `waiting` nennt `error`,
+  warum der letzte zusätzliche Scan keine Seiten brachte. Fehlercodes: `unreachable`,
   `busy`, `adf_empty`, `jam`, `cancelled`, `unsupported`, `protocol`, `too_large` (eine Seite > 200 MiB),
   `too_many_pages` (mehr als 500 physische Seiten), `job_too_large` (alle Seiten zusammen über
   `PAPERRUST_SCAN_MAX_JOB_MB`), `server_busy` (gemeinsames Speicherbudget aller laufenden Aufträge
@@ -73,7 +78,9 @@ Quelle: Mopria eSCL Scan Technical Specification 2.x, Verhalten wie sane-airscan
    `201` + `Location` (relativ oder absolut; muss gleicher Host/Port/Schema sein, sonst `protocol`),
    `503` → `busy`, `409` → `adf_empty` (Einzug) bzw. `busy`.
 3. `GET {job}/NextDocument` wiederholt: `200` Seite (≤ 200 MB), `503` → 500 ms warten
-   (höchstens 600-mal hintereinander), `404` → fertig. Vorlagenglas: nach der ersten Seite fertig.
+   (höchstens 600-mal hintereinander), `404` → fertig. Vorlagenglas: nach der ersten Seite fertig,
+   danach `DELETE {job}` (wie sane-airscan: manche Geräte halten den Auftrag sonst offen und melden
+   beim nächsten Scan „belegt“).
    Nach `404` mit Seiten: Status prüfen (AdfJam / Auftrag `Aborted` mit `*Jam*`) → `jam`, die
    Seiten werden verworfen. Ohne Seite: Status → `jam` / `adf_empty` / `protocol`. Andere Codes →
    Status → `jam` / `cancelled` / `protocol`, danach `DELETE {job}`.
@@ -107,6 +114,22 @@ Quelle: Mopria eSCL Scan Technical Specification 2.x, Verhalten wie sane-airscan
    der Auftrag bleibt so lange `processing`. Danach: Aufgabe in der Warteschlange → `done`;
    sicher nicht eingereiht → Datei weg, `failed`/`intake`; unbekannt (Warteschlange antwortet
    nicht) → Datei bleibt im Scratch-Verzeichnis (Pfad im Log), `failed`/`intake` mit Hinweis.
+
+**Mehrere Scans, ein Dokument** (`JobSpec::hold`, Fork-Erweiterung 2026-12-30; für Geräte ohne
+Duplex-Einzug): Mit `hold: true` wird nach dem Scan nichts übergeben; der Auftrag geht auf `waiting`
+und behält die Seiten im Speicher.
+- `pages/` scannt mit denselben Einstellungen erneut und hängt an, `finish/` baut ein PDF (ab da wie
+  oben), `cancel/` verwirft im Zustand `waiting` alle Seiten.
+- Schlägt ein zusätzlicher Scan fehl oder wird er abgebrochen (`cancel/` während `scanning`), zählen nur
+  dessen Seiten nicht; der Auftrag steht wieder auf `waiting`, `error` nennt den Grund. Beim ersten Scan
+  bleibt es bei `failed`/`cancelled`.
+- Seitengrenze, `PAPERRUST_SCAN_MAX_JOB_MB` und Speicherbudget gelten für alle Seiten des Auftrags
+  zusammen. Gehaltene Seiten bleiben im gemeinsamen Speicherbudget angerechnet.
+- Ein wartender Auftrag belegt den Scanner nicht; andere können dazwischen scannen.
+- 30 Minuten (`HOLD_IDLE`) ohne Aktion nach einem Scan → der Auftrag wird mit den vorhandenen Seiten
+  abgeschlossen (nichts Gescanntes geht verloren, der Speicher wird frei).
+- Übergänge werden unter der Sperre des Auftrags entschieden: zweimal `finish/` ergibt ein Dokument und
+  einmal 409.
 
 PDF (`pdf.rs`): JPEG-Seiten unverändert eingebettet (`DCTDecode`, Farbraum aus dem SOF-Segment,
 Seitengröße = Pixel / angeforderte dpi · 72 pt). PDF-Seiten über `pl_pdfops::PdfMerger`, andere
@@ -216,7 +239,9 @@ Rückbau: `DROP TABLE IF EXISTS paperrust_scan_device, paperrust_scanner;`
 
 ## Oberfläche (frontend-light)
 
-`tools/scan` (`Scan.svelte`, Recht add): Scanner, Quelle, Duplex, Auflösung, Farbe, Titel,
+`tools/scan` (`Scan.svelte`, Recht add): Scanner, Quelle, Duplex, „Mehrere Seiten in ein Dokument“
+(`hold`, beim Vorlagenglas an, beim Einzug aus), Auflösung, Farbe, Titel, im Zustand `waiting` „Weitere Seite
+hinzufügen“, „Fertig“, „Verwerfen“; beim Öffnen wird ein eigener offener Auftrag wieder aufgenommen,
 Fortschritt (Abfrage jede Sekunde), Ergebnis/Fehler. `tools/scanners` (`Scanners.svelte`, SU):
 Scanner suchen/eintragen/umbenennen/entfernen, Geräte anlegen (Token einmal angezeigt),
 widerrufen, löschen, Zustand des SMTP-Empfangs. Seitenleiste: „Scannen“ (add), „Scanner“ (SU).
@@ -236,6 +261,7 @@ Empfang eingeschaltet ist (docs/DESKTOP.md §4).
 | `tests/escl_tls.rs` | Test-Scanner hinter TLS (127.0.0.1, Testzertifikat): Fingerabdruck beim Eintragen erfasst, danach nur dieses Zertifikat; anderes Zertifikat → `certificate_changed` vor jeder Anfrage (kein Auftrag am Gerät); https ohne bestätigtes Zertifikat → `certificate_unconfirmed` | immer |
 | `tests/escl_flow.rs` (Befunde 2026-11) | mehrseitiges PDF je Antwort zählt gegen die Seitengrenze (einzeln, Folge, genau passend); gemeinsames Speicherbudget (`server_busy`, zweiter Auftrag abgewiesen, Freigabe); Übergabe wiederholt mit einer Aufgaben-ID, Datei bleibt bei unbekanntem Ausgang | immer |
 | `tests/escl_flow.rs` | Test-Scanner (`tests/support`): Einzug mehrseitig mit 503-Pausen, beidseitig, Vorlagenglas, Stau, belegt (POST/Status), Einzug leer, Abbruch (DELETE), zweiter Auftrag belegt, fremde Location, unerreichbar; Seitengrenze überschritten → `too_many_pages` + DELETE, genau an der Grenze ok, Byte-Budget → `job_too_large`, Abbruch während der letzten `NextDocument`-Anfrage → `cancelled` ohne Dokument, Abbruch während der Übergabe → abgelehnt, Dokument kommt | immer |
+| `tests/escl_flow.rs` (mehrere Scans, ein Dokument) | drei Scans vom Glas → ein PDF in Reihenfolge; fehlgeschlagener/abgebrochener Zusatz-Scan behält die Seiten; Abbruch im Warten verwirft alles; Übergabe nach Zeitablauf; Grenzen über alle Scans; wartender Auftrag belegt den Scanner nicht | immer |
 | `tests/smtp_flow.rs` (Befunde 2026-11) | Widerruf beendet angemeldete Sitzung (`554` bei `DATA`, auch für Token-Adresse); Teilfehler → `451`, Wiederholung vervollständigt ohne Doppelimport; verlorene Antwort der Warteschlange → kein zweiter Import; Netzadresse mit Zertifikat lehnt Klartext ab | immer |
 | `tests/smtp_flow.rs` | lokaler SMTP-Client: AUTH PLAIN/LOGIN, Token als Empfänger, falsches/widerrufenes Token, kein Relay, zu groß (SIZE und DATA), Nicht-PDF, mehrere Anhänge + Pfad-Tricks, Sperre, Mengengrenze, IP-Listen, STARTTLS + Pflicht, Einschleusung nach STARTTLS, direktes TLS | immer |
 | `tests/api_db.rs` | HTTP-API mit echter DB (Wegwerf-Kopie von `paperless_snapshot`): Rechte, Scanner eintragen, Scannen → `consume_file` (Besitzer, Quelle, 4-seitiges PDF), Gerät/Token (nur Hash), SMTP mit `PgDevices`, Widerruf sofort, inaktiver Besitzer | `#[ignore]`, braucht `PAPERRUST_SCAN_TEST_ADMIN_URL` |
@@ -268,7 +294,10 @@ wer keine Dokumente hinzufügen darf, wird erst beim Speichern abgelehnt (400 mi
   Stau-Meldung, SMTP-Verhalten, ob „SSL“ STARTTLS oder direktes TLS ist). Die Test-Fähigkeiten
   (`tests/data/caps_officejet.xml`) sind nachgebaut, nicht mitgeschnitten.
 - Duplex-Seiten werden in Lieferreihenfolge übernommen (kein Umsortieren/Drehen der Rückseiten).
-- Bei Stau werden bereits gescannte Seiten verworfen (Nutzer scannt neu).
+- Bei Stau werden die Seiten dieses Scans verworfen (Nutzer scannt neu); vorher gehaltene Seiten
+  (`hold`) bleiben.
+- Gehaltene Seiten (`waiting`) überstehen keinen Neustart des Servers; die Oberfläche sagt das
+  (`job_unknown`).
 - mDNS nur IPv4 und nur über die Standard-Schnittstelle; in Docker-Bridge-Netzen keine Treffer.
 - `https`-Scanner: keine CA-Kette, kein Hostname, kein Ablaufdatum – geprüft wird der beim
   Eintragen bestätigte Fingerabdruck des Zertifikats (PR-168). Wer beim Eintragen schon im

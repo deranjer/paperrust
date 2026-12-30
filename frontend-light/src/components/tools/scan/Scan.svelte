@@ -1,5 +1,6 @@
 <!-- Scan (PaperRust extension, no Angular counterpart). Route tools/scan, host <pngx-scan> in App.svelte.
      Choose scanner, source/duplex/resolution/color, then progress and result. API: /api/x-scan/… (crates/pl-scan).
+     Several scans can become one document (both sides on a flatbed): the server holds the pages until "Finish".
      The result goes into processing like an upload and belongs to the logged-in user. -->
 <script lang="ts">
   import D2Icon from '../../common/d2/D2Icon.svelte'
@@ -12,8 +13,8 @@
   import { router } from '../../../router.svelte'
   import PageHeader from '../../common/page-header/PageHeader.svelte'
   import {
-    cancelJob, capabilities, choices, COLOR_KEYS, defaultResolution, effectiveSource, ERROR_KEYS, errorCode, getJob, isFinished,
-    listScanners, SOURCE_KEYS, startScan,
+    addPages, cancelJob, capabilities, choices, collectByDefault, COLOR_KEYS, defaultResolution, effectiveSource, ERROR_KEYS, errorCode, finishJob, getJob, isFinished,
+    listJobs, listScanners, SOURCE_KEYS, startScan,
     type Capabilities, type ColorId, type ScanJob, type Scanner, type SourceId,
   } from './scan-api'
 
@@ -32,10 +33,14 @@
   let resolution = $state<number | undefined>(undefined)
   let color = $state<ColorId>('color')
   let title = $state('')
+  /** several scans into one document: keep the pages until "Finish" */
+  let collect = $state(false)
 
   let job = $state<ScanJob | null>(null)
   let startError = $state('')
   let starting = $state(false)
+  /** a request for the waiting pages (add, finish, discard) is on its way */
+  let busy = $state(false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const choice = $derived(choices(caps, effectiveSource(source, duplex)))
@@ -47,6 +52,7 @@
   onMount(async () => {
     try {
       scanners = await listScanners()
+      await resume()
       if (scanners.length) await select(scanners[0].id)
     } catch {
       loadError = t('scan.could_not_load_scanners')
@@ -66,6 +72,7 @@
       const c = choices(caps, 'adf')
       source = c.sources[0] ?? 'flatbed'
       duplex = false
+      collect = collectByDefault(source)
       applyDefaults()
     } catch (e) {
       capsError = errorText(errorCode(e))
@@ -86,12 +93,22 @@
     startError = ''
     starting = true
     try {
-      job = await startScan({ scanner: scannerId, source: effectiveSource(source, duplex), resolution, color_mode: color, title: title.trim() || undefined })
+      job = await startScan({ scanner: scannerId, source: effectiveSource(source, duplex), resolution, color_mode: color, title: title.trim() || undefined, hold: collect })
       poll()
     } catch (e) {
       startError = errorText(errorCode(e))
     } finally {
       starting = false
+    }
+  }
+
+  /** Pick up a scan that is not over, e.g. pages waiting on the server after a reload. */
+  async function resume() {
+    try {
+      job = (await listJobs())[0] ?? null
+      if (job) poll()
+    } catch {
+      // only a convenience; scanning works without it
     }
   }
 
@@ -101,11 +118,36 @@
       if (!job) return
       try {
         job = await getJob(job.id)
-      } catch {
+      } catch (e) {
+        if (errorCode(e) === 'job_unknown') return lost()
         // brief network errors: keep trying
       }
       if (job && !isFinished(job.state)) poll()
-    }, 1000)
+    }, job?.state === 'waiting' ? 5000 : 1000)
+  }
+
+  /** The server does not know the job any more (restarted): its pages are gone. */
+  function lost() {
+    job = null
+    startError = errorText('job_unknown')
+  }
+
+  /** Add a page to the waiting job, finish it or discard it. */
+  async function step(action: (id: string) => Promise<ScanJob>) {
+    if (!job || busy) return
+    busy = true
+    startError = ''
+    try {
+      job = await action(job.id)
+    } catch (e) {
+      const code = errorCode(e)
+      if (code === 'job_unknown') return lost()
+      // not_waiting: finished meanwhile (30 minutes, another window) – the next poll shows it
+      if (code !== 'not_waiting') startError = errorText(code)
+    } finally {
+      busy = false
+    }
+    if (job && !isFinished(job.state)) poll()
   }
 
   async function cancel() {
@@ -114,10 +156,13 @@
       job = (await cancelJob(job.id)).job
     } catch {}
   }
+  const discard = (id: string) => cancelJob(id).then((r) => r.job)
 
   function again() {
     job = null
     title = ''
+    startError = ''
+    resume()
   }
 </script>
 
@@ -160,6 +205,26 @@
               <span>{job.pages ? t('scan.scanning_pages', { PH: String(job.pages) }) : t('scan.scanning')}</span>
             </div>
             <button class="btn btn-outline-danger btn-sm pr-neutral" type="button" onclick={cancel}>{t('scan.cancel')}</button>
+          {:else if job.state === 'waiting'}
+            <p class="fw-semibold mb-1" role="status">
+              <pngx-bs-icon name="check-circle" class="me-1">{@html icon('check-circle')}</pngx-bs-icon>{t('scan.held', { PH: String(job.pages) })}
+            </p>
+            <p class="text-muted small mb-3">{t('scan.held_next')}</p>
+            {#if job.error}
+              <div class="alert {job.error.code === 'cancelled' ? 'alert-secondary' : 'alert-danger'}" role="alert">
+                {errorText(job.error.code)} {t('scan.pages_kept', { PH: String(job.pages) })}
+              </div>
+            {/if}
+            {#if startError}
+              <div class="alert alert-danger" role="alert">{startError}</div>
+            {/if}
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-outline-primary btn-sm" type="button" id="scan-add-page" disabled={busy} onclick={() => step(addPages)}>
+                <D2Icon name="plus-circle" />{t('scan.add_page')}
+              </button>
+              <button class="btn btn-primary btn-sm" type="button" id="scan-finish" disabled={busy} onclick={() => step(finishJob)}>{t('scan.finish')}</button>
+              <button class="btn btn-outline-secondary btn-sm ms-auto" type="button" id="scan-discard" disabled={busy} onclick={() => step(discard)}>{t('common.discard')}</button>
+            </div>
           {:else if job.state === 'processing'}
             <div class="d-flex align-items-center gap-2">
               <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
@@ -206,7 +271,7 @@
               {#each choice.sources as s (s)}
                 <div class="form-check form-check-inline">
                   <input class="form-check-input" type="radio" id="scan-src-{s}" name="scan-source" value={s} checked={source === s}
-                    onchange={() => { source = s; if (s === 'flatbed') duplex = false; applyDefaults() }} />
+                    onchange={() => { source = s; if (s === 'flatbed') duplex = false; collect = collectByDefault(s); applyDefaults() }} />
                   <label class="form-check-label" for="scan-src-{s}">{t(SOURCE_KEYS[s])}</label>
                 </div>
               {/each}
@@ -217,6 +282,12 @@
                 </div>
               {/if}
             </fieldset>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" role="switch" id="scan-collect" aria-describedby="scan-collect-hint" bind:checked={collect} />
+              <label class="form-check-label" for="scan-collect">{t('scan.collect')}</label>
+              <div class="form-text" id="scan-collect-hint">{t('scan.collect_hint')}</div>
+            </div>
 
             <div class="row g-3 mb-3">
               <div class="col-sm-6">
