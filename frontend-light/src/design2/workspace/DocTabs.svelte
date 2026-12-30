@@ -9,6 +9,8 @@
   import Menu from '../components/Menu.svelte'
   import { tabsToClose } from '../lib/doctabs'
 
+  // `home`: first tab that leads back to the table, which has no place beside a document
+  let { home = undefined }: { home?: { label: string; icon: string } } = $props()
   let list: HTMLUListElement | undefined = $state()
   const active = $derived(ws.ctx.activeId)
   const name = (id: number, title: string) => title || ws.docs.find((d) => d.id === id)?.title || `#${id}`
@@ -58,6 +60,9 @@
 </script>
 
 <nav class="doctabs" aria-label={t('frame.open_documents')} id="d2-doctabs">
+  {#if home}
+    <button type="button" class="home" class:active={!active} id="d2-doctabs-home" aria-current={active ? undefined : 'page'} title={home.label} onclick={() => ws.show(null)}><Icon name={home.icon} /><span>{home.label}</span></button>
+  {/if}
   <ul bind:this={list}>
     {#each docTabs.tabs as x, i (x.id)}
       {@const title = name(x.id, x.title)}
@@ -129,6 +134,47 @@
     padding-right: var(--d2-s1);
     border-right: 1px solid var(--d2-border);
     color: var(--d2-text-2);
+  }
+  .home {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 6px;
+    flex: none;
+    max-width: 220px;
+    margin-right: calc(-1 * var(--d2-s1));
+    padding: 0 var(--d2-s3);
+    border: 0;
+    border-right: 1px solid var(--d2-border);
+    background: none;
+    color: var(--d2-text-2);
+    font: inherit;
+    cursor: pointer;
+  }
+  .home span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home:focus-visible {
+    outline: 2px solid var(--d2-accent);
+    outline-offset: -2px;
+  }
+  .home:hover {
+    background: var(--d2-surface-2);
+  }
+  .home.active {
+    background: var(--d2-surface);
+    color: var(--d2-text);
+    font-weight: 600;
+  }
+  .home.active::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--d2-accent);
   }
   li:hover {
     background: var(--d2-surface-2);
