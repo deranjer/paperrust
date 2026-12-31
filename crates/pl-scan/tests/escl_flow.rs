@@ -142,6 +142,35 @@ async fn paper_jam_fails_without_document() {
     assert!(cap.docs.lock().unwrap().is_empty());
 }
 
+/// Epson ET-3850: on a jam the device drops the connection instead of answering with an error.
+#[tokio::test]
+async fn dropped_connection_is_a_jam_if_the_status_says_so() {
+    for (pages, ms) in [(0, 0), (2, 0), (0, 700)] {
+        let f = Fake { sheets: 5, drop_after: Some(pages), drop_is_jam_ms: Some(ms), ..Default::default() };
+        let (_fake, cap, view, _t) = run_job(f, Source::Adf, None, None).await;
+        assert_eq!(view.state, JobState::Failed);
+        assert_eq!(view.error.as_ref().map(|e| e.code), Some("jam"), "{pages} pages, {ms} ms");
+        assert!(cap.docs.lock().unwrap().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn dropped_connection_without_a_jam_is_not_unreachable() {
+    let f = Fake { sheets: 5, drop_after: Some(1), ..Default::default() };
+    let (_fake, _cap, view, _t) = run_job(f, Source::Adf, None, None).await;
+    assert_eq!(view.error.as_ref().map(|e| e.code), Some("protocol"));
+}
+
+/// The device stays in `Processing` until the paper is out: that is a jam, not "busy".
+#[tokio::test]
+async fn scan_with_the_paper_still_jammed() {
+    for (source, busy, code) in [(Source::Adf, true, Some("jam")), (Source::Flatbed, true, Some("jam")), (Source::Flatbed, false, None)] {
+        let f = Fake { sheets: 5, busy_status: busy, jammed: true.into(), ..Default::default() };
+        let (_fake, _cap, view, _t) = run_job(f, source, None, None).await;
+        assert_eq!(view.error.as_ref().map(|e| e.code), code, "{source:?} busy={busy}");
+    }
+}
+
 #[tokio::test]
 async fn busy_scanner() {
     let (_f, cap, view, _t) = run_job(Fake { busy_post: true, sheets: 1, ..Default::default() }, Source::Adf, None, None).await;

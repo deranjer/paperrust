@@ -52,6 +52,12 @@ pub const RETRY_DELAY: Duration = Duration::from_millis(500);
 pub const MAX_NOT_READY: u32 = 600;
 /// At most this many pages per job (more = the job fails with `too_many_pages`).
 pub const MAX_PAGES: usize = 500;
+/// After a dropped connection the device is asked this many times what happened …
+const DROP_CHECKS: u32 = 3;
+/// … with this pause in between …
+const DROP_CHECK_DELAY: Duration = Duration::from_secs(1);
+/// … and this long per question.
+const DROP_CHECK_TIMEOUT: Duration = Duration::from_secs(5);
 /// Setting: total size of all pages of one job in MiB (they are held in memory until the PDF
 /// is built).
 pub const SETTING_MAX_JOB_MB: &str = "PAPERRUST_SCAN_MAX_JOB_MB";
@@ -276,6 +282,28 @@ async fn status_error(client: &Client, job: &Url, code: u16) -> ScanError {
     }
 }
 
+/// The device was reachable a moment ago and then dropped the connection. Some devices do that on
+/// a paper jam instead of answering with an error (seen with an Epson ET-3850, whose status then
+/// says `Processing` + `ScannerAdfJam`), so ask for the status. A few times, because the jam may
+/// show up there a little later. Only a device that does not answer at all is `unreachable`.
+async fn dropped(client: &Client, e: ScanError) -> ScanError {
+    if !matches!(e, ScanError::Unreachable(_)) {
+        return e;
+    }
+    let mut answered = false;
+    for n in 0..DROP_CHECKS {
+        if n > 0 {
+            tokio::time::sleep(DROP_CHECK_DELAY).await;
+        }
+        match tokio::time::timeout(DROP_CHECK_TIMEOUT, client.status()).await {
+            Ok(Ok(s)) if s.adf_jam() => return ScanError::Jam,
+            Err(_) | Ok(Err(ScanError::Unreachable(_))) => {}
+            Ok(_) => answered = true,
+        }
+    }
+    if answered { ScanError::Protocol(format!("connection lost during the scan ({e})")) } else { e }
+}
+
 /// Fetch the pages of a job from the scanner (without a shared memory budget; the per-job
 /// limits apply). Jobs of the [`Registry`] use [`run_scan_budgeted`].
 pub async fn run_scan(
@@ -317,23 +345,26 @@ pub async fn run_scan_budgeted(
     let cancelled = || *cancel.borrow();
     // 1. Status beforehand (devices without ScannerStatus: continue)
     if let Ok(s) = client.status().await {
+        // Jam before busy: a jammed device may stay in `Processing` until the paper is removed,
+        // and then does not scan from the glass either.
+        if s.adf_jam() && (settings.source.is_feeder() || !s.is_idle()) {
+            return Err(ScanError::Jam);
+        }
         if !s.is_idle() {
             return Err(ScanError::Busy);
         }
-        if settings.source.is_feeder() {
-            if s.adf_jam() {
-                return Err(ScanError::Jam);
-            }
-            if s.adf_empty() {
-                return Err(ScanError::AdfEmpty);
-            }
+        if settings.source.is_feeder() && s.adf_empty() {
+            return Err(ScanError::AdfEmpty);
         }
     }
     if cancelled() {
         return Err(ScanError::Cancelled);
     }
     // 2. Job
-    let job = client.create_job(settings).await?;
+    let job = match client.create_job(settings).await {
+        Ok(job) => job,
+        Err(e) => return Err(dropped(client, e).await),
+    };
     let mut pages: Vec<Page> = Vec::new();
     let mut page_count: usize = 0;
     let mut total_bytes: u64 = 0;
@@ -431,8 +462,9 @@ pub async fn run_scan_budgeted(
                 return Err(e);
             }
             Err(e) => {
+                let e = dropped(client, e).await;
                 client.cancel(&job).await;
-                return Err(e);
+                return Err(if cancelled() { ScanError::Cancelled } else { e });
             }
         }
     }

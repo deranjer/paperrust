@@ -59,7 +59,7 @@ A flatbed scans one side at a time. With **Several pages into one document** (on
 flatbed, off for the feeder) PaperRust keeps the pages until you are done:
 
 1. Scan the first page.
-2. Turn the page over or put the next one on the glass and click **Add another page**. Repeat this
+2. Turn the page over or put the next one on the glass and click **Scan another page**. Repeat this
    for as many pages as you like. The settings stay the same.
 3. Click **Finish**. The pages become **one PDF**, in the order you scanned them.
 

@@ -70,8 +70,9 @@ Adressen sieht nur SU.
 
 Quelle: Mopria eSCL Scan Technical Specification 2.x, Verhalten wie sane-airscan.
 
-1. `GET {base}ScannerStatus` (optional): `pwg:State` ≠ `Idle` → `busy`; beim Einzug
-   `scan:AdfState` Jam/Misfeed → `jam`, `ScannerAdfEmpty` → `adf_empty`.
+1. `GET {base}ScannerStatus` (optional): `scan:AdfState` Jam/Misfeed → `jam` (beim Einzug immer,
+   beim Vorlagenglas nur, wenn `pwg:State` ≠ `Idle`: Geräte bleiben bei einem Stau in `Processing`);
+   sonst `pwg:State` ≠ `Idle` → `busy`; beim Einzug `ScannerAdfEmpty` → `adf_empty`.
 2. `POST {base}ScanJobs` (`text/xml`, `scan:ScanSettings` mit `pwg:InputSource` Platen/Feeder,
    `scan:Duplex`, `scan:ColorMode`, `scan:X/YResolution`, `pwg:DocumentFormat` +
    `scan:DocumentFormatExt`, `pwg:ScanRegions` in `escl:ThreeHundredthsOfInches`).
@@ -84,6 +85,9 @@ Quelle: Mopria eSCL Scan Technical Specification 2.x, Verhalten wie sane-airscan
    Nach `404` mit Seiten: Status prüfen (AdfJam / Auftrag `Aborted` mit `*Jam*`) → `jam`, die
    Seiten werden verworfen. Ohne Seite: Status → `jam` / `adf_empty` / `protocol`. Andere Codes →
    Status → `jam` / `cancelled` / `protocol`, danach `DELETE {job}`.
+   Bricht die Verbindung bei `POST ScanJobs` oder `NextDocument` ab (Epson ET-3850 bei Papierstau),
+   wird der Status bis zu dreimal im Abstand von 1 s gefragt (je höchstens 5 s): Stau → `jam`,
+   Gerät antwortet ohne Stau → `protocol`, keine Antwort → `unreachable`.
 4. Abbruch: vor jeder Anfrage geprüft → `DELETE {job}` → `cancelled`. Danach (`job::execute`)
    noch einmal vor dem PDF-Bau und unmittelbar vor der Übergabe an die Pipeline → Seiten/PDF
    verworfen, `cancelled`. Die Übergabe ist der Festlegepunkt: Abbruch und Übergabe entscheiden

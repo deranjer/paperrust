@@ -59,7 +59,7 @@ Das Vorlagenglas erfasst immer nur eine Seite. Mit **Mehrere Seiten in ein Dokum
 Vorlagenglas eingeschaltet, beim Einzug ausgeschaltet) behält PaperRust die Seiten, bis Sie fertig sind:
 
 1. Die erste Seite scannen.
-2. Das Blatt umdrehen oder das nächste auflegen und **Weitere Seite hinzufügen** klicken. Das geht
+2. Das Blatt umdrehen oder das nächste auflegen und **Weitere Seite scannen** klicken. Das geht
    beliebig oft. Die Einstellungen bleiben gleich.
 3. **Fertig** klicken. Aus den Seiten wird **ein PDF**, in der Reihenfolge, in der Sie gescannt haben.
 

@@ -22,6 +22,11 @@ pub struct Fake {
     pub not_ready_each: usize,
     /// jam after this many pages
     pub jam_after: Option<usize>,
+    /// after this many pages `NextDocument` drops the connection without an answer
+    pub drop_after: Option<usize>,
+    /// a dropped connection is a jam, which the status shows this much later (Epson ET-3850:
+    /// `Processing` + `ScannerAdfJam`, no reasons at the job)
+    pub drop_is_jam_ms: Option<u64>,
     /// `POST ScanJobs` → 503
     pub busy_post: bool,
     /// ScannerStatus reports "Processing"
@@ -51,7 +56,8 @@ async fn caps() -> Response {
 }
 
 async fn status(State(f): S) -> Response {
-    let state = if f.busy_status { "Processing" } else { "Idle" };
+    let jam_after_drop = f.drop_is_jam_ms.is_some() && f.jammed.load(Ordering::SeqCst);
+    let state = if f.busy_status || jam_after_drop { "Processing" } else { "Idle" };
     let adf = if f.jammed.load(Ordering::SeqCst) {
         "ScannerAdfJam"
     } else if f.adf_empty {
@@ -59,7 +65,9 @@ async fn status(State(f): S) -> Response {
     } else {
         "ScannerAdfLoaded"
     };
-    let job = if f.jammed.load(Ordering::SeqCst) {
+    let job = if jam_after_drop {
+        "<scan:Jobs><scan:JobInfo><pwg:JobUri>/eSCL/ScanJobs/job1</pwg:JobUri><pwg:JobState>Aborted</pwg:JobState></scan:JobInfo></scan:Jobs>"
+    } else if f.jammed.load(Ordering::SeqCst) {
         "<scan:Jobs><scan:JobInfo><pwg:JobUri>/eSCL/ScanJobs/job1</pwg:JobUri><pwg:JobState>Aborted</pwg:JobState><pwg:JobStateReasons><pwg:JobStateReason>AdfJam</pwg:JobStateReason></pwg:JobStateReasons></scan:JobInfo></scan:Jobs>"
     } else {
         ""
@@ -107,6 +115,17 @@ async fn next(State(f): S, Path(_job): Path<String>) -> Response {
     {
         f.jammed.store(true, Ordering::SeqCst);
         return StatusCode::NOT_FOUND.into_response();
+    }
+    if f.drop_after.is_some_and(|n| delivered >= n) {
+        if let Some(ms) = f.drop_is_jam_ms {
+            let f = f.clone();
+            tokio::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+                f.jammed.store(true, Ordering::SeqCst);
+            });
+        }
+        // a panicking handler closes the connection (resume_unwind: without a message)
+        std::panic::resume_unwind(Box::new("connection dropped"));
     }
     let total = if !f.feeder.load(Ordering::SeqCst) {
         usize::MAX // Flatbed: the client has to stop by itself
