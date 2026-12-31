@@ -45,6 +45,14 @@ see only the name, not the address.
 3. Click **Scan**. PaperRust fetches page after page until the feeder is empty, turns them into
    **one PDF** and hands it over for processing.
 
+#### Your own defaults
+
+If you always scan the same way, for example in greyscale, set the form the way you want it and click
+**Save as my default**. **Scan** then opens with these values: scanner, source, both sides, several
+pages, resolution and colour. The defaults belong to your account, so they apply on every device you
+sign in on and do not affect other users. To change them, set the form again and save again. If a
+scanner does not support a saved value, PaperRust uses one it supports.
+
 #### Both sides or several pages on the flatbed
 
 A flatbed scans one side at a time. With **Several pages into one document** (on by default for the

@@ -2465,6 +2465,8 @@
   "scan.manage_scanners": "Gestisci scanner",
   "scan.no_scanners": "Nessuno scanner è ancora configurato.",
   "scan.pages_kept": "Le {$PH} pagina/e scansionate prima vengono conservate.",
+  "scan.is_default": "Queste sono le tue impostazioni predefinite",
+  "scan.save_default": "Salva come predefinite",
   "scan.resolution": "Risoluzione",
   "scan.retry": "Riprova",
   "scan.scan": "Scansiona",

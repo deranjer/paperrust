@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../../../api/v1'
 import en from '../../../../i18n/en-US.json'
-import { choices, collectByDefault, defaultResolution, effectiveSource, ERROR_KEYS, errorCode, fieldMessage, formatFingerprint, isFinished, smtpHost, usesHttps, type Capabilities } from './scan-api'
+import { choices, collectByDefault, collectFor, parseDefaults, pickColor, pickResolution, defaultResolution, effectiveSource, ERROR_KEYS, errorCode, fieldMessage, formatFingerprint, isFinished, smtpHost, usesHttps, type Capabilities } from './scan-api'
 
 const caps: Capabilities = {
   scanner: 1,
@@ -57,6 +57,26 @@ describe('scan helpers', () => {
     expect(defaultResolution([100, 200, 600])).toBe(200)
     expect(defaultResolution([600, 1200])).toBe(600)
     expect(defaultResolution([])).toBeUndefined()
+  })
+
+  it('reads the saved defaults and drops malformed values', () => {
+    const d = { scanner: 2, source: 'flatbed', duplex: false, resolution: 200, color: 'grayscale', collect: false }
+    expect(parseDefaults(d)).toEqual(d)
+    expect(parseDefaults({ ...d, scanner: '2', source: 'x', color: 'toString', resolution: null })).toEqual({ duplex: false, collect: false })
+    for (const raw of [undefined, null, 'x', 1]) expect(parseDefaults(raw)).toEqual({})
+  })
+
+  it('uses a saved default only where the scanner supports it', () => {
+    expect(pickColor(['bw', 'grayscale', 'color'], undefined, 'grayscale')).toBe('grayscale')
+    expect(pickColor(['bw', 'grayscale', 'color'], 'bw', 'grayscale')).toBe('bw')
+    expect(pickColor(['bw', 'color'], undefined, 'grayscale')).toBe('color')
+    expect(pickColor(['bw'], undefined, 'grayscale')).toBe('bw')
+    expect(pickColor([])).toBe('color')
+    expect(pickResolution([100, 200, 300], undefined, 200)).toBe(200)
+    expect(pickResolution([100, 300], undefined, 200)).toBe(300)
+    expect(collectFor('flatbed', { source: 'flatbed', collect: false })).toBe(false)
+    expect(collectFor('adf', { source: 'flatbed', collect: true })).toBe(false)
+    expect(collectFor('flatbed', {})).toBe(true)
   })
 
   it('reads error codes and field messages', () => {

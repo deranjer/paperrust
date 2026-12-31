@@ -2465,6 +2465,8 @@
   "scan.manage_scanners": "Scanners beheren",
   "scan.no_scanners": "Er is nog geen scanner ingesteld.",
   "scan.pages_kept": "De {$PH} eerder gescande pagina(’s) blijven behouden.",
+  "scan.is_default": "Dit zijn uw standaardinstellingen",
+  "scan.save_default": "Als mijn standaard opslaan",
   "scan.resolution": "Resolutie",
   "scan.retry": "Opnieuw",
   "scan.scan": "Scannen",

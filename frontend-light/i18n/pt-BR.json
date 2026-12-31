@@ -2465,6 +2465,8 @@
   "scan.manage_scanners": "Gerenciar scanners",
   "scan.no_scanners": "Nenhum scanner foi configurado ainda.",
   "scan.pages_kept": "As {$PH} página(s) digitalizadas antes são mantidas.",
+  "scan.is_default": "Estas são suas configurações padrão",
+  "scan.save_default": "Salvar como meu padrão",
   "scan.resolution": "Resolução",
   "scan.retry": "Repetir",
   "scan.scan": "Digitalizar",

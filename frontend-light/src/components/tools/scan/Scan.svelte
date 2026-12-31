@@ -9,13 +9,13 @@
   import { onDestroy, onMount } from 'svelte'
   import { t } from '../../../lib/i18n'
   import { icon } from '../../common/bootstrap-icon/icon'
-  import { session } from '../../../stores/settings.svelte'
+  import { rawValue, session } from '../../../stores/settings.svelte'
   import { router } from '../../../router.svelte'
   import PageHeader from '../../common/page-header/PageHeader.svelte'
   import {
-    addPages, cancelJob, capabilities, choices, collectByDefault, COLOR_KEYS, defaultResolution, effectiveSource, ERROR_KEYS, errorCode, finishJob, getJob, isFinished,
-    listJobs, listScanners, SOURCE_KEYS, startScan,
-    type Capabilities, type ColorId, type ScanJob, type Scanner, type SourceId,
+    addPages, cancelJob, capabilities, choices, collectFor, COLOR_KEYS, effectiveSource, ERROR_KEYS, errorCode, finishJob, getJob, isFinished,
+    listJobs, listScanners, parseDefaults, pickColor, pickResolution, SCAN_DEFAULTS_KEY, SOURCE_KEYS, startScan,
+    type Capabilities, type ColorId, type ScanDefaults, type ScanJob, type Scanner, type SourceId,
   } from './scan-api'
 
   const DOCS = withPrefix('/rs/docs/scanner.md')
@@ -44,6 +44,12 @@
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const choice = $derived(choices(caps, effectiveSource(source, duplex)))
+  /** the user's own defaults, saved in the account */
+  const saved = $derived(parseDefaults(rawValue(session.settings, SCAN_DEFAULTS_KEY)))
+  const current = $derived<ScanDefaults>({ scanner: scannerId ?? undefined, source: source === 'flatbed' ? 'flatbed' : 'adf', duplex, resolution, color, collect })
+  const isDefault = $derived((Object.keys(current) as (keyof ScanDefaults)[]).every((k) => current[k] === saved[k]))
+  let savingDefaults = $state(false)
+  let defaultsError = $state('')
   const running = $derived(!!job && !isFinished(job.state))
   const isSuperuser = $derived(!!session.data?.user?.is_superuser)
 
@@ -53,7 +59,7 @@
     try {
       scanners = await listScanners()
       await resume()
-      if (scanners.length) await select(scanners[0].id)
+      if (scanners.length) await select((scanners.find((s) => s.id === saved.scanner) ?? scanners[0]).id)
     } catch {
       loadError = t('scan.could_not_load_scanners')
     } finally {
@@ -70,10 +76,10 @@
     try {
       caps = await capabilities(id)
       const c = choices(caps, 'adf')
-      source = c.sources[0] ?? 'flatbed'
-      duplex = false
-      collect = collectByDefault(source)
-      applyDefaults()
+      source = c.sources.find((s) => s === saved.source) ?? c.sources[0] ?? 'flatbed'
+      duplex = source === 'adf' && c.duplex && !!saved.duplex
+      collect = collectFor(source, saved)
+      applyDefaults(true)
     } catch (e) {
       capsError = errorText(errorCode(e))
     } finally {
@@ -81,11 +87,28 @@
     }
   }
 
-  /** Adapt values to the chosen source (replace unsupported ones). */
-  function applyDefaults() {
+  /** Adapt values to the chosen source (replace unsupported ones); `fresh`: start from the user's defaults. */
+  function applyDefaults(fresh = false) {
     const c = choices(caps, effectiveSource(source, duplex))
-    if (resolution === undefined || !c.resolutions.includes(resolution)) resolution = defaultResolution(c.resolutions)
-    if (!c.colors.includes(color)) color = c.colors.includes('color') ? 'color' : (c.colors[0] ?? 'color')
+    resolution = pickResolution(c.resolutions, fresh ? undefined : resolution, saved.resolution)
+    color = pickColor(c.colors, fresh ? undefined : color, saved.color)
+  }
+
+  /** Save the values in the form as the user's defaults. */
+  async function saveDefaults() {
+    savingDefaults = true
+    defaultsError = ''
+    const before = rawValue(session.settings, SCAN_DEFAULTS_KEY) ?? null
+    const { setSetting, storeSettings } = await import('../../../stores/settingsSave.svelte')
+    try {
+      setSetting(SCAN_DEFAULTS_KEY, $state.snapshot(current))
+      await storeSettings()
+    } catch {
+      setSetting(SCAN_DEFAULTS_KEY, before)
+      defaultsError = t('common.could_not_save')
+    } finally {
+      savingDefaults = false
+    }
   }
 
   async function scan() {
@@ -271,13 +294,13 @@
               {#each choice.sources as s (s)}
                 <div class="form-check form-check-inline">
                   <input class="form-check-input" type="radio" id="scan-src-{s}" name="scan-source" value={s} checked={source === s}
-                    onchange={() => { source = s; if (s === 'flatbed') duplex = false; collect = collectByDefault(s); applyDefaults() }} />
+                    onchange={() => { source = s; if (s === 'flatbed') duplex = false; collect = collectFor(s, saved); applyDefaults() }} />
                   <label class="form-check-label" for="scan-src-{s}">{t(SOURCE_KEYS[s])}</label>
                 </div>
               {/each}
               {#if choice.duplex && source === 'adf'}
                 <div class="form-check form-switch mt-2">
-                  <input class="form-check-input" type="checkbox" role="switch" id="scan-duplex" bind:checked={duplex} onchange={applyDefaults} />
+                  <input class="form-check-input" type="checkbox" role="switch" id="scan-duplex" bind:checked={duplex} onchange={() => applyDefaults()} />
                   <label class="form-check-label" for="scan-duplex">{t('scan.duplex')}</label>
                 </div>
               {/if}
@@ -320,9 +343,20 @@
               <div class="alert alert-danger">{startError}</div>
             {/if}
 
-            <button class="btn btn-primary" type="submit" disabled={starting || running}>
-              {#if starting}<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{:else}<pngx-bs-icon name="printer" class="me-1">{@html icon('printer')}</pngx-bs-icon>{/if}{t('scan.scan')}
-            </button>
+            {#if defaultsError}
+              <div class="alert alert-danger" role="alert">{defaultsError}</div>
+            {/if}
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button class="btn btn-primary" type="submit" disabled={starting || running}>
+                {#if starting}<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{:else}<pngx-bs-icon name="printer" class="me-1">{@html icon('printer')}</pngx-bs-icon>{/if}{t('scan.scan')}
+              </button>
+              {#if isDefault}
+                <span class="text-muted small ms-auto" id="scan-is-default" role="status">{t('scan.is_default')}</span>
+              {:else}
+                <button class="btn btn-outline-secondary btn-sm ms-auto" type="button" id="scan-save-default" disabled={savingDefaults} onclick={saveDefaults}>{t('scan.save_default')}</button>
+              {/if}
+            </div>
           {/if}
         </div>
       </form>

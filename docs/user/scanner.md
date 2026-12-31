@@ -45,6 +45,14 @@ Normale Benutzer sehen nur den Namen, nicht die Adresse.
 3. **Scannen** klicken. PaperRust holt Seite für Seite, bis der Einzug leer ist, macht daraus
    **ein PDF** und gibt es in die Verarbeitung.
 
+#### Eigene Standardwerte
+
+Wenn Sie immer gleich scannen, zum Beispiel in Graustufen, stellen Sie das Formular passend ein und
+klicken **Als meinen Standard speichern**. **Scannen** öffnet sich dann mit diesen Werten: Scanner,
+Quelle, Beidseitig, mehrere Seiten, Auflösung und Farbe. Die Werte gehören zu Ihrem Konto: Sie gelten
+auf jedem Gerät, an dem Sie sich anmelden, und nicht für andere Benutzer. Zum Ändern neu einstellen und
+erneut speichern. Kann ein Scanner einen gespeicherten Wert nicht, nimmt PaperRust einen, den er kann.
+
 #### Beide Seiten oder mehrere Seiten auf dem Vorlagenglas
 
 Das Vorlagenglas erfasst immer nur eine Seite. Mit **Mehrere Seiten in ein Dokument** (beim

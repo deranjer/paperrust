@@ -2465,6 +2465,8 @@
   "scan.manage_scanners": "Hantera skannrar",
   "scan.no_scanners": "Ingen skanner har konfigurerats ännu.",
   "scan.pages_kept": "De {$PH} sidor som redan skannats behålls.",
+  "scan.is_default": "Det här är dina standardinställningar",
+  "scan.save_default": "Spara som min standard",
   "scan.resolution": "Upplösning",
   "scan.retry": "Försök igen",
   "scan.scan": "Skanna",

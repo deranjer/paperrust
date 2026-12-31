@@ -220,6 +220,45 @@ export function defaultResolution(list: number[]): number | undefined {
 /** Collect several pages by default? The glass takes one side at a time, the feeder the whole stack. */
 export const collectByDefault = (s: SourceId) => s === 'flatbed'
 
+/** The user's own defaults for the scan form (ui_settings `paperrust.scan.defaults`). */
+export const SCAN_DEFAULTS_KEY = 'paperrust:scan:defaults'
+
+export interface ScanDefaults {
+  scanner?: number
+  source?: 'adf' | 'flatbed'
+  duplex?: boolean
+  resolution?: number
+  color?: ColorId
+  collect?: boolean
+}
+
+/** Read stored defaults; unknown or malformed values are left out. */
+export function parseDefaults(raw: unknown): ScanDefaults {
+  if (!raw || typeof raw !== 'object') return {}
+  const v = raw as Record<string, unknown>
+  const d: ScanDefaults = {}
+  if (typeof v.scanner === 'number') d.scanner = v.scanner
+  if (v.source === 'adf' || v.source === 'flatbed') d.source = v.source
+  if (typeof v.duplex === 'boolean') d.duplex = v.duplex
+  if (typeof v.resolution === 'number') d.resolution = v.resolution
+  if (typeof v.color === 'string' && Object.hasOwn(COLOR_KEYS, v.color)) d.color = v.color as ColorId
+  if (typeof v.collect === 'boolean') d.collect = v.collect
+  return d
+}
+
+/** First color mode of `wanted` the source supports, otherwise color, otherwise its first one. */
+export function pickColor(list: ColorId[], ...wanted: (ColorId | undefined)[]): ColorId {
+  return [...wanted, 'color' as const].find((c) => c !== undefined && list.includes(c)) ?? list[0] ?? 'color'
+}
+
+/** First resolution of `wanted` the source supports, otherwise the built-in default. */
+export function pickResolution(list: number[], ...wanted: (number | undefined)[]): number | undefined {
+  return wanted.find((r) => r !== undefined && list.includes(r)) ?? defaultResolution(list)
+}
+
+/** Collect pages for this source? The stored choice counts only for the source it was saved with. */
+export const collectFor = (s: SourceId, d: ScanDefaults) => (d.source === s ? d.collect : undefined) ?? collectByDefault(s)
+
 export const isFinished = (s: JobStateId) => s === 'done' || s === 'failed' || s === 'cancelled'
 
 /** SMTP address for the instructions: host name of the page + port. */

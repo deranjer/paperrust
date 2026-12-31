@@ -2465,6 +2465,8 @@
   "scan.manage_scanners": "Spravovat skenery",
   "scan.no_scanners": "Zatím není nastaven žádný skener.",
   "scan.pages_kept": "Dříve naskenované stránky ({$PH}) zůstávají zachovány.",
+  "scan.is_default": "Toto je vaše výchozí nastavení",
+  "scan.save_default": "Uložit jako moje výchozí",
   "scan.resolution": "Rozlišení",
   "scan.retry": "Znovu",
   "scan.scan": "Skenovat",
