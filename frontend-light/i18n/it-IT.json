@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Colore",
   "scan.could_not_load_scanners": "Impossibile caricare gli scanner.",
   "scan.done": "{$PH} pagina/e scansionata/e e inviata/e all’elaborazione.",
+  "scan.discard_hint": "Tutte le pagine scansionate finora verranno eliminate. L’operazione non può essere annullata.",
+  "scan.discard_title": "Scartare questa scansione?",
   "scan.duplex": "Fronte/retro (duplex)",
   "scan.error_adf_empty": "L’alimentatore documenti è vuoto.",
   "scan.error_busy": "Lo scanner è occupato. Attendi un momento e riprova.",

@@ -8,10 +8,12 @@
   import { withPrefix } from '../../../lib/script-prefix'
   import { onDestroy, onMount } from 'svelte'
   import { t } from '../../../lib/i18n'
+  import { modals } from '../../../lib/modal.svelte'
   import { icon } from '../../common/bootstrap-icon/icon'
   import { rawValue, session } from '../../../stores/settings.svelte'
   import { router } from '../../../router.svelte'
   import PageHeader from '../../common/page-header/PageHeader.svelte'
+  import ConfirmDialog from '../../common/confirm-dialog/ConfirmDialog.svelte'
   import ScanPages from './ScanPages.svelte'
   import {
     addPages, cancelJob, capabilities, choices, collectFor, COLOR_KEYS, effectiveSource, ERROR_KEYS, errorCode, finishJob, getJob, isFinished,
@@ -188,7 +190,10 @@
   }
   const rescan = (page: number) => step((id) => rescanPage(id, page))
   const remove = (page: number) => step((id) => removePage(id, page))
-  const discard = (id: string) => cancelJob(id).then((r) => r.job)
+  async function discard() {
+    const texts = { title: t('scan.discard_title'), message: t('scan.discard_hint'), btnCaption: t('common.discard'), btnClass: 'btn-danger' }
+    if ((await modals.open<string>(ConfirmDialog, texts).result) === 'confirm') step((id) => cancelJob(id).then((r) => r.job))
+  }
 
   /** Back to the form; the settings stay, nothing is scanned. */
   function again() {
@@ -258,7 +263,7 @@
                 <D2Icon name="plus-circle" />{t('scan.add_page')}
               </button>
               <button class="btn btn-primary btn-sm" type="button" id="scan-finish" disabled={busy} onclick={() => step(finishJob)}>{t('scan.finish')}</button>
-              <button class="btn btn-outline-secondary btn-sm ms-auto" type="button" id="scan-discard" disabled={busy} onclick={() => step(discard)}>{t('common.discard')}</button>
+              <button class="btn btn-outline-secondary btn-sm ms-auto" type="button" id="scan-discard" disabled={busy} onclick={discard}>{t('common.discard')}</button>
             </div>
           {:else if job.state === 'processing'}
             <div class="d-flex align-items-center gap-2">

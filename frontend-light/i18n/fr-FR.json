@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Couleur",
   "scan.could_not_load_scanners": "Impossible de charger les scanners.",
   "scan.done": "{$PH} page(s) numérisée(s) et transmise(s) au traitement.",
+  "scan.discard_hint": "Toutes les pages numérisées jusqu’ici seront supprimées. Cette action est irréversible.",
+  "scan.discard_title": "Abandonner cette numérisation ?",
   "scan.duplex": "Recto verso (duplex)",
   "scan.error_adf_empty": "Le chargeur de documents est vide.",
   "scan.error_busy": "Le scanner est occupé. Patientez un instant puis réessayez.",

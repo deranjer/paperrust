@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Cor",
   "scan.could_not_load_scanners": "Não foi possível carregar os scanners.",
   "scan.done": "{$PH} página(s) digitalizada(s) e enviada(s) para processamento.",
+  "scan.discard_hint": "Todas as páginas digitalizadas até agora serão excluídas. Esta ação não pode ser desfeita.",
+  "scan.discard_title": "Descartar esta digitalização?",
   "scan.duplex": "Frente e verso (duplex)",
   "scan.error_adf_empty": "O alimentador de documentos está vazio.",
   "scan.error_busy": "O scanner está ocupado. Aguarde um pouco e tente novamente.",

@@ -73,7 +73,7 @@ Vorlagenglas eingeschaltet, beim Einzug ausgeschaltet) behält PaperRust die Sei
 - Manche Scanner liefern einen ganzen Stapel als ein PDF. Dessen Seiten haben kein Bild und lassen
   sich nicht einzeln ersetzen oder entfernen.
 - Schlägt eine weitere Seite fehl oder brechen Sie sie ab, bleiben die vorher gescannten Seiten erhalten.
-- **Verwerfen** wirft alle Seiten dieses Scans weg.
+- **Verwerfen** wirft nach einer Rückfrage alle Seiten dieses Scans weg.
 - Sie können die Seite zwischendurch schließen: Beim nächsten Öffnen von **Scannen** sind Ihre Seiten
   noch da. Tun Sie 30 Minuten lang nichts, speichert PaperRust die vorhandenen Seiten als Dokument.
 - Bis zum Abschluss liegen die Seiten nur im Arbeitsspeicher des Servers. Wird PaperRust vorher neu

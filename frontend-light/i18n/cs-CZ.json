@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Barva",
   "scan.could_not_load_scanners": "Skenery se nepodařilo načíst.",
   "scan.done": "Naskenováno {$PH} str. a předáno ke zpracování.",
+  "scan.discard_hint": "Všechny dosud naskenované stránky budou smazány. Tuto akci nelze vrátit zpět.",
+  "scan.discard_title": "Zahodit tento sken?",
   "scan.duplex": "Oboustranně (duplex)",
   "scan.error_adf_empty": "Podavač dokumentů je prázdný.",
   "scan.error_busy": "Skener je zaneprázdněný. Chvíli počkejte a zkuste to znovu.",

@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Farbe",
   "scan.could_not_load_scanners": "Die Scanner konnten nicht geladen werden.",
   "scan.done": "{$PH} Seite(n) gescannt und an die Verarbeitung übergeben.",
+  "scan.discard_hint": "Alle bisher gescannten Seiten werden gelöscht. Das lässt sich nicht rückgängig machen.",
+  "scan.discard_title": "Diesen Scan verwerfen?",
   "scan.duplex": "Beidseitig (Duplex)",
   "scan.error_adf_empty": "Der Einzug ist leer.",
   "scan.error_busy": "Der Scanner ist gerade belegt. Warten Sie kurz und versuchen Sie es erneut.",

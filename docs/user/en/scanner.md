@@ -72,7 +72,7 @@ flatbed, off for the feeder) PaperRust keeps the pages until you are done:
 - Some scanners deliver a whole stack as one PDF. Its pages have no picture and cannot be replaced or
   removed one by one.
 - If an additional page fails or you cancel it, the pages scanned before are kept.
-- **Discard** throws all pages of this scan away.
+- **Discard** throws all pages of this scan away, after asking you first.
 - You can close the page in between: the next time you open **Scan**, your pages are still there. If
   you do nothing for 30 minutes, PaperRust saves the pages it has as a document.
 - The pages are only in the server's memory until you finish. If PaperRust is restarted before that,

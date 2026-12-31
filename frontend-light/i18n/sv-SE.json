@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Färg",
   "scan.could_not_load_scanners": "Det gick inte att läsa in skannrarna.",
   "scan.done": "{$PH} sida/sidor skannade och skickade för bearbetning.",
+  "scan.discard_hint": "Alla sidor som skannats hittills raderas. Detta kan inte ångras.",
+  "scan.discard_title": "Förkasta den här skanningen?",
   "scan.duplex": "Dubbelsidigt (duplex)",
   "scan.error_adf_empty": "Dokumentmataren är tom.",
   "scan.error_busy": "Skannern är upptagen. Vänta en stund och försök igen.",

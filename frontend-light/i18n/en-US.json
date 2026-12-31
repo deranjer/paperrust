@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Colour",
   "scan.could_not_load_scanners": "Could not load the scanners.",
   "scan.done": "{$PH} page(s) scanned and handed over for processing.",
+  "scan.discard_hint": "All pages scanned so far will be deleted. This cannot be undone.",
+  "scan.discard_title": "Discard this scan?",
   "scan.duplex": "Both sides (duplex)",
   "scan.error_adf_empty": "The document feeder is empty.",
   "scan.error_busy": "The scanner is busy. Wait a moment and try again.",

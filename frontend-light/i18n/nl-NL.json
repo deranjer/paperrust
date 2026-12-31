@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Kleur",
   "scan.could_not_load_scanners": "De scanners konden niet worden geladen.",
   "scan.done": "{$PH} pagina(’s) gescand en doorgegeven voor verwerking.",
+  "scan.discard_hint": "Alle tot nu toe gescande pagina’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "scan.discard_title": "Deze scan verwerpen?",
   "scan.duplex": "Dubbelzijdig (duplex)",
   "scan.error_adf_empty": "De documentinvoer is leeg.",
   "scan.error_busy": "De scanner is bezet. Wacht even en probeer het opnieuw.",

@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Color",
   "scan.could_not_load_scanners": "No se pudieron cargar los escáneres.",
   "scan.done": "{$PH} página(s) escaneada(s) y enviada(s) al procesamiento.",
+  "scan.discard_hint": "Se eliminarán todas las páginas escaneadas hasta ahora. Esta acción no se puede deshacer.",
+  "scan.discard_title": "¿Descartar este escaneo?",
   "scan.duplex": "Doble cara (dúplex)",
   "scan.error_adf_empty": "El alimentador de documentos está vacío.",
   "scan.error_busy": "El escáner está ocupado. Espere un momento e inténtelo de nuevo.",

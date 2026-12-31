@@ -2441,6 +2441,8 @@
   "scan.color_mode": "Kolor",
   "scan.could_not_load_scanners": "Nie udało się wczytać skanerów.",
   "scan.done": "Zeskanowano {$PH} str. i przekazano do przetwarzania.",
+  "scan.discard_hint": "Wszystkie dotychczas zeskanowane strony zostaną usunięte. Tej operacji nie można cofnąć.",
+  "scan.discard_title": "Odrzucić ten skan?",
   "scan.duplex": "Dwustronnie (dupleks)",
   "scan.error_adf_empty": "Podajnik dokumentów jest pusty.",
   "scan.error_busy": "Skaner jest zajęty. Poczekaj chwilę i spróbuj ponownie.",
