@@ -77,6 +77,12 @@ pub enum ScanError {
     /// Adding pages or finishing was asked for a job that is not waiting for it.
     #[error("this scan is not waiting for more pages")]
     NotWaiting,
+    /// The scan holds no such page (any more), or it is part of a multi-page PDF from the device.
+    #[error("this scan has no such page")]
+    PageUnknown,
+    /// A page was to be scanned again, but more than one sheet came.
+    #[error("more than one sheet was scanned; the old page was kept")]
+    OneSheet,
 }
 
 /// Bytes → MiB for messages (at least 1, so that tiny test limits do not read as "0 MiB").
@@ -104,6 +110,8 @@ impl ScanError {
             ScanError::CertificateUnconfirmed => "certificate_unconfirmed",
             ScanError::MemoryBudget(_) => "server_busy",
             ScanError::NotWaiting => "not_waiting",
+            ScanError::PageUnknown => "page_unknown",
+            ScanError::OneSheet => "one_sheet",
         }
     }
 }

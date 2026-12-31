@@ -332,9 +332,23 @@ async fn run(url: String) {
     let (st, v) = call(&r, "POST", &format!("{url}pages/"), Some(ADDER), None).await;
     assert_eq!((st, v["state"].clone()), (StatusCode::OK, json!("scanning")), "{v}");
     assert_eq!(until("waiting").await["pages"], 2);
+    // scan a page again in its place, take a page out; only whoever may see the job
+    for (method, uri) in [("DELETE", page.clone()), ("POST", format!("{page}rescan/"))] {
+        assert_eq!(call(&r, method, &uri, Some(VIEWER), None).await.0, StatusCode::FORBIDDEN, "{uri}");
+    }
+    let (st, v) = call(&r, "POST", &format!("{page}rescan/"), Some(ADDER), None).await;
+    assert_eq!((st, v["state"].clone(), v["rescanning"].clone()), (StatusCode::OK, json!("scanning"), json!(1)), "{v}");
+    let v = until("waiting").await;
+    assert_eq!((v["held"][0]["id"].clone(), v["held"][1]["id"].clone()), (json!(3), json!(2)), "{v}");
+    for (method, uri) in [("DELETE", page.clone()), ("DELETE", format!("{url}pages/x/")), ("POST", format!("{page}rescan/"))] {
+        let (st, v) = call(&r, method, &uri, Some(ADDER), None).await;
+        assert_eq!((st, v["code"].clone()), (StatusCode::NOT_FOUND, json!("page_unknown")), "{uri}");
+    }
+    let (st, v) = call(&r, "DELETE", &format!("{url}pages/2/"), Some(ADDER), None).await;
+    assert_eq!((st, v["state"].clone(), v["pages"].clone()), (StatusCode::OK, json!("waiting"), json!(1)), "{v}");
     let (st, v) = call(&r, "POST", &format!("{url}finish/"), Some(ADDER), None).await;
     assert_eq!((st, v["state"].clone()), (StatusCode::OK, json!("processing")), "{v}");
-    assert_eq!(until("done").await["pages"], 2);
+    assert_eq!(until("done").await["pages"], 1);
     for step in ["pages", "finish"] {
         let (st, v) = call(&r, "POST", &format!("{url}{step}/"), Some(ADDER), None).await;
         assert_eq!((st, v["code"].clone()), (StatusCode::CONFLICT, json!("not_waiting")), "{v}");

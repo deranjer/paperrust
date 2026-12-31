@@ -39,7 +39,9 @@ Session). „add“ = aktiver Nutzer mit `documents.add_document` (Superuser hab
 | `scan.jobs.retrieve` | GET | `/api/x-scan/jobs/{id}/` | add + eigener Auftrag (SU: alle) | – | 200 Auftrag; fremd/unbekannt 404 `{"code": "job_unknown", "detail": "Scan job unknown. Scan jobs are kept in memory only; the server may have been restarted since the scan started."}` (gleicher Text für fremd und unbekannt) |
 | `scan.jobs.cancel` | POST | `/api/x-scan/jobs/{id}/cancel/` | wie retrieve | – | 200 `{cancel_requested, job}`; `cancel_requested: false`, wenn der Auftrag schon zu Ende ist oder gerade an die Pipeline übergeben wird (dann wird das Dokument eingelesen) |
 | `scan.jobs.add_pages` | POST | `/api/x-scan/jobs/{id}/pages/` | wie retrieve | – | 200 Auftrag (`scanning`): scannt mit denselben Einstellungen noch einmal und hängt die Seiten an. Auftrag wartet nicht → 409 `{code: "not_waiting"}`; Scanner von einem anderen Auftrag belegt → 409 `{code: "busy"}` |
-| `scan.jobs.page` | GET | `/api/x-scan/jobs/{id}/pages/{n}/` | wie retrieve | – | 200 `image/jpeg` (`Cache-Control: private, no-store`): verkleinertes Bild (längste Seite höchstens 1200 px) der gehaltenen Seite `n` (ab 1). Keine solche Seite, noch nicht fertig, nicht darstellbar (Gerät liefert PDF, Speicherbudget voll) oder Auftrag sammelt nicht mehr → 404 `{code: "page_unknown"}` |
+| `scan.jobs.page` | GET | `/api/x-scan/jobs/{id}/pages/{page}/` | wie retrieve | – | 200 `image/jpeg` (`Cache-Control: private, no-store`): verkleinertes Bild (längste Seite höchstens 1200 px) der gehaltenen Seite mit der id `page` (`held[].id`). Keine solche Seite, noch nicht fertig, nicht darstellbar (Gerät liefert PDF, Speicherbudget voll) oder Auftrag sammelt nicht mehr → 404 `{code: "page_unknown"}` |
+| `scan.jobs.remove_page` | DELETE | `/api/x-scan/jobs/{id}/pages/{page}/` | wie retrieve | – | 200 Auftrag ohne diese Seite; ohne seine letzte Seite ist er zu Ende (`cancelled`). Keine solche Seite oder `single: false` → 404 `{code: "page_unknown"}`; Auftrag wartet nicht → 409 `{code: "not_waiting"}` |
+| `scan.jobs.rescan_page` | POST | `/api/x-scan/jobs/{id}/pages/{page}/rescan/` | wie retrieve | – | 200 Auftrag (`scanning`, `rescanning: page`): scannt mit denselben Einstellungen, die neue Seite kommt an die Stelle der alten. Fehler wie `remove_page`; Scanner belegt → 409 `{code: "busy"}` |
 | `scan.jobs.finish` | POST | `/api/x-scan/jobs/{id}/finish/` | wie retrieve | – | 200 Auftrag (`processing`): ein PDF aus den gehaltenen Seiten. Auftrag wartet nicht → 409 `{code: "not_waiting"}` |
 | `scan.devices.list` | GET | `/api/x-scan/devices/` | SU | – | 200 `{count, results: [Gerät], smtp: {enabled, listen, port, tls, require_tls, implicit_tls, allow_plaintext, max_mb, error}}`. Geräte gelöschter Besitzer werden dabei widerrufen (s. Tabellen) |
 | `scan.devices.create` | POST | `/api/x-scan/devices/` | SU | `{name, owner, allowed_ips?}` | 201 Gerät + `token` (Klartext, **nur hier**). `owner` muss aktiv sein und `add_document` haben, sonst 400 |
@@ -53,15 +55,19 @@ Felder:
   `resolution`: dpi (50–2400, muss in den Fähigkeiten stehen). Fehlt etwas: Farbe (sonst erster
   Modus), 300 dpi (sonst nächstkleinere), Format JPEG (sonst PDF), Bereich = min(Gerät, A4).
   `hold: true`: Seiten nach dem Scan behalten (s. „Mehrere Scans, ein Dokument“).
-- Auftrag: `{id (uuid), scanner, source, state, pages, previews, hold, error: {code, message} | null, task_id, created}`,
-  `previews`: für so viele der gehaltenen Seiten steht das Bild (`scan.jobs.page`) fest, es wird nach
-  dem Scan Seite für Seite erzeugt. `state` ∈ `scanning`, `waiting`, `processing`, `done`, `failed`, `cancelled`. In `waiting` nennt `error`,
+- Auftrag: `{id (uuid), scanner, source, state, pages, held, rescanning, hold, error: {code, message} | null, task_id, created}`,
+  `held: [{id, preview, single}]`: die gehaltenen Seiten in der Reihenfolge des Dokuments (ohne die eines
+  laufenden Scans). `id` bleibt gleich, wenn andere Seiten wegfallen; eine neu gescannte Seite bekommt eine
+  neue. `preview` ∈ `pending`, `ready`, `none` (Bild `scan.jobs.page`, wird nach dem Scan Seite für Seite
+  erzeugt); `single: false` für Seiten eines mehrseitigen PDFs vom Gerät. `rescanning`: id der Seite, die
+  gerade neu gescannt wird, sonst `null`. `state` ∈ `scanning`, `waiting`, `processing`, `done`, `failed`, `cancelled`. In `waiting` nennt `error`,
   warum der letzte zusätzliche Scan keine Seiten brachte. Fehlercodes: `unreachable`,
   `busy`, `adf_empty`, `jam`, `cancelled`, `unsupported`, `protocol`, `too_large` (eine Seite > 200 MiB),
   `too_many_pages` (mehr als 500 physische Seiten), `job_too_large` (alle Seiten zusammen über
   `PAPERRUST_SCAN_MAX_JOB_MB`), `server_busy` (gemeinsames Speicherbudget aller laufenden Aufträge
   erschöpft), `certificate_changed` / `certificate_unconfirmed` (https-Scanner zeigt ein anderes
-  bzw. noch kein bestätigtes Zertifikat), `pdf`, `intake`.
+  bzw. noch kein bestätigtes Zertifikat), `one_sheet` (beim Neuscannen einer Seite kam mehr als ein
+  Blatt), `pdf`, `intake`.
 - Gerät: `{id, name, token_hint, owner_id, owner_username, allowed_ips, created, revoked_at,
   last_used, last_ip, documents_received}` – nie `token_hash`.
 
@@ -126,13 +132,16 @@ Duplex-Einzug): Mit `hold: true` wird nach dem Scan nichts übergeben; der Auftr
 und behält die Seiten im Speicher.
 - `pages/` scannt mit denselben Einstellungen erneut und hängt an, `finish/` baut ein PDF (ab da wie
   oben), `cancel/` verwirft im Zustand `waiting` alle Seiten.
+- `DELETE pages/{page}/` nimmt eine Seite heraus, `pages/{page}/rescan/` scannt sie neu. Die alte Seite
+  bleibt, bis die neue da ist, auch bei Fehler oder Abbruch. Beim Einzug wird genau ein Blatt erwartet
+  (sonst Abbruch am Gerät, `one_sheet`), bei Duplex zählt nur dieselbe Seite des Blatts.
 - Schlägt ein zusätzlicher Scan fehl oder wird er abgebrochen (`cancel/` während `scanning`), zählen nur
   dessen Seiten nicht; der Auftrag steht wieder auf `waiting`, `error` nennt den Grund. Beim ersten Scan
   bleibt es bei `failed`/`cancelled`.
 - Seitengrenze, `PAPERRUST_SCAN_MAX_JOB_MB` und Speicherbudget gelten für alle Seiten des Auftrags
   zusammen. Gehaltene Seiten bleiben im gemeinsamen Speicherbudget angerechnet.
 - Ein wartender Auftrag belegt den Scanner nicht; andere können dazwischen scannen.
-- 30 Minuten (`HOLD_IDLE`) ohne Aktion nach einem Scan → der Auftrag wird mit den vorhandenen Seiten
+- 30 Minuten (`HOLD_IDLE`) ohne Aktion nach einem Scan oder dem Entfernen einer Seite → der Auftrag wird mit den vorhandenen Seiten
   abgeschlossen (nichts Gescanntes geht verloren, der Speicher wird frei).
 - Übergänge werden unter der Sperre des Auftrags entschieden: zweimal `finish/` ergibt ein Dokument und
   einmal 409.
@@ -246,8 +255,8 @@ Rückbau: `DROP TABLE IF EXISTS paperrust_scan_device, paperrust_scanner;`
 ## Oberfläche (frontend-light)
 
 `tools/scan` (`Scan.svelte`, Recht add): Scanner, Quelle, Duplex, „Mehrere Seiten in ein Dokument“
-(`hold`, beim Vorlagenglas an, beim Einzug aus), Auflösung, Farbe, Titel, im Zustand `waiting` „Weitere Seite
-hinzufügen“, „Fertig“, „Verwerfen“; beim Öffnen wird ein eigener offener Auftrag wieder aufgenommen,
+(`hold`, beim Vorlagenglas an, beim Einzug aus), Auflösung, Farbe, Titel, im Zustand `waiting` die Seiten
+als Raster (groß ansehen, neu scannen, entfernen), „Weitere Seite scannen“, „Fertig“, „Verwerfen“; beim Öffnen wird ein eigener offener Auftrag wieder aufgenommen,
 Fortschritt (Abfrage jede Sekunde), Ergebnis/Fehler. `tools/scanners` (`Scanners.svelte`, SU):
 Scanner suchen/eintragen/umbenennen/entfernen, Geräte anlegen (Token einmal angezeigt),
 widerrufen, löschen, Zustand des SMTP-Empfangs. Seitenleiste: „Scannen“ (add), „Scanner“ (SU).

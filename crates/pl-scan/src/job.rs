@@ -25,7 +25,9 @@
 //! scan but keeps them and waits ([`JobState::Waiting`]) – flatbed-only devices deliver one side at
 //! a time. [`Registry::add_pages`] scans again with the same settings and appends, [`ScanJob::finish_pages`]
 //! continues with the PDF. A failed or cancelled additional scan only costs its own pages; the job
-//! waits again and shows the error. The limits apply to all pages of the job together. Without any
+//! waits again and shows the error. Each held page has its own id ([`HeldPage`]) and can be removed
+//! ([`ScanJob::remove_page`]) or scanned again in its place ([`Registry::rescan_page`]); the old page
+//! stays until the new one is there. The limits apply to all pages of the job together. Without any
 //! action for the hold time the pages are handed over as they are, so that nothing scanned is lost.
 //! A waiting job does not block its scanner for others.
 //!
@@ -228,6 +230,13 @@ impl Reservation {
 
     pub fn budget(&self) -> &MemoryBudget {
         &self.budget
+    }
+
+    /// Give `bytes` of the charge back.
+    fn shrink(&mut self, bytes: u64) {
+        let bytes = bytes.min(self.bytes);
+        self.bytes -= bytes;
+        self.budget.give_back(bytes);
     }
 
     /// Take over what `other` has charged (same budget).
@@ -491,6 +500,26 @@ pub struct JobError {
     pub message: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PreviewState {
+    /// Not made yet.
+    Pending,
+    Ready,
+    /// The page cannot be shown (the device delivered a PDF, no memory).
+    None,
+}
+
+/// A page kept by a job that holds its pages, in the order of the document.
+#[derive(Debug, Clone, Serialize)]
+pub struct HeldPage {
+    /// Stays the same when other pages are removed; a page scanned again gets a new one.
+    pub id: u32,
+    pub preview: PreviewState,
+    /// Can be removed or scanned again. `false` for the pages of a multi-page PDF from the device.
+    pub single: bool,
+}
+
 /// Public state of a job (response of `GET /api/x-scan/jobs/{id}/`).
 #[derive(Debug, Clone, Serialize)]
 pub struct JobView {
@@ -499,8 +528,11 @@ pub struct JobView {
     pub source: &'static str,
     pub state: JobState,
     pub pages: usize,
-    /// So many of the held pages have been prepared for viewing ([`ScanJob::preview`]).
-    pub previews: usize,
+    /// The pages kept so far (without those of a running scan); empty once they are not collected
+    /// any more.
+    pub held: Vec<HeldPage>,
+    /// Id of the held page that is being scanned again.
+    pub rescanning: Option<u32>,
     /// The job collects several scans into one document ([`JobSpec::hold`]).
     pub hold: bool,
     /// Why the job failed; in `waiting`: why the last additional scan brought no pages.
@@ -524,10 +556,35 @@ pub struct ScanJob {
     previews: Mutex<Option<Previews>>,
 }
 
-/// Small pictures of the held pages, one entry per physical page (`None` = cannot be shown).
+/// Small pictures of the held pages by page id.
 struct Previews {
-    pages: Vec<Option<Arc<Vec<u8>>>>,
+    pages: HashMap<u32, Arc<Vec<u8>>>,
     memory: Reservation,
+}
+
+impl Previews {
+    fn remove(&mut self, id: u32) {
+        if let Some(p) = self.pages.remove(&id) {
+            self.memory.shrink(p.len() as u64);
+        }
+    }
+}
+
+/// One answer of the device, kept for the document.
+struct Kept {
+    /// Id of its (first) page.
+    id: u32,
+    /// Physical pages in it.
+    count: usize,
+    /// Which side of the sheet (1 = back; only with the double-sided feeder).
+    side: usize,
+    page: Page,
+}
+
+impl Kept {
+    fn held(&self) -> impl Iterator<Item = HeldPage> + '_ {
+        (0..self.count).map(|n| HeldPage { id: self.id + n as u32, preview: PreviewState::Pending, single: self.count == 1 })
+    }
 }
 
 /// What a waiting job does next.
@@ -540,7 +597,7 @@ enum Step {
 /// Outcome of one scan of a job that holds its pages.
 enum Settled {
     /// The new pages belong to the job, it waits.
-    Kept,
+    Kept(Vec<Kept>),
     /// The new pages do not count, the job waits with the pages it had before.
     Dropped,
     /// There are no earlier pages: the job is over.
@@ -549,6 +606,11 @@ enum Settled {
 
 fn job_error(e: &ScanError) -> JobError {
     JobError { code: e.code(), message: e.to_string() }
+}
+
+/// Place of a held page that can be removed or scanned again.
+fn single_page(v: &JobView, id: u32) -> Result<usize, ScanError> {
+    v.held.iter().position(|h| h.id == id && h.single).ok_or(ScanError::PageUnknown)
 }
 
 impl ScanJob {
@@ -620,41 +682,80 @@ impl ScanJob {
 
     /// No more pages: build the document from the held ones.
     pub fn finish_pages(&self) -> Result<(), ScanError> {
-        self.leave_waiting(JobState::Processing)
+        self.leave_waiting(JobState::Processing, None)
     }
 
-    /// `Waiting` → `next`, decided under the `view` lock (two requests cannot both win).
-    fn leave_waiting(&self, next: JobState) -> Result<(), ScanError> {
+    /// Take a held page out. Without its last page the job is over, like after [`ScanJob::cancel`].
+    pub fn remove_page(&self, id: u32) -> Result<(), ScanError> {
         let mut v = self.lock_view();
         if v.state != JobState::Waiting {
             return Err(ScanError::NotWaiting);
         }
+        let i = single_page(&v, id)?;
+        v.held.remove(i);
+        v.pages = v.held.len();
+        v.error = None;
+        if let Some(p) = self.lock_previews().as_mut() {
+            p.remove(id);
+        }
+        if v.held.is_empty() {
+            v.state = JobState::Cancelled;
+            v.error = Some(job_error(&ScanError::Cancelled));
+            self.mark_finished();
+        }
+        // the task starts the hold time anew or ends
+        self.wake.notify_one();
+        Ok(())
+    }
+
+    /// `Waiting` → `next`, decided under the `view` lock (two requests cannot both win).
+    fn leave_waiting(&self, next: JobState, rescan: Option<u32>) -> Result<(), ScanError> {
+        let mut v = self.lock_view();
+        if v.state != JobState::Waiting {
+            return Err(ScanError::NotWaiting);
+        }
+        if let Some(id) = rescan {
+            single_page(&v, id)?;
+        }
         v.state = next;
+        v.rescanning = rescan;
         v.error = None;
         self.wake.notify_one();
         Ok(())
     }
 
-    /// End of one scan of a job that holds its pages; `before` = pages from earlier scans. Decided
-    /// under the `view` lock like [`ScanJob::cancel`]: a confirmed cancel never keeps the new pages.
-    fn settle(&self, before: usize, error: Option<ScanError>) -> Settled {
+    /// End of one scan of a job that holds its pages: `result` are its pages, which are appended or
+    /// take the place of the one scanned again. Decided under the `view` lock like
+    /// [`ScanJob::cancel`]: a confirmed cancel never keeps the new pages.
+    fn settle(&self, result: Result<Vec<Kept>, ScanError>) -> Settled {
         let mut v = self.lock_view();
-        let error = error.or_else(|| self.cancel_requested().then_some(ScanError::Cancelled));
+        let result = if self.cancel_requested() { result.and(Err(ScanError::Cancelled)) } else { result };
         // the cancel (if any) belonged to this scan only
         self.cancel.send_replace(false);
-        match error {
-            Some(e) if before == 0 => Settled::Over(e),
-            Some(e) => {
-                v.state = JobState::Waiting;
-                v.pages = before;
+        let settled = match result {
+            Err(e) if v.held.is_empty() => return Settled::Over(e),
+            Err(e) => {
                 v.error = Some(job_error(&e));
                 Settled::Dropped
             }
-            None => {
-                v.state = JobState::Waiting;
-                Settled::Kept
+            Ok(new) => {
+                let held: Vec<HeldPage> = new.iter().flat_map(Kept::held).collect();
+                match v.rescanning.and_then(|id| v.held.iter().position(|h| h.id == id)) {
+                    Some(i) => {
+                        let old = v.held.splice(i..=i, held).next();
+                        if let (Some(old), Some(p)) = (old, self.lock_previews().as_mut()) {
+                            p.remove(old.id);
+                        }
+                    }
+                    None => v.held.extend(held),
+                }
+                Settled::Kept(new)
             }
-        }
+        };
+        v.rescanning = None;
+        v.pages = v.held.len();
+        v.state = JobState::Waiting;
+        settled
     }
 
     /// Wait until the job leaves `Waiting`; after `idle` it is finished with the pages it has.
@@ -669,7 +770,8 @@ impl ScanJob {
                 JobState::Done | JobState::Failed | JobState::Cancelled => return Step::Discard,
             }
             tokio::select! {
-                () = self.wake.notified() => {}
+                // still waiting = a page was removed: somebody is at it, start the time anew
+                () = self.wake.notified() => deadline.as_mut().reset(tokio::time::Instant::now() + idle),
                 () = &mut deadline => {
                     // an error only means that somebody else was faster; the state is read again
                     let _ = self.finish_pages();
@@ -685,22 +787,31 @@ impl ScanJob {
         }
     }
 
-    /// Small JPEG of held page `n` (from 1). `None`: no such page, not ready yet, cannot be shown,
-    /// or the pages are no longer collected.
-    pub fn preview(&self, n: usize) -> Option<Arc<Vec<u8>>> {
-        self.lock_previews().as_ref()?.pages.get(n.checked_sub(1)?)?.clone()
+    /// Small JPEG of the held page with this id. `None`: no such page, not ready yet, cannot be
+    /// shown, or the pages are no longer collected.
+    pub fn preview(&self, id: u32) -> Option<Arc<Vec<u8>>> {
+        self.lock_previews().as_ref()?.pages.get(&id).cloned()
     }
 
-    /// The picture of the next scanned answer with `pages` physical pages.
-    fn add_preview(&self, picture: Option<Vec<u8>>, pages: usize) {
-        let mut guard = self.lock_previews();
-        let Some(p) = guard.as_mut() else { return };
-        let picture = picture.filter(|b| pages == 1 && p.memory.grow(b.len() as u64)).map(Arc::new);
-        p.pages.push(picture);
-        p.pages.extend((1..pages).map(|_| None));
-        let n = p.pages.len();
-        drop(guard);
-        self.update(|v| v.previews = n);
+    /// Does this page still wait for its picture?
+    fn wants_preview(&self, id: u32) -> bool {
+        self.lock_view().held.iter().any(|h| h.id == id && h.preview == PreviewState::Pending)
+    }
+
+    /// The picture of a kept answer; without effect if the page was removed meanwhile.
+    fn add_preview(&self, id: u32, count: usize, picture: Option<Vec<u8>>) {
+        let mut v = self.lock_view();
+        let mut previews = self.lock_previews();
+        let Some(p) = previews.as_mut() else { return };
+        for h in v.held.iter_mut().filter(|h| (id..id + count as u32).contains(&h.id)) {
+            h.preview = match &picture {
+                Some(b) if count == 1 && p.memory.grow(b.len() as u64) => {
+                    p.pages.insert(id, Arc::new(b.clone()));
+                    PreviewState::Ready
+                }
+                _ => PreviewState::None,
+            };
+        }
     }
 
     fn cancel_requested(&self) -> bool {
@@ -773,6 +884,18 @@ impl Registry {
     /// Scan again with the settings of a waiting job and append the pages. `Err(Busy)` if another
     /// job is using the scanner, `Err(NotWaiting)` if the job is not waiting.
     pub fn add_pages(&self, job: &ScanJob) -> Result<(), ScanError> {
+        self.scan_more(job, None)
+    }
+
+    /// Scan one held page again; the new page takes its place. Until then, and if the scan fails, the
+    /// old one stays. With the feeder exactly one sheet is expected (`one_sheet`), of a double-sided
+    /// scan the same side is taken. Errors as [`Registry::add_pages`], `Err(PageUnknown)` if there is
+    /// no such page.
+    pub fn rescan_page(&self, job: &ScanJob, id: u32) -> Result<(), ScanError> {
+        self.scan_more(job, Some(id))
+    }
+
+    fn scan_more(&self, job: &ScanJob, rescan: Option<u32>) -> Result<(), ScanError> {
         let map = self.jobs.lock().map_err(|_| ScanError::Protocol("job registry poisoned".into()))?;
         let view = job.view();
         if view.state != JobState::Waiting {
@@ -782,7 +905,7 @@ impl Registry {
             return Err(ScanError::Busy);
         }
         // under the registry lock, so that no other job can take the scanner in between
-        job.leave_waiting(JobState::Scanning)
+        job.leave_waiting(JobState::Scanning, rescan)
     }
 
     /// The shared memory budget (diagnostics, tests).
@@ -810,7 +933,8 @@ impl Registry {
                 source: spec.settings.source.as_str(),
                 state: JobState::Scanning,
                 pages: 0,
-                previews: 0,
+                held: Vec::new(),
+                rescanning: None,
                 hold: spec.hold.is_some(),
                 error: None,
                 task_id: None,
@@ -820,7 +944,7 @@ impl Registry {
             committed: AtomicBool::new(false),
             finished: Mutex::new(None),
             wake: Notify::new(),
-            previews: Mutex::new(spec.hold.map(|_| Previews { pages: Vec::new(), memory: self.budget.reserve() })),
+            previews: Mutex::new(spec.hold.map(|_| Previews { pages: HashMap::new(), memory: self.budget.reserve() })),
         });
         {
             let mut map = self.jobs.lock().map_err(|_| ScanError::Protocol("job registry poisoned".into()))?;
@@ -852,78 +976,123 @@ fn whole_job_limit(e: ScanError, limits: &Limits) -> ScanError {
     }
 }
 
-/// Small pictures of the held `pages`, one after the other; `made` = answers already done. Stops
-/// at any point without harm, the page in progress is done again the next time. Decoding is
-/// charged to the shared budget for its duration; a page that does not fit gets no picture.
-async fn make_previews(job: &ScanJob, pages: &[Page], made: &mut usize, budget: &Arc<MemoryBudget>) {
-    while let Some(p) = pages.get(*made) {
+/// Small pictures of the held `pages` that have none yet, one after the other. Stops at any point
+/// without harm, the page in progress is done again the next time. Decoding is charged to the shared
+/// budget for its duration; a page that does not fit gets no picture.
+async fn make_previews(job: &ScanJob, pages: &[Kept], budget: &Arc<MemoryBudget>) {
+    for k in pages {
+        if !job.wants_preview(k.id) {
+            continue;
+        }
         let mut work = budget.reserve();
-        let fits = crate::pdf::preview_cost(p).is_some_and(|c| work.grow(c.saturating_add(p.data.len() as u64)));
-        let data = Page { content_type: p.content_type.clone(), data: p.data.clone() };
-        let (picture, n) = tokio::task::spawn_blocking(move || {
-            // in here, so that it is held until the decoder is done even if nobody waits for it
-            let _work = work;
-            (if fits { crate::pdf::preview(&data.data) } else { None }, crate::pdf::physical_pages(&data))
-        })
-        .await
-        .unwrap_or((None, 1));
-        job.add_preview(picture, n);
-        *made += 1;
+        let fits = crate::pdf::preview_cost(&k.page).is_some_and(|c| work.grow(c.saturating_add(k.page.data.len() as u64)));
+        let picture = if fits {
+            let data = k.page.data.clone();
+            tokio::task::spawn_blocking(move || {
+                // in here, so that it is held until the decoder is done even if nobody waits for it
+                let _work = work;
+                crate::pdf::preview(&data)
+            })
+            .await
+            .unwrap_or(None)
+        } else {
+            None
+        };
+        job.add_preview(k.id, k.count, picture);
+    }
+}
+
+/// Give the scanned pages their ids. For a page scanned again (`old`) only the same side of the one
+/// sheet counts.
+async fn keep(new: Vec<Page>, old: Option<&Kept>, duplex: bool, next_id: &mut u32) -> Result<Vec<Kept>, ScanError> {
+    let mut kept = Vec::with_capacity(new.len());
+    for (n, page) in new.into_iter().enumerate() {
+        let side = if duplex { n % 2 } else { 0 };
+        if old.is_some_and(|o| o.side != side) {
+            continue;
+        }
+        let (page, count) = count_pages(page).await.ok_or_else(|| ScanError::Pdf("could not count the pages of a scanned PDF".into()))?;
+        kept.push(Kept { id: *next_id, count, side, page });
+        *next_id += count as u32;
+    }
+    match old {
+        Some(_) if kept.is_empty() => Err(ScanError::Protocol("scanner did not deliver this side of the sheet".into())),
+        Some(_) if kept.iter().map(|k| k.count).sum::<usize>() != 1 => Err(ScanError::OneSheet),
+        _ => Ok(kept),
     }
 }
 
 /// All scans of a job until its pages are complete. `None` = the job is over (state set).
 async fn collect_pages(job: &Arc<ScanJob>, spec: &JobSpec, rx: &watch::Receiver<bool>, memory: &mut Reservation) -> Option<Vec<Page>> {
-    let mut pages: Vec<Page> = Vec::new();
-    // physical pages and bytes of the scans so far
-    let (mut count, mut bytes) = (0usize, 0u64);
-    // answers in `pages` that have a preview
-    let mut made = 0usize;
+    let mut pages: Vec<Kept> = Vec::new();
+    let mut next_id = 1u32;
+    let duplex = spec.settings.source == Source::AdfDuplex;
     loop {
+        let view = job.view();
+        let count = view.held.len();
+        // place in `pages` of the page to scan again
+        let replace = view.rescanning.and_then(|id| pages.iter().position(|k| k.id == id));
+        let bytes: u64 = pages.iter().enumerate().filter(|(i, _)| Some(*i) != replace).map(|(_, k)| k.page.data.len() as u64).sum();
         let limits = Limits {
-            max_pages: spec.limits.max_pages.saturating_sub(count),
+            max_pages: match replace {
+                // one sheet: more would not belong to this page
+                Some(_) => 1 + usize::from(duplex),
+                None => spec.limits.max_pages.saturating_sub(count),
+            },
             max_job_bytes: spec.limits.max_job_bytes.saturating_sub(bytes),
             ..spec.limits
         };
         // own reservation per scan: given back if its pages do not count
         let mut extra = memory.budget.reserve();
         let j2 = job.clone();
-        let progress = move |n: usize| j2.update(|v| v.pages = count + n);
+        let progress = move |n: usize| {
+            if replace.is_none() {
+                j2.update(|v| v.pages = count + n);
+            }
+        };
         let result = run_scan_budgeted(&spec.client, &spec.settings, &limits, rx, &progress, &mut extra).await;
-        let result = result.map_err(|e| whole_job_limit(e, &spec.limits));
+        let result = result.map_err(|e| match e {
+            ScanError::TooManyPages(_) if replace.is_some() => ScanError::OneSheet,
+            e => whole_job_limit(e, &spec.limits),
+        });
         if let Err(e) = &result
             && !matches!(e, ScanError::Cancelled)
         {
             tracing::info!(target: "paperrust.scan", scanner = spec.scanner_id, code = e.code(), held = count, "scan failed: {e}");
         }
-        let (new, error) = match result {
-            Ok(p) => (p, None),
-            Err(e) => (Vec::new(), Some(e)),
-        };
         let Some(idle) = spec.hold else {
-            return match error {
-                None => {
+            return match result {
+                Ok(new) => {
                     memory.absorb(extra);
                     job.update(|v| v.state = JobState::Processing);
                     Some(new)
                 }
-                Some(e) => {
+                Err(e) => {
                     job.finish(if matches!(e, ScanError::Cancelled) { JobState::Cancelled } else { JobState::Failed }, Some(e));
                     None
                 }
             };
         };
-        match job.settle(count, error) {
-            Settled::Kept => {
+        let result = match result {
+            Ok(new) => keep(new, replace.map(|i| &pages[i]), duplex, &mut next_id).await,
+            Err(e) => Err(e),
+        };
+        match job.settle(result) {
+            Settled::Kept(new) => {
+                // charge what is kept (of a sheet scanned again on both sides only one)
+                let kept: u64 = new.iter().map(|k| charge(&k.page)).sum();
+                extra.shrink(extra.bytes().saturating_sub(kept));
                 memory.absorb(extra);
-                bytes = bytes.saturating_add(new.iter().map(|p| p.data.len() as u64).sum());
-                pages.extend(new);
-                count = job.view().pages;
+                match replace {
+                    Some(i) => {
+                        for old in pages.splice(i..=i, new) {
+                            memory.shrink(charge(&old.page));
+                        }
+                    }
+                    None => pages.extend(new),
+                }
             }
-            Settled::Dropped => {
-                drop(new);
-                drop(extra);
-            }
+            Settled::Dropped => drop(extra),
             Settled::Over(e) => {
                 job.finish(if matches!(e, ScanError::Cancelled) { JobState::Cancelled } else { JobState::Failed }, Some(e));
                 return None;
@@ -931,7 +1100,7 @@ async fn collect_pages(job: &Arc<ScanJob>, spec: &JobSpec, rx: &watch::Receiver<
         }
         let step = {
             let next = job.next_step(idle);
-            let previews = make_previews(job, &pages, &mut made, &memory.budget);
+            let previews = make_previews(job, &pages, &memory.budget);
             tokio::pin!(next, previews);
             tokio::select! {
                 biased;
@@ -939,18 +1108,33 @@ async fn collect_pages(job: &Arc<ScanJob>, spec: &JobSpec, rx: &watch::Receiver<
                 () = &mut previews => next.await,
             }
         };
+        // removed while waiting; no page can be removed any more until the next wait
+        let held = job.view().held;
+        pages.retain(|k| {
+            let keep = held.iter().any(|h| h.id == k.id);
+            if !keep {
+                memory.shrink(charge(&k.page));
+            }
+            keep
+        });
         match step {
             Step::Scan => {}
-            Step::Finish => return Some(pages),
+            Step::Finish => return Some(pages.into_iter().map(|k| k.page).collect()),
             Step::Discard => return None,
         }
     }
+}
+
+/// What a kept page is charged to the shared budget.
+fn charge(p: &Page) -> u64 {
+    (p.data.len() as u64).saturating_mul(MEMORY_FACTOR)
 }
 
 async fn execute(job: Arc<ScanJob>, spec: JobSpec, rx: watch::Receiver<bool>, mut memory: Reservation) {
     let pages = collect_pages(&job, &spec, &rx, &mut memory).await;
     // nothing to review any more: give the memory of the small pictures back
     *job.lock_previews() = None;
+    job.update(|v| v.held = Vec::new());
     let Some(pages) = pages else { return };
     // A cancel can arrive while the last NextDocument request is running (the scan loop checks
     // only before each request).

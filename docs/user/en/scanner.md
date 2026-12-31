@@ -64,6 +64,13 @@ flatbed, off for the feeder) PaperRust keeps the pages until you are done:
 3. Click **Finish**. The pages become **one PDF**, in the order you scanned them.
 
 - The pages scanned so far are shown as small pictures. Click one to see it larger.
+- **Scan again** (the arrows below a picture, or the button in the larger view) replaces a single page:
+  put that page on the scanner and confirm. The new scan takes its place; if it fails, the old page
+  stays. With the feeder, put in only that one sheet; if you scan both sides, the same side is replaced.
+- **Remove** (the bin) takes a single page out. The others keep their order. Without its only page the
+  scan is discarded.
+- Some scanners deliver a whole stack as one PDF. Its pages have no picture and cannot be replaced or
+  removed one by one.
 - If an additional page fails or you cancel it, the pages scanned before are kept.
 - **Discard** throws all pages of this scan away.
 - You can close the page in between: the next time you open **Scan**, your pages are still there. If

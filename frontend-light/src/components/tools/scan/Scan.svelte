@@ -15,7 +15,7 @@
   import ScanPages from './ScanPages.svelte'
   import {
     addPages, cancelJob, capabilities, choices, collectFor, COLOR_KEYS, effectiveSource, ERROR_KEYS, errorCode, finishJob, getJob, isFinished,
-    listJobs, listScanners, parseDefaults, pickColor, pickResolution, SCAN_DEFAULTS_KEY, SOURCE_KEYS, startScan,
+    listJobs, listScanners, parseDefaults, pickColor, pickResolution, removePage, rescanPage, SCAN_DEFAULTS_KEY, SOURCE_KEYS, startScan,
     type Capabilities, type ColorId, type ScanDefaults, type ScanJob, type Scanner, type SourceId,
   } from './scan-api'
 
@@ -147,7 +147,7 @@
         // brief network errors: keep trying
       }
       if (job && !isFinished(job.state)) poll()
-    }, job?.state === 'waiting' && job.previews >= job.pages ? 5000 : 1000)
+    }, job?.state === 'waiting' && !job.held.some((h) => h.preview === 'pending') ? 5000 : 1000)
   }
 
   /** The server does not know the job any more (restarted): its pages are gone. */
@@ -156,7 +156,7 @@
     startError = errorText('job_unknown')
   }
 
-  /** Add a page to the waiting job, finish it or discard it. */
+  /** Change the pages of the waiting job, finish it or discard it. */
   async function step(action: (id: string) => Promise<ScanJob>) {
     if (!job || busy) return
     busy = true
@@ -166,8 +166,9 @@
     } catch (e) {
       const code = errorCode(e)
       if (code === 'job_unknown') return lost()
-      // not_waiting: finished meanwhile (30 minutes, another window) – the next poll shows it
-      if (code !== 'not_waiting') startError = errorText(code)
+      // finished (30 minutes) or changed in another window meanwhile: show how it is now
+      if (code === 'not_waiting' || code === 'page_unknown') job = await getJob(job.id).catch(() => job)
+      else startError = errorText(code)
     } finally {
       busy = false
     }
@@ -180,6 +181,8 @@
       job = (await cancelJob(job.id)).job
     } catch {}
   }
+  const rescan = (page: number) => step((id) => rescanPage(id, page))
+  const remove = (page: number) => step((id) => removePage(id, page))
   const discard = (id: string) => cancelJob(id).then((r) => r.job)
 
   function again() {
@@ -226,16 +229,16 @@
           {#if job.state === 'scanning'}
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-              <span>{job.pages ? t('scan.scanning_pages', { PH: String(job.pages) }) : t('scan.scanning')}</span>
+              <span>{job.rescanning !== null ? t('scan.rescanning', { PH: String(job.held.findIndex((h) => h.id === job?.rescanning) + 1) }) : job.pages ? t('scan.scanning_pages', { PH: String(job.pages) }) : t('scan.scanning')}</span>
             </div>
-            {#if job.previews}<ScanPages {job} />{/if}
+            {#if job.held.length}<ScanPages {job} />{/if}
             <button class="btn btn-outline-danger btn-sm pr-neutral" type="button" onclick={cancel}>{t('scan.cancel')}</button>
           {:else if job.state === 'waiting'}
             <p class="fw-semibold mb-1" role="status">
               <pngx-bs-icon name="check-circle" class="me-1">{@html icon('check-circle')}</pngx-bs-icon>{t('scan.held', { PH: String(job.pages) })}
             </p>
             <p class="text-muted small mb-3">{t('scan.held_next')}</p>
-            <ScanPages {job} />
+            <ScanPages {job} disabled={busy} onrescan={rescan} onremove={remove} />
             {#if job.error}
               <div class="alert {job.error.code === 'cancelled' ? 'alert-secondary' : 'alert-danger'}" role="alert">
                 {errorText(job.error.code)} {t('scan.pages_kept', { PH: String(job.pages) })}

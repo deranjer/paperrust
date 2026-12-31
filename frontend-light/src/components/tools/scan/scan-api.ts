@@ -35,14 +35,26 @@ export interface Capabilities {
   adf_state: string | null
 }
 
+/** A page the job keeps, in the order of the document. */
+export interface HeldPage {
+  /** stays the same when other pages are removed; a page scanned again gets a new one */
+  id: number
+  /** picture (pagePicture): they follow one by one after a scan; 'none' = cannot be shown */
+  preview: 'pending' | 'ready' | 'none'
+  /** can be removed or scanned again (not the pages of a multi-page PDF from the device) */
+  single: boolean
+}
+
 export interface ScanJob {
   id: string
   scanner: number
   source: SourceId
   state: JobStateId
   pages: number
-  /** pages whose picture is settled (pagePicture); they follow one by one after a scan */
-  previews: number
+  /** the pages kept so far, without those of a running scan */
+  held: HeldPage[]
+  /** id of the held page that is being scanned again */
+  rescanning: number | null
   /** collects several scans into one document; 'waiting' = pages are held until more are added or it is finished */
   hold: boolean
   error: { code: string; message: string } | null
@@ -119,8 +131,12 @@ export const getJob = (id: string) => api.get<ScanJob>(`${BASE}/jobs/${id}/`)
 export const cancelJob = (id: string) => api.request<{ cancel_requested: boolean; job: ScanJob }>('POST', `${BASE}/jobs/${id}/cancel/`)
 /** Scan again with the same settings and append the pages to a waiting job. */
 export const addPages = (id: string) => api.request<ScanJob>('POST', `${BASE}/jobs/${id}/pages/`)
-/** Address of the small picture of a held page (from 1). */
+/** Address of the small picture of a held page (HeldPage.id, as for the next two). */
 export const pagePicture = (id: string, page: number) => `${BASE}/jobs/${id}/pages/${page}/`
+/** Take a page out of a waiting job; without its last page the job is over. */
+export const removePage = (id: string, page: number) => api.request<ScanJob>('DELETE', `${BASE}/jobs/${id}/pages/${page}/`)
+/** Scan a page of a waiting job again; the new page takes its place. */
+export const rescanPage = (id: string, page: number) => api.request<ScanJob>('POST', `${BASE}/jobs/${id}/pages/${page}/rescan/`)
 /** No more pages: one document from the pages of a waiting job. */
 export const finishJob = (id: string) => api.request<ScanJob>('POST', `${BASE}/jobs/${id}/finish/`)
 
@@ -147,6 +163,7 @@ export const ERROR_KEYS: Record<string, string> = {
   certificate_changed: 'scan.error_certificate_changed',
   certificate_unconfirmed: 'scan.error_certificate_unconfirmed',
   job_unknown: 'scan.error_job_unknown',
+  one_sheet: 'scan.error_one_sheet',
 }
 
 /** Does the scanner use https (only then a certificate is bound to it)? */

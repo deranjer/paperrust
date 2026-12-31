@@ -64,6 +64,14 @@ Vorlagenglas eingeschaltet, beim Einzug ausgeschaltet) behält PaperRust die Sei
 3. **Fertig** klicken. Aus den Seiten wird **ein PDF**, in der Reihenfolge, in der Sie gescannt haben.
 
 - Die bisher gescannten Seiten erscheinen als kleine Bilder. Ein Klick zeigt eine Seite größer.
+- **Neu scannen** (die Pfeile unter einem Bild oder der Knopf in der großen Ansicht) ersetzt eine
+  einzelne Seite: diese Seite auflegen und bestätigen. Der neue Scan kommt an ihre Stelle; schlägt er
+  fehl, bleibt die alte Seite. Beim Einzug nur dieses eine Blatt einlegen; bei beidseitigem Scannen
+  wird dieselbe Seite des Blatts ersetzt.
+- **Entfernen** (der Papierkorb) nimmt eine einzelne Seite heraus. Die anderen behalten ihre
+  Reihenfolge. Ohne ihre einzige Seite wird der Scan verworfen.
+- Manche Scanner liefern einen ganzen Stapel als ein PDF. Dessen Seiten haben kein Bild und lassen
+  sich nicht einzeln ersetzen oder entfernen.
 - Schlägt eine weitere Seite fehl oder brechen Sie sie ab, bleiben die vorher gescannten Seiten erhalten.
 - **Verwerfen** wirft alle Seiten dieses Scans weg.
 - Sie können die Seite zwischendurch schließen: Beim nächsten Öffnen von **Scannen** sind Ihre Seiten

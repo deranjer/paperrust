@@ -3,7 +3,7 @@
 //! Permissions (server-side, pl-authz):
 //! * Scanning and scanner list/capabilities: `documents.add_document` (like uploading).
 //! * Manage scanners, search the network, manage devices/tokens: active superusers.
-//! * View/cancel a job, see its pages, add pages to it, finish it: only whoever started it (or a superuser).
+//! * View/cancel a job, see its pages, add, remove or rescan pages, finish it: only whoever started it (or a superuser).
 //!
 //! Only stored scanners can be used: users do not supply addresses, so that the
 //! server cannot be made to connect to arbitrary addresses (SSRF).
@@ -53,6 +53,7 @@ fn ok(ctx: &RequestContext, v: Value) -> Response {
 fn scan_error(e: crate::escl::ScanError) -> ApiError {
     let status = match e {
         crate::escl::ScanError::Busy | crate::escl::ScanError::NotWaiting => StatusCode::CONFLICT,
+        crate::escl::ScanError::PageUnknown => StatusCode::NOT_FOUND,
         crate::escl::ScanError::Unsupported(_) => StatusCode::BAD_REQUEST,
         // the server itself has no room for another scan right now (PR-341)
         crate::escl::ScanError::MemoryBudget(_) => StatusCode::SERVICE_UNAVAILABLE,
@@ -389,10 +390,29 @@ pub async fn jobs_add_pages(ctx: RequestContext, auth: AuthUser, Path(id): Path<
     Ok(ok(&ctx, json!(j.view())))
 }
 
-/// GET /api/x-scan/jobs/{id}/pages/{n}/ – small JPEG of a page (from 1) of a job that holds its pages.
-pub async fn jobs_page(auth: AuthUser, Path((id, n)): Path<(String, String)>) -> Result<Response, ApiError> {
+fn page_id(s: &str) -> Result<u32, ApiError> {
+    s.parse().map_err(|_| scan_error(crate::escl::ScanError::PageUnknown))
+}
+
+/// DELETE /api/x-scan/jobs/{id}/pages/{page}/ – take a page out of a waiting job. Without its last page
+/// the job is over (`cancelled`).
+pub async fn jobs_remove_page(ctx: RequestContext, auth: AuthUser, Path((id, page)): Path<(String, String)>) -> Result<Response, ApiError> {
     let j = own_job(&auth, &id)?;
-    let picture = n.parse().ok().and_then(|n| j.preview(n)).ok_or_else(|| {
+    j.remove_page(page_id(&page)?).map_err(scan_error)?;
+    Ok(ok(&ctx, json!(j.view())))
+}
+
+/// POST /api/x-scan/jobs/{id}/pages/{page}/rescan/ – scan a page of a waiting job again, in its place.
+pub async fn jobs_rescan_page(ctx: RequestContext, auth: AuthUser, Path((id, page)): Path<(String, String)>) -> Result<Response, ApiError> {
+    let j = own_job(&auth, &id)?;
+    job::registry().rescan_page(&j, page_id(&page)?).map_err(scan_error)?;
+    Ok(ok(&ctx, json!(j.view())))
+}
+
+/// GET /api/x-scan/jobs/{id}/pages/{page}/ – small JPEG of a page (by its id) of a job that holds its pages.
+pub async fn jobs_page(auth: AuthUser, Path((id, page)): Path<(String, String)>) -> Result<Response, ApiError> {
+    let j = own_job(&auth, &id)?;
+    let picture = page.parse().ok().and_then(|n| j.preview(n)).ok_or_else(|| {
         ApiError::json(StatusCode::NOT_FOUND, json!({"code": "page_unknown", "detail": "There is no preview of this page."}))
     })?;
     let headers = [

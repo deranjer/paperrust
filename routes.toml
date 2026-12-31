@@ -268,6 +268,8 @@
 "scan.jobs.cancel" = "rust"
 "scan.jobs.add_pages" = "rust"
 "scan.jobs.page" = "rust"
+"scan.jobs.remove_page" = "rust"
+"scan.jobs.rescan_page" = "rust"
 "scan.jobs.finish" = "rust"
 "scan.devices.list" = "rust"
 "scan.devices.create" = "rust"

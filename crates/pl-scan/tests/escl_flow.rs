@@ -11,7 +11,7 @@ use std::time::Duration;
 use futures::future::BoxFuture;
 use pl_scan::escl::{Client, ColorMode, ScanError, ScanSettings, Source, normalize_base};
 use pl_scan::intake::{Intake, IntakeDoc};
-use pl_scan::job::{HandoverPolicy, JobSpec, JobState, Limits, MEMORY_FACTOR, Registry};
+use pl_scan::job::{HandoverPolicy, JobSpec, JobState, Limits, MEMORY_FACTOR, PreviewState, Registry};
 use support::{Fake, start_fake};
 
 /// Records hand-overs (instead of the queue).
@@ -713,12 +713,13 @@ async fn cancel_while_waiting_discards_all_pages() {
 
 async fn previews(job: &pl_scan::job::ScanJob, n: usize) {
     for _ in 0..400 {
-        if job.view().previews == n {
+        let held = job.view().held;
+        if held.len() == n && held.iter().all(|h| h.preview != PreviewState::Pending) {
             return;
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
-    panic!("previews: {} instead of {n}", job.view().previews);
+    panic!("not {n} previews: {:?}", job.view().held);
 }
 
 /// Held pages can be looked at, in scan order and also while the next one is scanned; afterwards
@@ -734,7 +735,7 @@ async fn held_pages_have_previews() {
     h.reg.add_pages(&h.job).unwrap();
     assert!(h.job.preview(1).is_some(), "still there while scanning");
     assert!(wait(&h.job).await.error.is_some());
-    assert_eq!(h.job.view().previews, 2);
+    assert_eq!(h.job.view().held.len(), 2);
     h.fake.delivered.store(0, Ordering::SeqCst);
     h.reg.add_pages(&h.job).unwrap();
     wait(&h.job).await;
@@ -752,6 +753,11 @@ async fn pages_without_a_preview() {
     let h = hold_job(pdf, Source::Flatbed, Limits::default(), LONG).await;
     previews(&h.job, 3).await;
     assert!((1..=3).all(|n| h.job.preview(n).is_none()));
+    // the pages of one PDF belong together
+    assert!(h.job.view().held.iter().all(|p| !p.single));
+    assert!(matches!(h.job.remove_page(1), Err(ScanError::PageUnknown)));
+    assert!(matches!(h.reg.rescan_page(&h.job, 1), Err(ScanError::PageUnknown)));
+    assert_eq!(h.job.view().state, JobState::Waiting);
     // room for the page itself (twice), not for decoding it
     let limits = Limits { max_total_bytes: support::page_jpeg(0).len() as u64 * 2 + 1000, ..Limits::default() };
     let h = hold_job(Fake::default(), Source::Flatbed, limits, LONG).await;
@@ -759,6 +765,112 @@ async fn pages_without_a_preview() {
     assert!(h.job.preview(1).is_none());
     h.job.finish_pages().unwrap();
     assert_eq!(wait(&h.job).await.state, JobState::Done);
+}
+
+fn held_ids(job: &pl_scan::job::ScanJob) -> Vec<u32> {
+    job.view().held.iter().map(|h| h.id).collect()
+}
+
+/// One page is taken out, one is scanned again in its place; the others keep their ids and order.
+#[tokio::test]
+async fn remove_and_rescan_single_pages() {
+    let h = hold_job(Fake::default(), Source::Flatbed, Limits { max_pages: 3, ..Limits::default() }, LONG).await;
+    for _ in 0..2 {
+        h.reg.add_pages(&h.job).unwrap();
+        wait(&h.job).await;
+    }
+    previews(&h.job, 3).await;
+    assert_eq!(held_ids(&h.job), [1, 2, 3]);
+    let used = h.reg.budget().used();
+    // a full job can still scan one of its pages again
+    h.reg.rescan_page(&h.job, 1).unwrap();
+    let v = h.job.view();
+    assert_eq!((v.state, v.pages, v.rescanning), (JobState::Scanning, 3, Some(1)));
+    assert!(matches!(h.job.remove_page(2), Err(ScanError::NotWaiting)));
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages, v.rescanning, v.error.is_none()), (JobState::Waiting, 3, None, true));
+    assert_eq!(held_ids(&h.job), [4, 2, 3]);
+    previews(&h.job, 3).await;
+    let width = |n| image::load_from_memory(&h.job.preview(n).expect("preview")).unwrap().width();
+    assert_eq!((width(4), width(2)), (103, 101));
+    assert!(h.job.preview(1).is_none());
+    assert!(h.reg.budget().used().abs_diff(used) < 200, "the old page is not charged any more");
+    h.job.remove_page(2).unwrap();
+    assert_eq!((held_ids(&h.job), h.job.view().pages), (vec![4, 3], 2));
+    assert!(h.job.preview(2).is_none());
+    assert!(matches!(h.job.remove_page(2), Err(ScanError::PageUnknown)));
+    assert!(matches!(h.reg.rescan_page(&h.job, 2), Err(ScanError::PageUnknown)));
+    // room for another page again
+    h.reg.add_pages(&h.job).unwrap();
+    assert_eq!(wait(&h.job).await.pages, 3);
+    assert_eq!(held_ids(&h.job), [4, 3, 5]);
+    h.job.remove_page(3).unwrap();
+    h.job.finish_pages().unwrap();
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages, v.held.len()), (JobState::Done, 2, 0), "{v:?}");
+    // 103 and 104 px at 100 dpi
+    let widths = pdf_pages(&h.cap.docs.lock().unwrap()[0].1);
+    assert_eq!(widths.iter().map(|w| (w * 100.0 / 72.0).round() as i32).collect::<Vec<_>>(), [103, 104]);
+    h.budget_released().await;
+}
+
+/// Without its last page the job is over, nothing is imported.
+#[tokio::test]
+async fn removing_the_last_page_ends_the_job() {
+    let h = hold_job(Fake::default(), Source::Flatbed, Limits::default(), LONG).await;
+    h.job.remove_page(1).unwrap();
+    assert_eq!(h.job.view().state, JobState::Cancelled);
+    assert!(matches!(h.job.finish_pages(), Err(ScanError::NotWaiting)));
+    h.budget_released().await;
+    assert_eq!((h.docs(), scratch_entries(&h.scratch)), (0, 0));
+}
+
+/// Removing a page starts the hold time anew.
+#[tokio::test]
+async fn removing_a_page_extends_the_hold_time() {
+    let h = hold_job(Fake { sheets: 2, ..Default::default() }, Source::Adf, Limits::default(), Duration::from_millis(1500)).await;
+    tokio::time::sleep(Duration::from_millis(1000)).await;
+    h.job.remove_page(1).unwrap();
+    tokio::time::sleep(Duration::from_millis(1000)).await;
+    assert_eq!(h.job.view().state, JobState::Waiting);
+}
+
+/// The feeder: exactly one sheet replaces a page, of a double-sided scan its same side. Otherwise,
+/// and when cancelled, the old page stays.
+#[tokio::test]
+async fn rescan_from_the_feeder() {
+    let h = hold_job(Fake { sheets: 2, not_ready_each: 1, ..Default::default() }, Source::Adf, Limits::default(), LONG).await;
+    let used = h.reg.budget().used();
+    h.fake.delivered.store(0, Ordering::SeqCst);
+    h.reg.rescan_page(&h.job, 1).unwrap();
+    let v = wait(&h.job).await;
+    assert_eq!((v.state, v.pages, v.rescanning), (JobState::Waiting, 2, None));
+    assert_eq!(v.error.map(|e| e.code), Some("one_sheet"));
+    assert!(h.fake.cancelled.load(Ordering::SeqCst), "the device stops");
+    h.fake.delivered.store(1, Ordering::SeqCst);
+    h.reg.rescan_page(&h.job, 1).unwrap();
+    assert!(h.job.cancel());
+    assert_eq!(wait(&h.job).await.error.map(|e| e.code), Some("cancelled"));
+    assert_eq!(held_ids(&h.job), [1, 2]);
+    previews(&h.job, 2).await;
+    assert!(h.reg.budget().used() >= used);
+    h.fake.delivered.store(1, Ordering::SeqCst);
+    h.reg.rescan_page(&h.job, 1).unwrap();
+    assert!(wait(&h.job).await.error.is_none());
+    assert_eq!(held_ids(&h.job), [3, 2]);
+
+    let h = hold_job(Fake { sheets: 2, ..Default::default() }, Source::AdfDuplex, Limits::default(), LONG).await;
+    // the second sheet (102 and 103 px) takes the place of the first; only its back side
+    h.fake.delivered.store(2, Ordering::SeqCst);
+    h.reg.rescan_page(&h.job, 2).unwrap();
+    let v = wait(&h.job).await;
+    assert!(v.error.is_none(), "{v:?}");
+    assert_eq!(held_ids(&h.job), [1, 5, 3, 4]);
+    h.job.finish_pages().unwrap();
+    wait(&h.job).await;
+    let widths = pdf_pages(&h.cap.docs.lock().unwrap()[0].1);
+    assert_eq!(widths.iter().map(|w| (w * 100.0 / 72.0).round() as i32).collect::<Vec<_>>(), [100, 103, 102, 103]);
+    h.budget_released().await;
 }
 
 /// Nobody finishes the job: the pages are handed over as they are.
