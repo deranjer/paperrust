@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Documentinvoer",
   "scan.source_adf_duplex": "Documentinvoer, dubbelzijdig",
   "scan.source_flatbed": "Glasplaat",
+  "scan.start_over": "Opnieuw beginnen",
   "scan.subtitle": "Scan rechtstreeks vanaf een netwerkscanner naar PaperRust.",
   "scan.title": "Scannen",
   "scan.title_optional": "Titel (optioneel)",

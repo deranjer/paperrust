@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Alimentador de documentos",
   "scan.source_adf_duplex": "Alimentador, doble cara",
   "scan.source_flatbed": "Cristal (plano)",
+  "scan.start_over": "Empezar de nuevo",
   "scan.subtitle": "Escanee directamente desde un escáner de red a PaperRust.",
   "scan.title": "Escanear",
   "scan.title_optional": "Título (opcional)",

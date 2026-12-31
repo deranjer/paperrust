@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Alimentatore documenti",
   "scan.source_adf_duplex": "Alimentatore, fronte/retro",
   "scan.source_flatbed": "Piano (vetro)",
+  "scan.start_over": "Ricomincia",
   "scan.subtitle": "Scansiona direttamente da uno scanner di rete in PaperRust.",
   "scan.title": "Scansiona",
   "scan.title_optional": "Titolo (facoltativo)",

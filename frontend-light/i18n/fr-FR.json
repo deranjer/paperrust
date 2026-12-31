@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Chargeur de documents",
   "scan.source_adf_duplex": "Chargeur, recto verso",
   "scan.source_flatbed": "Vitre (à plat)",
+  "scan.start_over": "Recommencer",
   "scan.subtitle": "Numérisez directement depuis un scanner réseau vers PaperRust.",
   "scan.title": "Numériser",
   "scan.title_optional": "Titre (facultatif)",

@@ -40,6 +40,8 @@
   let job = $state<ScanJob | null>(null)
   let startError = $state('')
   let starting = $state(false)
+  /** the scan started from this form: its settings are still the ones here, so "Try again" can repeat it */
+  let startedHere = $state('')
   /** a request for the waiting pages (add, finish, discard) is on its way */
   let busy = $state(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -52,6 +54,7 @@
   let savingDefaults = $state(false)
   let defaultsError = $state('')
   const running = $derived(!!job && !isFinished(job.state))
+  const canRepeat = $derived(job?.state === 'failed' && job.id === startedHere)
   const isSuperuser = $derived(!!session.data?.user?.is_superuser)
 
   const errorText = (code: string) => t(ERROR_KEYS[code] ?? 'scan.error_protocol')
@@ -118,8 +121,10 @@
     starting = true
     try {
       job = await startScan({ scanner: scannerId, source: effectiveSource(source, duplex), resolution, color_mode: color, title: title.trim() || undefined, hold: collect })
+      startedHere = job.id
       poll()
     } catch (e) {
+      job = null // "Try again" of a failed scan: the form shows the error
       startError = errorText(errorCode(e))
     } finally {
       starting = false
@@ -185,6 +190,7 @@
   const remove = (page: number) => step((id) => removePage(id, page))
   const discard = (id: string) => cancelJob(id).then((r) => r.job)
 
+  /** Back to the form; the settings stay, nothing is scanned. */
   function again() {
     job = null
     title = ''
@@ -271,7 +277,14 @@
             <div class="alert {job.state === 'cancelled' ? 'alert-secondary' : 'alert-danger'} mb-3" role="alert">
               {errorText(job.error?.code ?? 'protocol')}
             </div>
-            <button class="btn btn-primary btn-sm" type="button" onclick={again}>{t('scan.try_again')}</button>
+            <div class="d-flex flex-wrap gap-2">
+              {#if canRepeat}
+                <button class="btn btn-primary btn-sm" type="button" id="scan-try-again" disabled={starting} onclick={scan}>
+                  {#if starting}<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{/if}{t('scan.try_again')}
+                </button>
+              {/if}
+              <button class="btn {canRepeat ? 'btn-outline-secondary' : 'btn-primary'} btn-sm" type="button" id="scan-start-over" disabled={starting} onclick={again}>{t('scan.start_over')}</button>
+            </div>
           {/if}
         </div>
       </div>

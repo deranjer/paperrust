@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Document feeder",
   "scan.source_adf_duplex": "Document feeder, both sides",
   "scan.source_flatbed": "Flatbed (glass)",
+  "scan.start_over": "Start over",
   "scan.subtitle": "Scan straight from a network scanner into PaperRust.",
   "scan.title": "Scan",
   "scan.title_optional": "Title (optional)",

@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Dokumentmatare",
   "scan.source_adf_duplex": "Dokumentmatare, dubbelsidigt",
   "scan.source_flatbed": "Glas (flatbädd)",
+  "scan.start_over": "Börja om",
   "scan.subtitle": "Skanna direkt från en nätverksskanner till PaperRust.",
   "scan.title": "Skanna",
   "scan.title_optional": "Titel (valfritt)",

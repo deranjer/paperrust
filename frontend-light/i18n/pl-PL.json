@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Podajnik dokumentów",
   "scan.source_adf_duplex": "Podajnik, dwustronnie",
   "scan.source_flatbed": "Szyba (płaski)",
+  "scan.start_over": "Zacznij od nowa",
   "scan.subtitle": "Skanuj bezpośrednio ze skanera sieciowego do PaperRust.",
   "scan.title": "Skanuj",
   "scan.title_optional": "Tytuł (opcjonalnie)",

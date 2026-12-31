@@ -82,6 +82,9 @@ flatbed, off for the feeder) PaperRust keeps the pages until you are done:
 The document **belongs to the user who pressed the button**, as with an upload in the web UI.
 Workflows with the trigger "document added" and the source **Web UI** apply.
 
+If a scan fails, **Try again** scans once more with the same settings. **Start over** goes back to the
+settings without scanning.
+
 | Message | What to do |
 |---|---|
 | Scanner cannot be reached | Is the printer on? In the same network? Address still right? |

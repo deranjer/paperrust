@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Einzug",
   "scan.source_adf_duplex": "Einzug beidseitig",
   "scan.source_flatbed": "Vorlagenglas",
+  "scan.start_over": "Neu beginnen",
   "scan.subtitle": "Direkt vom Netzwerkscanner in PaperRust scannen.",
   "scan.title": "Scannen",
   "scan.title_optional": "Titel (optional)",

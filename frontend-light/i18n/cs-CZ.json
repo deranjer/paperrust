@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Podavač dokumentů",
   "scan.source_adf_duplex": "Podavač, oboustranně",
   "scan.source_flatbed": "Sklo (plochý)",
+  "scan.start_over": "Začít znovu",
   "scan.subtitle": "Skenujte přímo ze síťového skeneru do PaperRust.",
   "scan.title": "Skenovat",
   "scan.title_optional": "Název (volitelné)",

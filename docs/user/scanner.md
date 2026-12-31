@@ -83,6 +83,9 @@ Vorlagenglas eingeschaltet, beim Einzug ausgeschaltet) behält PaperRust die Sei
 Das Dokument **gehört dem Benutzer, der den Knopf gedrückt hat**, wie bei einem Upload über die
 Oberfläche. Workflows mit dem Auslöser „Dokument hinzugefügt“ und der Quelle **Web-UI** greifen.
 
+Schlägt ein Scan fehl, scannt **Erneut versuchen** noch einmal mit denselben Einstellungen.
+**Neu beginnen** führt zurück zu den Einstellungen, ohne zu scannen.
+
 | Meldung | Was tun |
 |---|---|
 | Scanner nicht erreichbar | Drucker an? Im selben Netz? Adresse noch richtig? |

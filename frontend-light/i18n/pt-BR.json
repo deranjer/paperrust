@@ -2488,6 +2488,7 @@
   "scan.source_adf": "Alimentador de documentos",
   "scan.source_adf_duplex": "Alimentador, frente e verso",
   "scan.source_flatbed": "Vidro (mesa)",
+  "scan.start_over": "Recomeçar",
   "scan.subtitle": "Digitalize direto de um scanner de rede para o PaperRust.",
   "scan.title": "Digitalizar",
   "scan.title_optional": "Título (opcional)",
