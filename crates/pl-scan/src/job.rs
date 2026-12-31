@@ -499,6 +499,8 @@ pub struct JobView {
     pub source: &'static str,
     pub state: JobState,
     pub pages: usize,
+    /// So many of the held pages have been prepared for viewing ([`ScanJob::preview`]).
+    pub previews: usize,
     /// The job collects several scans into one document ([`JobSpec::hold`]).
     pub hold: bool,
     /// Why the job failed; in `waiting`: why the last additional scan brought no pages.
@@ -518,6 +520,14 @@ pub struct ScanJob {
     finished: Mutex<Option<Instant>>,
     /// Wakes the waiting task after a state change; the state itself says what to do.
     wake: Notify,
+    /// Small pictures of the held pages; `None` once the pages are no longer collected.
+    previews: Mutex<Option<Previews>>,
+}
+
+/// Small pictures of the held pages, one entry per physical page (`None` = cannot be shown).
+struct Previews {
+    pages: Vec<Option<Arc<Vec<u8>>>>,
+    memory: Reservation,
 }
 
 /// What a waiting job does next.
@@ -668,6 +678,31 @@ impl ScanJob {
         }
     }
 
+    fn lock_previews(&self) -> std::sync::MutexGuard<'_, Option<Previews>> {
+        match self.previews.lock() {
+            Ok(p) => p,
+            Err(p) => p.into_inner(),
+        }
+    }
+
+    /// Small JPEG of held page `n` (from 1). `None`: no such page, not ready yet, cannot be shown,
+    /// or the pages are no longer collected.
+    pub fn preview(&self, n: usize) -> Option<Arc<Vec<u8>>> {
+        self.lock_previews().as_ref()?.pages.get(n.checked_sub(1)?)?.clone()
+    }
+
+    /// The picture of the next scanned answer with `pages` physical pages.
+    fn add_preview(&self, picture: Option<Vec<u8>>, pages: usize) {
+        let mut guard = self.lock_previews();
+        let Some(p) = guard.as_mut() else { return };
+        let picture = picture.filter(|b| pages == 1 && p.memory.grow(b.len() as u64)).map(Arc::new);
+        p.pages.push(picture);
+        p.pages.extend((1..pages).map(|_| None));
+        let n = p.pages.len();
+        drop(guard);
+        self.update(|v| v.previews = n);
+    }
+
     fn cancel_requested(&self) -> bool {
         *self.cancel.borrow()
     }
@@ -775,6 +810,7 @@ impl Registry {
                 source: spec.settings.source.as_str(),
                 state: JobState::Scanning,
                 pages: 0,
+                previews: 0,
                 hold: spec.hold.is_some(),
                 error: None,
                 task_id: None,
@@ -784,6 +820,7 @@ impl Registry {
             committed: AtomicBool::new(false),
             finished: Mutex::new(None),
             wake: Notify::new(),
+            previews: Mutex::new(spec.hold.map(|_| Previews { pages: Vec::new(), memory: self.budget.reserve() })),
         });
         {
             let mut map = self.jobs.lock().map_err(|_| ScanError::Protocol("job registry poisoned".into()))?;
@@ -815,11 +852,33 @@ fn whole_job_limit(e: ScanError, limits: &Limits) -> ScanError {
     }
 }
 
+/// Small pictures of the held `pages`, one after the other; `made` = answers already done. Stops
+/// at any point without harm, the page in progress is done again the next time. Decoding is
+/// charged to the shared budget for its duration; a page that does not fit gets no picture.
+async fn make_previews(job: &ScanJob, pages: &[Page], made: &mut usize, budget: &Arc<MemoryBudget>) {
+    while let Some(p) = pages.get(*made) {
+        let mut work = budget.reserve();
+        let fits = crate::pdf::preview_cost(p).is_some_and(|c| work.grow(c.saturating_add(p.data.len() as u64)));
+        let data = Page { content_type: p.content_type.clone(), data: p.data.clone() };
+        let (picture, n) = tokio::task::spawn_blocking(move || {
+            // in here, so that it is held until the decoder is done even if nobody waits for it
+            let _work = work;
+            (if fits { crate::pdf::preview(&data.data) } else { None }, crate::pdf::physical_pages(&data))
+        })
+        .await
+        .unwrap_or((None, 1));
+        job.add_preview(picture, n);
+        *made += 1;
+    }
+}
+
 /// All scans of a job until its pages are complete. `None` = the job is over (state set).
 async fn collect_pages(job: &Arc<ScanJob>, spec: &JobSpec, rx: &watch::Receiver<bool>, memory: &mut Reservation) -> Option<Vec<Page>> {
     let mut pages: Vec<Page> = Vec::new();
     // physical pages and bytes of the scans so far
     let (mut count, mut bytes) = (0usize, 0u64);
+    // answers in `pages` that have a preview
+    let mut made = 0usize;
     loop {
         let limits = Limits {
             max_pages: spec.limits.max_pages.saturating_sub(count),
@@ -870,7 +929,17 @@ async fn collect_pages(job: &Arc<ScanJob>, spec: &JobSpec, rx: &watch::Receiver<
                 return None;
             }
         }
-        match job.next_step(idle).await {
+        let step = {
+            let next = job.next_step(idle);
+            let previews = make_previews(job, &pages, &mut made, &memory.budget);
+            tokio::pin!(next, previews);
+            tokio::select! {
+                biased;
+                step = &mut next => step,
+                () = &mut previews => next.await,
+            }
+        };
+        match step {
             Step::Scan => {}
             Step::Finish => return Some(pages),
             Step::Discard => return None,
@@ -879,7 +948,10 @@ async fn collect_pages(job: &Arc<ScanJob>, spec: &JobSpec, rx: &watch::Receiver<
 }
 
 async fn execute(job: Arc<ScanJob>, spec: JobSpec, rx: watch::Receiver<bool>, mut memory: Reservation) {
-    let Some(pages) = collect_pages(&job, &spec, &rx, &mut memory).await else { return };
+    let pages = collect_pages(&job, &spec, &rx, &mut memory).await;
+    // nothing to review any more: give the memory of the small pictures back
+    *job.lock_previews() = None;
+    let Some(pages) = pages else { return };
     // A cancel can arrive while the last NextDocument request is running (the scan loop checks
     // only before each request).
     if job.cancel_requested() {

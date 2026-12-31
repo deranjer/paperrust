@@ -2464,6 +2464,7 @@
   "scan.loading": "Chargement des scanners…",
   "scan.manage_scanners": "Gérer les scanners",
   "scan.no_scanners": "Aucun scanner n’est encore configuré.",
+  "scan.page_of": "Page {$PH} sur {$PH_1}",
   "scan.pages_kept": "Les {$PH} page(s) déjà numérisée(s) sont conservées.",
   "scan.is_default": "Ce sont vos valeurs par défaut",
   "scan.save_default": "Enregistrer comme mes valeurs par défaut",

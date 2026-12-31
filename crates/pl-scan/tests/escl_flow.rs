@@ -711,6 +711,56 @@ async fn cancel_while_waiting_discards_all_pages() {
     assert_eq!((v.state, v.error.map(|e| e.code)), (JobState::Failed, Some("adf_empty")));
 }
 
+async fn previews(job: &pl_scan::job::ScanJob, n: usize) {
+    for _ in 0..400 {
+        if job.view().previews == n {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("previews: {} instead of {n}", job.view().previews);
+}
+
+/// Held pages can be looked at, in scan order and also while the next one is scanned; afterwards
+/// the pictures are gone and their memory is given back.
+#[tokio::test]
+async fn held_pages_have_previews() {
+    let h = hold_job(Fake { sheets: 2, not_ready_each: 1, ..Default::default() }, Source::Adf, Limits::default(), LONG).await;
+    previews(&h.job, 2).await;
+    let width = |n| image::load_from_memory(&h.job.preview(n).expect("preview")).unwrap().width();
+    assert_eq!((width(1), width(2)), (100, 101));
+    assert!(h.job.preview(0).is_none() && h.job.preview(3).is_none());
+    // a failed scan changes nothing, further pages are appended
+    h.reg.add_pages(&h.job).unwrap();
+    assert!(h.job.preview(1).is_some(), "still there while scanning");
+    assert!(wait(&h.job).await.error.is_some());
+    assert_eq!(h.job.view().previews, 2);
+    h.fake.delivered.store(0, Ordering::SeqCst);
+    h.reg.add_pages(&h.job).unwrap();
+    wait(&h.job).await;
+    previews(&h.job, 4).await;
+    h.job.finish_pages().unwrap();
+    assert_eq!(wait(&h.job).await.state, JobState::Done);
+    assert!(h.job.preview(1).is_none());
+    h.budget_released().await;
+}
+
+/// Pages that cannot be shown (PDF, no memory) keep their number and do not stop the job.
+#[tokio::test]
+async fn pages_without_a_preview() {
+    let pdf = Fake { pdf_bundle: Some(support::pdf_with_pages(3)), ..Default::default() };
+    let h = hold_job(pdf, Source::Flatbed, Limits::default(), LONG).await;
+    previews(&h.job, 3).await;
+    assert!((1..=3).all(|n| h.job.preview(n).is_none()));
+    // room for the page itself (twice), not for decoding it
+    let limits = Limits { max_total_bytes: support::page_jpeg(0).len() as u64 * 2 + 1000, ..Limits::default() };
+    let h = hold_job(Fake::default(), Source::Flatbed, limits, LONG).await;
+    previews(&h.job, 1).await;
+    assert!(h.job.preview(1).is_none());
+    h.job.finish_pages().unwrap();
+    assert_eq!(wait(&h.job).await.state, JobState::Done);
+}
+
 /// Nobody finishes the job: the pages are handed over as they are.
 #[tokio::test]
 async fn forgotten_pages_are_handed_over() {

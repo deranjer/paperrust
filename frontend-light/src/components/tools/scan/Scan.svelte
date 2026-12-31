@@ -12,6 +12,7 @@
   import { rawValue, session } from '../../../stores/settings.svelte'
   import { router } from '../../../router.svelte'
   import PageHeader from '../../common/page-header/PageHeader.svelte'
+  import ScanPages from './ScanPages.svelte'
   import {
     addPages, cancelJob, capabilities, choices, collectFor, COLOR_KEYS, effectiveSource, ERROR_KEYS, errorCode, finishJob, getJob, isFinished,
     listJobs, listScanners, parseDefaults, pickColor, pickResolution, SCAN_DEFAULTS_KEY, SOURCE_KEYS, startScan,
@@ -146,7 +147,7 @@
         // brief network errors: keep trying
       }
       if (job && !isFinished(job.state)) poll()
-    }, job?.state === 'waiting' ? 5000 : 1000)
+    }, job?.state === 'waiting' && job.previews >= job.pages ? 5000 : 1000)
   }
 
   /** The server does not know the job any more (restarted): its pages are gone. */
@@ -227,12 +228,14 @@
               <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
               <span>{job.pages ? t('scan.scanning_pages', { PH: String(job.pages) }) : t('scan.scanning')}</span>
             </div>
+            {#if job.previews}<ScanPages {job} />{/if}
             <button class="btn btn-outline-danger btn-sm pr-neutral" type="button" onclick={cancel}>{t('scan.cancel')}</button>
           {:else if job.state === 'waiting'}
             <p class="fw-semibold mb-1" role="status">
               <pngx-bs-icon name="check-circle" class="me-1">{@html icon('check-circle')}</pngx-bs-icon>{t('scan.held', { PH: String(job.pages) })}
             </p>
             <p class="text-muted small mb-3">{t('scan.held_next')}</p>
+            <ScanPages {job} />
             {#if job.error}
               <div class="alert {job.error.code === 'cancelled' ? 'alert-secondary' : 'alert-danger'}" role="alert">
                 {errorText(job.error.code)} {t('scan.pages_kept', { PH: String(job.pages) })}

@@ -101,6 +101,27 @@ pub fn jpegs_to_document(pages: &[&[u8]], dpi: u32) -> Result<Document, ScanErro
     Ok(doc)
 }
 
+/// Longest side of a [`preview`] in pixels: readable when enlarged, small enough for a grid.
+const PREVIEW_SIDE: u32 = 1200;
+
+/// Working memory for decoding a page for its [`preview`]. `None` = no preview possible (a PDF or
+/// not a readable JPEG).
+pub fn preview_cost(p: &Page) -> Option<u64> {
+    let (w, h, comps) = jpeg_info(&p.data)?;
+    Some(u64::from(w) * u64::from(h) * u64::from(comps.max(1)))
+}
+
+/// Small JPEG of a scanned page, newly encoded (nothing the device sent reaches the browser).
+pub fn preview(data: &[u8]) -> Option<Vec<u8>> {
+    let img = image::load_from_memory_with_format(data, image::ImageFormat::Jpeg).ok()?;
+    let img = if img.width().max(img.height()) > PREVIEW_SIDE { img.thumbnail(PREVIEW_SIDE, PREVIEW_SIDE) } else { img };
+    let img =
+        if img.color().has_color() { image::DynamicImage::from(img.into_rgb8()) } else { image::DynamicImage::from(img.into_luma8()) };
+    let mut out = Vec::new();
+    img.write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 75)).ok()?;
+    Some(out)
+}
+
 fn is_jpeg(p: &Page) -> bool {
     p.data.starts_with(&[0xFF, 0xD8])
 }

@@ -301,6 +301,27 @@ async fn run(url: String) {
         panic!("job never got {state}");
     };
     assert_eq!(until("waiting").await["pages"], 1);
+    // the page can be looked at, only by whoever may see the job
+    let page = format!("{url}pages/1/");
+    let mut st = StatusCode::NOT_FOUND;
+    for _ in 0..200 {
+        let req = Request::builder().uri(&page).header("host", "localhost").header("authorization", format!("Token {ADDER}"));
+        let resp = r.clone().oneshot(req.body(Body::empty()).unwrap()).await.unwrap();
+        st = resp.status();
+        if st == StatusCode::OK {
+            assert_eq!(resp.headers()["content-type"], "image/jpeg");
+            assert_eq!(resp.headers()["cache-control"], "private, no-store");
+            assert!(axum::body::to_bytes(resp.into_body(), 1 << 24).await.unwrap().starts_with(&[0xFF, 0xD8]));
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(call(&r, "GET", &page, Some(VIEWER), None).await.0, StatusCode::FORBIDDEN);
+    for n in ["0", "2", "x"] {
+        let (st, v) = call(&r, "GET", &format!("{url}pages/{n}/"), Some(ADDER), None).await;
+        assert_eq!((st, v["code"].clone()), (StatusCode::NOT_FOUND, json!("page_unknown")), "{n}");
+    }
     // the list has own open jobs only; without add_document nothing works
     let (st, v) = call(&r, "GET", "/api/x-scan/jobs/", Some(ADDER), None).await;
     assert_eq!((st, v["count"].clone(), v["results"][0]["id"].clone()), (StatusCode::OK, json!(1), job["id"].clone()), "{v}");

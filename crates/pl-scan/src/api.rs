@@ -3,14 +3,14 @@
 //! Permissions (server-side, pl-authz):
 //! * Scanning and scanner list/capabilities: `documents.add_document` (like uploading).
 //! * Manage scanners, search the network, manage devices/tokens: active superusers.
-//! * View/cancel a job, add pages to it, finish it: only whoever started it (or a superuser).
+//! * View/cancel a job, see its pages, add pages to it, finish it: only whoever started it (or a superuser).
 //!
 //! Only stored scanners can be used: users do not supply addresses, so that the
 //! server cannot be made to connect to arbitrary addresses (SSRF).
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
-use axum::http::StatusCode;
+use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use pl_authz::{AuthUser, User};
 use pl_core::{ApiError, AppState, Drf, RequestContext};
@@ -387,6 +387,21 @@ pub async fn jobs_add_pages(ctx: RequestContext, auth: AuthUser, Path(id): Path<
     let j = own_job(&auth, &id)?;
     job::registry().add_pages(&j).map_err(scan_error)?;
     Ok(ok(&ctx, json!(j.view())))
+}
+
+/// GET /api/x-scan/jobs/{id}/pages/{n}/ – small JPEG of a page (from 1) of a job that holds its pages.
+pub async fn jobs_page(auth: AuthUser, Path((id, n)): Path<(String, String)>) -> Result<Response, ApiError> {
+    let j = own_job(&auth, &id)?;
+    let picture = n.parse().ok().and_then(|n| j.preview(n)).ok_or_else(|| {
+        ApiError::json(StatusCode::NOT_FOUND, json!({"code": "page_unknown", "detail": "There is no preview of this page."}))
+    })?;
+    let headers = [
+        (header::CONTENT_TYPE, "image/jpeg"),
+        // unsaved private pages: leave no copy in the browser's cache on disk
+        (header::CACHE_CONTROL, "private, no-store"),
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+    ];
+    Ok((headers, picture.to_vec()).into_response())
 }
 
 /// POST /api/x-scan/jobs/{id}/finish/ – no more pages: one PDF from the pages of a waiting job.

@@ -63,6 +63,7 @@ Vorlagenglas eingeschaltet, beim Einzug ausgeschaltet) behält PaperRust die Sei
    beliebig oft. Die Einstellungen bleiben gleich.
 3. **Fertig** klicken. Aus den Seiten wird **ein PDF**, in der Reihenfolge, in der Sie gescannt haben.
 
+- Die bisher gescannten Seiten erscheinen als kleine Bilder. Ein Klick zeigt eine Seite größer.
 - Schlägt eine weitere Seite fehl oder brechen Sie sie ab, bleiben die vorher gescannten Seiten erhalten.
 - **Verwerfen** wirft alle Seiten dieses Scans weg.
 - Sie können die Seite zwischendurch schließen: Beim nächsten Öffnen von **Scannen** sind Ihre Seiten

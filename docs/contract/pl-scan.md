@@ -39,6 +39,7 @@ Session). „add“ = aktiver Nutzer mit `documents.add_document` (Superuser hab
 | `scan.jobs.retrieve` | GET | `/api/x-scan/jobs/{id}/` | add + eigener Auftrag (SU: alle) | – | 200 Auftrag; fremd/unbekannt 404 `{"code": "job_unknown", "detail": "Scan job unknown. Scan jobs are kept in memory only; the server may have been restarted since the scan started."}` (gleicher Text für fremd und unbekannt) |
 | `scan.jobs.cancel` | POST | `/api/x-scan/jobs/{id}/cancel/` | wie retrieve | – | 200 `{cancel_requested, job}`; `cancel_requested: false`, wenn der Auftrag schon zu Ende ist oder gerade an die Pipeline übergeben wird (dann wird das Dokument eingelesen) |
 | `scan.jobs.add_pages` | POST | `/api/x-scan/jobs/{id}/pages/` | wie retrieve | – | 200 Auftrag (`scanning`): scannt mit denselben Einstellungen noch einmal und hängt die Seiten an. Auftrag wartet nicht → 409 `{code: "not_waiting"}`; Scanner von einem anderen Auftrag belegt → 409 `{code: "busy"}` |
+| `scan.jobs.page` | GET | `/api/x-scan/jobs/{id}/pages/{n}/` | wie retrieve | – | 200 `image/jpeg` (`Cache-Control: private, no-store`): verkleinertes Bild (längste Seite höchstens 1200 px) der gehaltenen Seite `n` (ab 1). Keine solche Seite, noch nicht fertig, nicht darstellbar (Gerät liefert PDF, Speicherbudget voll) oder Auftrag sammelt nicht mehr → 404 `{code: "page_unknown"}` |
 | `scan.jobs.finish` | POST | `/api/x-scan/jobs/{id}/finish/` | wie retrieve | – | 200 Auftrag (`processing`): ein PDF aus den gehaltenen Seiten. Auftrag wartet nicht → 409 `{code: "not_waiting"}` |
 | `scan.devices.list` | GET | `/api/x-scan/devices/` | SU | – | 200 `{count, results: [Gerät], smtp: {enabled, listen, port, tls, require_tls, implicit_tls, allow_plaintext, max_mb, error}}`. Geräte gelöschter Besitzer werden dabei widerrufen (s. Tabellen) |
 | `scan.devices.create` | POST | `/api/x-scan/devices/` | SU | `{name, owner, allowed_ips?}` | 201 Gerät + `token` (Klartext, **nur hier**). `owner` muss aktiv sein und `add_document` haben, sonst 400 |
@@ -52,8 +53,9 @@ Felder:
   `resolution`: dpi (50–2400, muss in den Fähigkeiten stehen). Fehlt etwas: Farbe (sonst erster
   Modus), 300 dpi (sonst nächstkleinere), Format JPEG (sonst PDF), Bereich = min(Gerät, A4).
   `hold: true`: Seiten nach dem Scan behalten (s. „Mehrere Scans, ein Dokument“).
-- Auftrag: `{id (uuid), scanner, source, state, pages, hold, error: {code, message} | null, task_id, created}`,
-  `state` ∈ `scanning`, `waiting`, `processing`, `done`, `failed`, `cancelled`. In `waiting` nennt `error`,
+- Auftrag: `{id (uuid), scanner, source, state, pages, previews, hold, error: {code, message} | null, task_id, created}`,
+  `previews`: für so viele der gehaltenen Seiten steht das Bild (`scan.jobs.page`) fest, es wird nach
+  dem Scan Seite für Seite erzeugt. `state` ∈ `scanning`, `waiting`, `processing`, `done`, `failed`, `cancelled`. In `waiting` nennt `error`,
   warum der letzte zusätzliche Scan keine Seiten brachte. Fehlercodes: `unreachable`,
   `busy`, `adf_empty`, `jam`, `cancelled`, `unsupported`, `protocol`, `too_large` (eine Seite > 200 MiB),
   `too_many_pages` (mehr als 500 physische Seiten), `job_too_large` (alle Seiten zusammen über

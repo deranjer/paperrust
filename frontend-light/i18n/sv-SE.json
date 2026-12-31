@@ -2464,6 +2464,7 @@
   "scan.loading": "Läser in skannrar…",
   "scan.manage_scanners": "Hantera skannrar",
   "scan.no_scanners": "Ingen skanner har konfigurerats ännu.",
+  "scan.page_of": "Sida {$PH} av {$PH_1}",
   "scan.pages_kept": "De {$PH} sidor som redan skannats behålls.",
   "scan.is_default": "Det här är dina standardinställningar",
   "scan.save_default": "Spara som min standard",

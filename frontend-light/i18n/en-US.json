@@ -2464,6 +2464,7 @@
   "scan.loading": "Loading scanners…",
   "scan.manage_scanners": "Manage scanners",
   "scan.no_scanners": "No scanner has been set up yet.",
+  "scan.page_of": "Page {$PH} of {$PH_1}",
   "scan.pages_kept": "The {$PH} page(s) scanned before are kept.",
   "scan.is_default": "These are your defaults",
   "scan.save_default": "Save as my default",

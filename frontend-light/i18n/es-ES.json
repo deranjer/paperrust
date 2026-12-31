@@ -2464,6 +2464,7 @@
   "scan.loading": "Cargando escáneres…",
   "scan.manage_scanners": "Gestionar escáneres",
   "scan.no_scanners": "Todavía no hay ningún escáner configurado.",
+  "scan.page_of": "Página {$PH} de {$PH_1}",
   "scan.pages_kept": "Se conservan las {$PH} página(s) escaneadas antes.",
   "scan.is_default": "Estos son sus valores predeterminados",
   "scan.save_default": "Guardar como mis valores predeterminados",

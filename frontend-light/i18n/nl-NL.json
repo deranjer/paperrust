@@ -2464,6 +2464,7 @@
   "scan.loading": "Scanners laden…",
   "scan.manage_scanners": "Scanners beheren",
   "scan.no_scanners": "Er is nog geen scanner ingesteld.",
+  "scan.page_of": "Pagina {$PH} van {$PH_1}",
   "scan.pages_kept": "De {$PH} eerder gescande pagina(’s) blijven behouden.",
   "scan.is_default": "Dit zijn uw standaardinstellingen",
   "scan.save_default": "Als mijn standaard opslaan",

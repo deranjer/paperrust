@@ -2464,6 +2464,7 @@
   "scan.loading": "Ładowanie skanerów…",
   "scan.manage_scanners": "Zarządzaj skanerami",
   "scan.no_scanners": "Nie skonfigurowano jeszcze żadnego skanera.",
+  "scan.page_of": "Strona {$PH} z {$PH_1}",
   "scan.pages_kept": "Wcześniej zeskanowane strony ({$PH}) zostają zachowane.",
   "scan.is_default": "To są Twoje ustawienia domyślne",
   "scan.save_default": "Zapisz jako moje domyślne",

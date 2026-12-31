@@ -63,6 +63,7 @@ flatbed, off for the feeder) PaperRust keeps the pages until you are done:
    for as many pages as you like. The settings stay the same.
 3. Click **Finish**. The pages become **one PDF**, in the order you scanned them.
 
+- The pages scanned so far are shown as small pictures. Click one to see it larger.
 - If an additional page fails or you cancel it, the pages scanned before are kept.
 - **Discard** throws all pages of this scan away.
 - You can close the page in between: the next time you open **Scan**, your pages are still there. If

@@ -41,6 +41,8 @@ export interface ScanJob {
   source: SourceId
   state: JobStateId
   pages: number
+  /** pages whose picture is settled (pagePicture); they follow one by one after a scan */
+  previews: number
   /** collects several scans into one document; 'waiting' = pages are held until more are added or it is finished */
   hold: boolean
   error: { code: string; message: string } | null
@@ -117,6 +119,8 @@ export const getJob = (id: string) => api.get<ScanJob>(`${BASE}/jobs/${id}/`)
 export const cancelJob = (id: string) => api.request<{ cancel_requested: boolean; job: ScanJob }>('POST', `${BASE}/jobs/${id}/cancel/`)
 /** Scan again with the same settings and append the pages to a waiting job. */
 export const addPages = (id: string) => api.request<ScanJob>('POST', `${BASE}/jobs/${id}/pages/`)
+/** Address of the small picture of a held page (from 1). */
+export const pagePicture = (id: string, page: number) => `${BASE}/jobs/${id}/pages/${page}/`
 /** No more pages: one document from the pages of a waiting job. */
 export const finishJob = (id: string) => api.request<ScanJob>('POST', `${BASE}/jobs/${id}/finish/`)
 

@@ -780,6 +780,8 @@ def x_routes() -> list[Route]:
               lambda r, s: "H" if has(r, ADD) else "D", body=lambda c, i: {}),
         Route("scan.jobs.add_pages", "POST", "/api/x-scan/jobs/00000000-0000-0000-0000-000000000000/pages/",
               lambda r, s: "H" if has(r, ADD) else "D", body=lambda c, i: {}),
+        Route("scan.jobs.page", "GET", "/api/x-scan/jobs/00000000-0000-0000-0000-000000000000/pages/1/",
+              lambda r, s: "H" if has(r, ADD) else "D"),
         Route("scan.jobs.finish", "POST", "/api/x-scan/jobs/00000000-0000-0000-0000-000000000000/finish/",
               lambda r, s: "H" if has(r, ADD) else "D", body=lambda c, i: {}),
         Route("scan.devices.list", "GET", "/api/x-scan/devices/", su),
